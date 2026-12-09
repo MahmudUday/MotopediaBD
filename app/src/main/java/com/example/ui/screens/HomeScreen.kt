@@ -1,0 +1,491 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.example.R
+import com.example.data.local.AppLanguage
+import com.example.data.local.MotorcycleWithDetails
+import com.example.ui.components.MotorcycleCard
+import com.example.ui.components.StatusBadge
+import com.example.ui.i18n.AppStrings
+import com.example.ui.i18n.formatBdt
+import com.example.ui.i18n.formatSimpleNumber
+import com.example.ui.theme.AmoledBlack
+import com.example.ui.theme.GraphiteBorder
+import com.example.ui.theme.GraphiteCard
+import com.example.ui.theme.GraphiteElevated
+import com.example.ui.theme.IceAccent
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SilverPrimary
+import com.example.ui.theme.SilverSecondary
+
+@Composable
+fun HomeScreen(
+  bikes: List<MotorcycleWithDetails>,
+  favoriteIds: Set<String>,
+  compareIds: List<String>,
+  unreadNotifications: Int,
+  language: AppLanguage,
+  strings: AppStrings,
+  onToggleLanguage: () -> Unit,
+  onOpenNotifications: () -> Unit,
+  onOpenSearch: () -> Unit,
+  onOpenModel: (String) -> Unit,
+  onToggleFavorite: (String) -> Unit,
+  onToggleCompare: (String) -> Unit,
+  onOpenBudgetFinder: () -> Unit,
+  onOpenShowrooms: () -> Unit,
+  onOpenGuides: () -> Unit,
+  onOpenEncyclopedia: () -> Unit,
+) {
+  val featured = bikes.filter { it.model.isFeatured }
+  val trending = bikes.filter { it.model.isTrending }
+  val recentlyUpdated = bikes.sortedByDescending { it.model.verifiedAt }.take(6)
+
+  LazyColumn(
+    modifier =
+      Modifier
+        .fillMaxSize()
+        .background(AmoledBlack),
+    contentPadding = PaddingValues(bottom = 24.dp),
+    verticalArrangement = Arrangement.spacedBy(20.dp),
+  ) {
+    // Top Header + AMOLED Hero Banner
+    item {
+      Box(
+        modifier =
+          Modifier
+            .fillMaxWidth()
+            .height(248.dp)
+      ) {
+        Image(
+          painter = painterResource(id = R.drawable.img_hero_motopedia),
+          contentDescription = strings.tagline,
+          contentScale = ContentScale.Crop,
+          modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+          modifier =
+            Modifier
+              .fillMaxSize()
+              .background(
+                Brush.verticalGradient(
+                  colors =
+                    listOf(
+                      AmoledBlack.copy(alpha = 0.55f),
+                      AmoledBlack.copy(alpha = 0.35f),
+                      AmoledBlack,
+                    )
+                )
+              )
+        )
+
+        Column(
+          modifier =
+            Modifier
+              .fillMaxSize()
+              .padding(horizontal = 16.dp, vertical = 14.dp),
+          verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Column {
+              Text(
+                text = strings.appTitle,
+                style = MaterialTheme.typography.headlineMedium,
+                color = PureWhite,
+              )
+              Text(
+                text = strings.tagline,
+                style = MaterialTheme.typography.labelMedium,
+                color = SilverPrimary,
+              )
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              Surface(
+                modifier =
+                  Modifier
+                    .testTag("home_language_toggle")
+                    .clickable(onClick = onToggleLanguage),
+                shape = RoundedCornerShape(50),
+                color = GraphiteCard.copy(alpha = 0.85f),
+                border = BorderStroke(1.dp, GraphiteBorder),
+              ) {
+                Row(
+                  modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                  Icon(
+                    imageVector = Icons.Filled.Translate,
+                    contentDescription = strings.languageLabel,
+                    tint = IceAccent,
+                    modifier = Modifier.size(16.dp),
+                  )
+                  Text(
+                    text = if (language == AppLanguage.BN) "বাংলা" else "EN",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = PureWhite,
+                  )
+                }
+              }
+
+              Spacer(modifier = Modifier.width(6.dp))
+
+              IconButton(
+                onClick = onOpenNotifications,
+                modifier = Modifier.testTag("home_notifications_button"),
+              ) {
+                BadgedBox(
+                  badge = {
+                    if (unreadNotifications > 0) {
+                      Badge(containerColor = IceAccent, contentColor = AmoledBlack) {
+                        Text(unreadNotifications.toString())
+                      }
+                    }
+                  }
+                ) {
+                  Icon(
+                    imageVector = Icons.Filled.Notifications,
+                    contentDescription = strings.notifications,
+                    tint = PureWhite,
+                  )
+                }
+              }
+            }
+          }
+
+          Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+              StatPill(
+                label =
+                  if (language == AppLanguage.BN)
+                    "${formatSimpleNumber(bikes.size, language)} মডেল"
+                  else "${bikes.size} Models",
+              )
+              StatPill(
+                label =
+                  if (language == AppLanguage.BN)
+                    "${formatSimpleNumber(bikes.sumOf { it.variants.size }, language)} ভ্যারিয়েন্ট"
+                  else "${bikes.sumOf { it.variants.size }} Variants",
+              )
+            }
+
+            // Search Shortcut Bar
+            Surface(
+              modifier =
+                Modifier
+                  .fillMaxWidth()
+                  .height(50.dp)
+                  .testTag("home_search_bar")
+                  .clickable(onClick = onOpenSearch),
+              shape = RoundedCornerShape(14.dp),
+              color = GraphiteCard.copy(alpha = 0.92f),
+              border = BorderStroke(1.dp, GraphiteBorder),
+            ) {
+              Row(
+                modifier = Modifier.padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+              ) {
+                Icon(
+                  imageVector = Icons.Filled.Search,
+                  contentDescription = strings.searchHint,
+                  tint = SilverSecondary,
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                  text = strings.searchHint,
+                  style = MaterialTheme.typography.bodyMedium,
+                  color = SilverSecondary,
+                )
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Rider Quick Tools Grid
+    item {
+      Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        Text(
+          text = strings.quickTools,
+          style = MaterialTheme.typography.titleLarge,
+          color = PureWhite,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          QuickToolCard(
+            title = strings.budgetFinder,
+            icon = Icons.Filled.Calculate,
+            onClick = onOpenBudgetFinder,
+            modifier = Modifier.weight(1f).testTag("tool_budget_finder"),
+          )
+          QuickToolCard(
+            title = strings.showroomDirectory,
+            icon = Icons.Filled.Storefront,
+            onClick = onOpenShowrooms,
+            modifier = Modifier.weight(1f).testTag("tool_showrooms"),
+          )
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          QuickToolCard(
+            title = strings.maintenanceGuides,
+            icon = Icons.Outlined.Build,
+            onClick = onOpenGuides,
+            modifier = Modifier.weight(1f).testTag("tool_guides"),
+          )
+          QuickToolCard(
+            title = strings.techEncyclopedia,
+            icon = Icons.AutoMirrored.Filled.MenuBook,
+            onClick = onOpenEncyclopedia,
+            modifier = Modifier.weight(1f).testTag("tool_encyclopedia"),
+          )
+        }
+      }
+    }
+
+    // Featured in Bangladesh
+    if (featured.isNotEmpty()) {
+      item {
+        SectionHeader(title = strings.featuredBikes)
+        Spacer(modifier = Modifier.height(10.dp))
+        LazyRow(
+          contentPadding = PaddingValues(horizontal = 16.dp),
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          items(featured, key = { it.model.id }) { bike ->
+            MotorcycleCard(
+              bike = bike,
+              language = language,
+              strings = strings,
+              isFavorite = favoriteIds.contains(bike.model.id),
+              isInCompare = compareIds.contains(bike.model.id),
+              onClick = { onOpenModel(bike.model.id) },
+              onToggleFavorite = { onToggleFavorite(bike.model.id) },
+              onToggleCompare = { onToggleCompare(bike.model.id) },
+              modifier = Modifier.width(268.dp),
+            )
+          }
+        }
+      }
+    }
+
+    // Trending Now
+    if (trending.isNotEmpty()) {
+      item {
+        SectionHeader(title = strings.trendingInBd)
+        Spacer(modifier = Modifier.height(10.dp))
+        LazyRow(
+          contentPadding = PaddingValues(horizontal = 16.dp),
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          items(trending, key = { "trend_${it.model.id}" }) { bike ->
+            CompactTrendingTile(
+              bike = bike,
+              language = language,
+              strings = strings,
+              onClick = { onOpenModel(bike.model.id) },
+            )
+          }
+        }
+      }
+    }
+
+    // Recently Verified
+    item {
+      SectionHeader(title = strings.recentlyVerified)
+      Spacer(modifier = Modifier.height(10.dp))
+      Column(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        recentlyUpdated.forEach { bike ->
+          MotorcycleCard(
+            bike = bike,
+            language = language,
+            strings = strings,
+            isFavorite = favoriteIds.contains(bike.model.id),
+            isInCompare = compareIds.contains(bike.model.id),
+            onClick = { onOpenModel(bike.model.id) },
+            onToggleFavorite = { onToggleFavorite(bike.model.id) },
+            onToggleCompare = { onToggleCompare(bike.model.id) },
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun StatPill(label: String) {
+  Surface(
+    shape = RoundedCornerShape(50),
+    color = GraphiteElevated.copy(alpha = 0.85f),
+    border = BorderStroke(0.5.dp, GraphiteBorder),
+  ) {
+    Text(
+      text = label,
+      style = MaterialTheme.typography.labelSmall,
+      color = IceAccent,
+      modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+    )
+  }
+}
+
+@Composable
+private fun QuickToolCard(
+  title: String,
+  icon: ImageVector,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Card(
+    modifier = modifier.clickable(onClick = onClick),
+    shape = RoundedCornerShape(16.dp),
+    colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+    border = BorderStroke(1.dp, GraphiteBorder),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Box(
+        modifier =
+          Modifier
+            .size(36.dp)
+            .clip(CircleShape)
+            .background(GraphiteElevated),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+          imageVector = icon,
+          contentDescription = title,
+          tint = IceAccent,
+          modifier = Modifier.size(18.dp),
+        )
+      }
+      Spacer(modifier = Modifier.width(10.dp))
+      Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge,
+        color = PureWhite,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+  }
+}
+
+@Composable
+private fun SectionHeader(title: String) {
+  Text(
+    text = title,
+    style = MaterialTheme.typography.titleLarge,
+    color = PureWhite,
+    modifier = Modifier.padding(horizontal = 16.dp),
+  )
+}
+
+@Composable
+private fun CompactTrendingTile(
+  bike: MotorcycleWithDetails,
+  language: AppLanguage,
+  strings: AppStrings,
+  onClick: () -> Unit,
+) {
+  val name = if (language == AppLanguage.BN) bike.model.nameBn else bike.model.name
+  Card(
+    modifier =
+      Modifier
+        .width(210.dp)
+        .clickable(onClick = onClick),
+    shape = RoundedCornerShape(16.dp),
+    colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+    border = BorderStroke(1.dp, GraphiteBorder),
+  ) {
+    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      StatusBadge(status = bike.model.availabilityStatus, strings = strings)
+      Text(
+        text = name,
+        style = MaterialTheme.typography.titleMedium,
+        color = PureWhite,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+      Text(
+        text = formatBdt(bike.startingPriceBdt, language),
+        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+        color = IceAccent,
+        maxLines = 1,
+      )
+      Text(
+        text =
+          if (bike.model.cc == 0) "EV • ${bike.model.category}"
+          else "${bike.model.cc ?: "—"} cc • ${bike.model.category}",
+        style = MaterialTheme.typography.labelMedium,
+        color = SilverSecondary,
+      )
+    }
+  }
+}

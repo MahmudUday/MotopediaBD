@@ -1,0 +1,219 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Upcoming
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.example.data.local.AppLanguage
+import com.example.data.local.MotorcycleWithDetails
+import com.example.data.local.NewsEntity
+import com.example.ui.components.StatusBadge
+import com.example.ui.components.openSafeHttpsUrl
+import com.example.ui.i18n.AppStrings
+import com.example.ui.i18n.formatBdt
+import com.example.ui.theme.AmoledBlack
+import com.example.ui.theme.GraphiteBorder
+import com.example.ui.theme.GraphiteCard
+import com.example.ui.theme.GraphiteElevated
+import com.example.ui.theme.IceAccent
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SilverPrimary
+import com.example.ui.theme.SilverSecondary
+import com.example.ui.theme.UpcomingAmber
+
+@Composable
+fun NewsScreen(
+  newsList: List<NewsEntity>,
+  upcomingBikes: List<MotorcycleWithDetails>,
+  language: AppLanguage,
+  strings: AppStrings,
+  onOpenModel: (String) -> Unit,
+) {
+  val context = LocalContext.current
+  var selectedCategory by remember { mutableStateOf<String?>(null) }
+
+  val categories =
+    listOf(
+      null to strings.all,
+      "launch" to (if (language == AppLanguage.BN) "নতুন লঞ্চ" else "Launches"),
+      "price_update" to (if (language == AppLanguage.BN) "মূল্য আপডেট" else "Price Updates"),
+      "regulation" to (if (language == AppLanguage.BN) "বিআরটিএ / নীতি" else "Regulations"),
+      "review" to (if (language == AppLanguage.BN) "রিভিউ" else "Reviews"),
+    )
+
+  val visibleNews =
+    if (selectedCategory == null) newsList else newsList.filter { it.category == selectedCategory }
+
+  LazyColumn(
+    modifier = Modifier.fillMaxSize().background(AmoledBlack),
+    contentPadding = PaddingValues(16.dp),
+    verticalArrangement = Arrangement.spacedBy(14.dp),
+  ) {
+    item {
+      Text(strings.newsTitle, style = MaterialTheme.typography.headlineMedium, color = PureWhite)
+    }
+
+    // Upcoming Launches Tracker
+    if (upcomingBikes.isNotEmpty()) {
+      item {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+          Icon(Icons.Filled.Upcoming, contentDescription = null, tint = UpcomingAmber, modifier = Modifier.size(18.dp))
+          Text(strings.upcomingLaunches, style = MaterialTheme.typography.titleMedium, color = PureWhite)
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+          items(upcomingBikes, key = { it.model.id }) { bike ->
+            Card(
+              modifier =
+                Modifier
+                  .fillParentMaxWidth(0.75f)
+                  .clickable { onOpenModel(bike.model.id) },
+              shape = RoundedCornerShape(16.dp),
+              colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+              border = BorderStroke(1.dp, UpcomingAmber.copy(alpha = 0.4f)),
+            ) {
+              Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                StatusBadge(status = bike.model.availabilityStatus, strings = strings)
+                Text(
+                  text = if (language == AppLanguage.BN) bike.model.nameBn else bike.model.name,
+                  style = MaterialTheme.typography.titleMedium,
+                  color = PureWhite,
+                )
+                Text(
+                  text = "${bike.model.cc ?: "—"} cc • ${bike.model.launchWindowBd ?: "TBA"}",
+                  style = MaterialTheme.typography.labelMedium,
+                  color = SilverSecondary,
+                )
+                Text(
+                  text = formatBdt(bike.startingPriceBdt, language),
+                  style = MaterialTheme.typography.labelLarge,
+                  color = IceAccent,
+                )
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Category Chips
+    item {
+      LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(categories) { (key, label) ->
+          FilterChip(
+            selected = selectedCategory == key,
+            onClick = { selectedCategory = key },
+            label = { Text(label) },
+            colors =
+              FilterChipDefaults.filterChipColors(
+                containerColor = GraphiteCard,
+                labelColor = SilverSecondary,
+                selectedContainerColor = GraphiteElevated,
+                selectedLabelColor = IceAccent,
+              ),
+          )
+        }
+      }
+    }
+
+    items(visibleNews, key = { it.id }) { article ->
+      Card(
+        modifier =
+          Modifier
+            .fillMaxWidth()
+            .testTag("news_card_${article.id}")
+            .clickable { openSafeHttpsUrl(context, article.sourceUrl) },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+        border = BorderStroke(1.dp, GraphiteBorder),
+      ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Surface(
+              shape = RoundedCornerShape(50),
+              color = GraphiteElevated,
+            ) {
+              Text(
+                text = article.sourceName,
+                style = MaterialTheme.typography.labelMedium,
+                color = IceAccent,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+              )
+            }
+            Text(
+              text = article.publishedAt.take(10),
+              style = MaterialTheme.typography.labelSmall,
+              color = SilverSecondary,
+            )
+          }
+
+          Text(
+            text = if (language == AppLanguage.BN) article.titleBn else article.titleEn,
+            style = MaterialTheme.typography.titleMedium,
+            color = PureWhite,
+          )
+          Text(
+            text = if (language == AppLanguage.BN) article.summaryBn else article.summaryEn,
+            style = MaterialTheme.typography.bodyMedium,
+            color = SilverPrimary,
+          )
+
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+          ) {
+            Icon(
+              imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+              contentDescription = "Open source",
+              tint = SilverSecondary,
+              modifier = Modifier.size(14.dp),
+            )
+            Text(
+              text = if (language == AppLanguage.BN) "মূল উৎস দেখুন" else "Read verified source",
+              style = MaterialTheme.typography.labelMedium,
+              color = SilverSecondary,
+            )
+          }
+        }
+      }
+    }
+  }
+}

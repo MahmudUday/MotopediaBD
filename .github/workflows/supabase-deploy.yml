@@ -1,0 +1,95 @@
+name: Deploy Supabase Migrations, Functions & Seed
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/**"
+      - "app/src/main/assets/seed/bd_motorcycles_seed.json"
+      - ".github/workflows/supabase-deploy.yml"
+  workflow_dispatch:
+    inputs:
+      run_seed:
+        description: "Run initial/idempotent database seed after deploying migrations"
+        required: false
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+jobs:
+  deploy-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate required Supabase deployment secrets
+        run: |
+          MISSING=0
+          for var in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY; do
+            val=""
+            case "$var" in
+              SUPABASE_ACCESS_TOKEN) val="${{ secrets.SUPABASE_ACCESS_TOKEN }}" ;;
+              SUPABASE_PROJECT_REF) val="${{ secrets.SUPABASE_PROJECT_REF }}" ;;
+              SUPABASE_DB_PASSWORD) val="${{ secrets.SUPABASE_DB_PASSWORD }}" ;;
+              SUPABASE_URL) val="${{ secrets.SUPABASE_URL }}" ;;
+              SUPABASE_SERVICE_ROLE_KEY) val="${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" ;;
+            esac
+            if [ -z "$val" ]; then
+              echo "::error::Missing required GitHub Secret: $var"
+              MISSING=1
+            fi
+          done
+          if [ "$MISSING" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Link Supabase Project
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --password "${{ secrets.SUPABASE_DB_PASSWORD }}"
+
+      - name: Push SQL Migrations (in ordered sequence)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase db push
+
+      - name: Configure Edge Function Secrets
+        if: ${{ secrets.PIPELINE_CRON_SECRET != '' }}
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase secrets set PIPELINE_CRON_SECRET="${{ secrets.PIPELINE_CRON_SECRET }}" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+
+      - name: Deploy Edge Functions
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase functions deploy sync-catalog --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --no-verify-jwt
+          supabase functions deploy sync-news --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --no-verify-jwt
+          supabase functions deploy submit-correction --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --no-verify-jwt
+          supabase functions deploy health-check --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --no-verify-jwt
+
+      - name: Seed Initial Bangladesh Motorcycle Database
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.run_seed == 'true' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node supabase/seed/seed_database.mjs
+
+      - name: Verify Health Check Endpoint
+        run: |
+          curl --fail-with-body "${{ secrets.SUPABASE_URL }}/functions/v1/health-check" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}"

@@ -1,0 +1,58 @@
+name: Daily Cloud Sync & Backup
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # 08:00 AM Bangladesh Standard Time (UTC+6) every day
+  workflow_dispatch:
+
+jobs:
+  cloud-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate required secrets
+        run: |
+          if [ -z "${{ secrets.SUPABASE_URL }}" ] || [ -z "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" ] || [ -z "${{ secrets.SUPABASE_ANON_KEY }}" ]; then
+            echo "::error::SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY must be configured in GitHub Secrets."
+            exit 1
+          fi
+
+      - name: Trigger Automated Catalog Sync Edge Function
+        run: |
+          curl --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/sync-catalog" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{"trigger":"github_daily_cron"}'
+
+      - name: Trigger Automated News Sync Edge Function
+        run: |
+          curl --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/sync-news" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{"trigger":"github_daily_cron"}'
+
+      - name: Verify Cloud Health Check
+        run: |
+          curl --fail-with-body "${{ secrets.SUPABASE_URL }}/functions/v1/health-check" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}"
+
+      - name: Export Daily Automated Backup Snapshot
+        run: |
+          mkdir -p backups
+          DATE=$(date -u +%Y-%m-%d)
+          for tbl in brands models model_variants model_images price_history news_articles showrooms guides encyclopedia_entries; do
+            curl --fail-with-body -sS "${{ secrets.SUPABASE_URL }}/rest/v1/${tbl}?select=*" \
+              -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+              -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+              > "backups/${DATE}_${tbl}.json"
+          done
+
+      - name: Upload Backup Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: motopedia-bd-backup-${{ github.run_number }}
+          path: backups/
+          retention-days: 30

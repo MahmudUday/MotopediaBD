@@ -1,0 +1,125 @@
+name: Android Tests & Signed Release APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify-and-build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure .env from GitHub Secrets (without overwriting defaults if unset)
+        run: |
+          if [ -n "${{ secrets.SUPABASE_URL }}" ] && [ -n "${{ secrets.SUPABASE_ANON_KEY }}" ]; then
+            cat <<EOF > .env
+          SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+          EOF
+            echo "Configured .env from GitHub Secrets."
+          else
+            echo "::warning::SUPABASE_URL or SUPABASE_ANON_KEY secret is not set; APK will use .env.example offline seed mode."
+          fi
+
+      - name: Run Unit & Robolectric Tests
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Validate Release Signing Secrets
+        if: ${{ github.event_name != 'pull_request' }}
+        run: |
+          MISSING=0
+          for var in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            val=""
+            case "$var" in
+              KEYSTORE_BASE64) val="${{ secrets.KEYSTORE_BASE64 }}" ;;
+              STORE_PASSWORD) val="${{ secrets.STORE_PASSWORD }}" ;;
+              KEY_ALIAS) val="${{ secrets.KEY_ALIAS }}" ;;
+              KEY_PASSWORD) val="${{ secrets.KEY_PASSWORD }}" ;;
+            esac
+            if [ -z "$val" ]; then
+              echo "::error::Missing required GitHub Secret: $var"
+              MISSING=1
+            fi
+          done
+          if [ "$MISSING" -ne 0 ]; then
+            echo "::error::Signed Release APK build failed because one or more signing secrets are missing."
+            exit 1
+          fi
+          if [ "${{ secrets.KEY_ALIAS }}" != "upload" ]; then
+            echo "::error::KEY_ALIAS must be 'upload' to match app/build.gradle.kts signingConfigs.release.keyAlias."
+            exit 1
+          fi
+
+      - name: Decode & Verify Upload Keystore
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "${{ github.workspace }}/my-upload-key.jks"
+          keytool -list -keystore "${{ github.workspace }}/my-upload-key.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          echo "Verified keystore and alias '$KEY_ALIAS'."
+
+      - name: Build Signed Release APK
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease --stacktrace
+
+      - name: Verify Release APK Signature
+        if: ${{ github.event_name != 'pull_request' }}
+        run: |
+          APK_PATH="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK_PATH" ]; then
+            echo "::error::Expected signed release APK not found at $APK_PATH"
+            exit 1
+          fi
+          APKSIGNER=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner | sort -V | tail -n 1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner tool not found in Android SDK build-tools."
+            exit 1
+          fi
+          "$APKSIGNER" verify --verbose --print-certs "$APK_PATH"
+
+      - name: Clean Up Decoded Keystore
+        if: ${{ always() && github.event_name != 'pull_request' }}
+        run: rm -f "${{ github.workspace }}/my-upload-key.jks"
+
+      - name: Upload Signed Release APK Artifact
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: motopedia-bd-signed-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Test & Build Reports on Failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-reports-${{ github.run_number }}
+          path: |
+            app/build/reports/
+            build/reports/
+          if-no-files-found: ignore
+          retention-days: 14

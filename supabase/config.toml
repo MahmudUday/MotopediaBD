@@ -1,0 +1,29 @@
+# Supabase CLI Configuration for MOTOPEDIA BD
+project_id = "motopedia-bd"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[storage]
+enabled = true
+file_size_limit = "5MiB"
+
+[functions.sync-catalog]
+verify_jwt = false
+
+[functions.sync-news]
+verify_jwt = false
+
+[functions.submit-correction]
+verify_jwt = false
+
+[functions.health-check]
+verify_jwt = false

@@ -1,0 +1,609 @@
+package com.example.ui.screens
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.NotificationsNone
+import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.data.local.AppLanguage
+import com.example.data.local.AppNotificationEntity
+import com.example.data.local.EncyclopediaEntity
+import com.example.data.local.GuideEntity
+import com.example.data.local.MotorcycleWithDetails
+import com.example.data.local.ShowroomEntity
+import com.example.data.remote.SupabaseClientFactory
+import com.example.data.repository.BudgetRecommendation
+import com.example.data.repository.UsageStyle
+import com.example.ui.components.MotorcycleCard
+import com.example.ui.i18n.AppStrings
+import com.example.ui.i18n.formatBdt
+import com.example.ui.theme.AmoledBlack
+import com.example.ui.theme.GraphiteBorder
+import com.example.ui.theme.GraphiteCard
+import com.example.ui.theme.GraphiteElevated
+import com.example.ui.theme.IceAccent
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SilverMuted
+import com.example.ui.theme.SilverPrimary
+import com.example.ui.theme.SilverSecondary
+import com.example.ui.theme.UpcomingAmber
+import com.example.ui.theme.VerifiedEmerald
+import com.squareup.moshi.Types
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SecondaryScaffold(
+  title: String,
+  onBack: () -> Unit,
+  content: @Composable (PaddingValues) -> Unit,
+) {
+  Scaffold(
+    containerColor = AmoledBlack,
+    topBar = {
+      TopAppBar(
+        title = { Text(title, style = MaterialTheme.typography.titleLarge, color = PureWhite) },
+        navigationIcon = {
+          IconButton(onClick = onBack, modifier = Modifier.testTag("secondary_back_button")) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = PureWhite)
+          }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = AmoledBlack),
+      )
+    },
+    content = content,
+  )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun BudgetFinderScreen(
+  language: AppLanguage,
+  strings: AppStrings,
+  computeRecommendations: (Int, UsageStyle) -> List<BudgetRecommendation>,
+  onOpenModel: (String) -> Unit,
+  onBack: () -> Unit,
+) {
+  var budgetSlider by remember { mutableFloatStateOf(275_000f) }
+  var selectedUsage by remember { mutableStateOf(UsageStyle.CITY_COMMUTE) }
+  val budgetInt = (budgetSlider.toInt() / 5000) * 5000
+  val recommendations =
+    remember(budgetInt, selectedUsage) { computeRecommendations(budgetInt, selectedUsage) }
+
+  val usageLabels =
+    listOf(
+      UsageStyle.CITY_COMMUTE to (if (language == AppLanguage.BN) "শহরের যাতায়াত" else "City Commute"),
+      UsageStyle.HIGHWAY_TOURING to (if (language == AppLanguage.BN) "হাইওয়ে ট্যুরিং" else "Highway Touring"),
+      UsageStyle.SPORT_PERFORMANCE to (if (language == AppLanguage.BN) "স্পোর্ট / পারফরম্যান্স" else "Sport Performance"),
+      UsageStyle.FUEL_ECONOMY to (if (language == AppLanguage.BN) "সর্বোচ্চ মাইলেজ" else "Fuel Economy"),
+      UsageStyle.CRUISER_COMFORT to (if (language == AppLanguage.BN) "ক্রুজার ও আরাম" else "Cruiser Comfort"),
+    )
+
+  SecondaryScaffold(title = strings.budgetFinder, onBack = onBack) { padding ->
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().padding(padding),
+      contentPadding = PaddingValues(16.dp),
+      verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+      item {
+        Card(
+          shape = RoundedCornerShape(18.dp),
+          colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+          border = BorderStroke(1.dp, GraphiteBorder),
+        ) {
+          Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+              text = formatBdt(budgetInt, language),
+              style = MaterialTheme.typography.displaySmall,
+              color = IceAccent,
+            )
+            Slider(
+              value = budgetSlider,
+              onValueChange = { budgetSlider = it },
+              valueRange = 120_000f..650_000f,
+              modifier = Modifier.testTag("budget_slider"),
+              colors = SliderDefaults.colors(thumbColor = PureWhite, activeTrackColor = IceAccent),
+            )
+            FlowRow(
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              usageLabels.forEach { (style, label) ->
+                FilterChip(
+                  selected = selectedUsage == style,
+                  onClick = { selectedUsage = style },
+                  label = { Text(label) },
+                )
+              }
+            }
+          }
+        }
+      }
+
+      items(recommendations, key = { it.matchedVariant.id }) { rec ->
+        val name = if (language == AppLanguage.BN) rec.bike.model.nameBn else rec.bike.model.name
+        val vName =
+          if (language == AppLanguage.BN) rec.matchedVariant.variantNameBn
+          else rec.matchedVariant.variantName
+        Card(
+          modifier = Modifier.fillMaxWidth().clickable { onOpenModel(rec.bike.model.id) },
+          shape = RoundedCornerShape(16.dp),
+          colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+          border = BorderStroke(1.dp, GraphiteBorder),
+        ) {
+          Row(
+            modifier = Modifier.padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+              Text(name, style = MaterialTheme.typography.titleMedium, color = PureWhite)
+              Text(vName, style = MaterialTheme.typography.bodyMedium, color = SilverSecondary)
+              if (rec.isStretchOption) {
+                Text(
+                  text = if (language == AppLanguage.BN) "সামান্য বাড়তি বাজেট (+৮%)" else "Stretch pick (+8% budget)",
+                  style = MaterialTheme.typography.labelMedium,
+                  color = UpcomingAmber,
+                )
+              }
+            }
+            Column(horizontalAlignment = Alignment.End) {
+              Text(
+                text = formatBdt(rec.matchedVariant.priceBdt, language),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = IceAccent,
+              )
+              Text(
+                text = "${rec.matchScore}% match",
+                style = MaterialTheme.typography.labelSmall,
+                color = VerifiedEmerald,
+              )
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun ShowroomsScreen(
+  showrooms: List<ShowroomEntity>,
+  language: AppLanguage,
+  strings: AppStrings,
+  onBack: () -> Unit,
+) {
+  val context = LocalContext.current
+  var query by remember { mutableStateOf("") }
+  var selectedDivision by remember { mutableStateOf<String?>(null) }
+  val divisions = remember(showrooms) { showrooms.map { it.division }.distinct().sorted() }
+
+  val filtered =
+    showrooms.filter { s ->
+      (selectedDivision == null || s.division == selectedDivision) &&
+        (query.isBlank() ||
+          s.name.contains(query, ignoreCase = true) ||
+          s.brandName.contains(query, ignoreCase = true) ||
+          s.district.contains(query, ignoreCase = true) ||
+          s.address.contains(query, ignoreCase = true))
+    }
+
+  SecondaryScaffold(title = strings.showroomDirectory, onBack = onBack) { padding ->
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().padding(padding),
+      contentPadding = PaddingValues(16.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      item {
+        OutlinedTextField(
+          value = query,
+          onValueChange = { query = it },
+          placeholder = { Text("Search city, brand, showroom...") },
+          modifier = Modifier.fillMaxWidth().testTag("showrooms_search_input"),
+          singleLine = true,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          item {
+            FilterChip(
+              selected = selectedDivision == null,
+              onClick = { selectedDivision = null },
+              label = { Text(strings.all) },
+            )
+          }
+          items(divisions) { div ->
+            FilterChip(
+              selected = selectedDivision == div,
+              onClick = { selectedDivision = if (selectedDivision == div) null else div },
+              label = { Text(div) },
+            )
+          }
+        }
+      }
+
+      items(filtered, key = { it.id }) { sr ->
+        Card(
+          shape = RoundedCornerShape(16.dp),
+          colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+          border = BorderStroke(1.dp, GraphiteBorder),
+        ) {
+          Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.SpaceBetween,
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Surface(shape = RoundedCornerShape(50), color = GraphiteElevated) {
+                Text(
+                  text = "${sr.brandName} • ${sr.division}",
+                  style = MaterialTheme.typography.labelMedium,
+                  color = IceAccent,
+                  modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                )
+              }
+              if (sr.isAuthorized) {
+                Icon(Icons.Filled.Verified, contentDescription = "Authorized", tint = VerifiedEmerald, modifier = Modifier.size(16.dp))
+              }
+            }
+            Text(sr.name, style = MaterialTheme.typography.titleMedium, color = PureWhite)
+            Text(sr.address, style = MaterialTheme.typography.bodyMedium, color = SilverPrimary)
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+              if (!sr.phone.isNullOrBlank()) {
+                OutlinedButton(
+                  onClick = {
+                    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${sr.phone}"))
+                    runCatching { context.startActivity(intent) }
+                  }
+                ) {
+                  Icon(Icons.Filled.Call, contentDescription = null, modifier = Modifier.size(16.dp))
+                  Spacer(modifier = Modifier.width(6.dp))
+                  Text(if (language == AppLanguage.BN) "কল করুন" else "Call")
+                }
+              }
+              if (sr.latitude != null && sr.longitude != null) {
+                OutlinedButton(
+                  onClick = {
+                    val uri = Uri.parse("geo:${sr.latitude},${sr.longitude}?q=${Uri.encode(sr.name)}")
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                  }
+                ) {
+                  Icon(Icons.Filled.LocationOn, contentDescription = null, modifier = Modifier.size(16.dp))
+                  Spacer(modifier = Modifier.width(6.dp))
+                  Text(if (language == AppLanguage.BN) "ম্যাপ" else "Map")
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun GuidesScreen(
+  guides: List<GuideEntity>,
+  language: AppLanguage,
+  strings: AppStrings,
+  onBack: () -> Unit,
+) {
+  val listAdapter = remember {
+    val type = Types.newParameterizedType(List::class.java, String::class.java)
+    SupabaseClientFactory.moshi.adapter<List<String>>(type)
+  }
+
+  SecondaryScaffold(title = strings.maintenanceGuides, onBack = onBack) { padding ->
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().padding(padding),
+      contentPadding = PaddingValues(16.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      items(guides, key = { it.id }) { guide ->
+        var expanded by remember { mutableStateOf(false) }
+        val title = if (language == AppLanguage.BN) guide.titleBn else guide.titleEn
+        val summary = if (language == AppLanguage.BN) guide.summaryBn else guide.summaryEn
+        val stepsJson = if (language == AppLanguage.BN) guide.stepsBnJson else guide.stepsEnJson
+        val steps = remember(stepsJson) { listAdapter.fromJson(stepsJson).orEmpty() }
+
+        Card(
+          modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
+          shape = RoundedCornerShape(16.dp),
+          colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+          border = BorderStroke(1.dp, GraphiteBorder),
+        ) {
+          Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.SpaceBetween,
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Text(
+                text = "${guide.category} • ${guide.difficulty}",
+                style = MaterialTheme.typography.labelMedium,
+                color = IceAccent,
+              )
+              Icon(
+                imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                contentDescription = null,
+                tint = SilverSecondary,
+              )
+            }
+            Text(title, style = MaterialTheme.typography.titleMedium, color = PureWhite)
+            Text(summary, style = MaterialTheme.typography.bodyMedium, color = SilverSecondary)
+            AnimatedVisibility(visible = expanded) {
+              Column(
+                modifier = Modifier.padding(top = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+              ) {
+                steps.forEachIndexed { idx, step ->
+                  Surface(shape = RoundedCornerShape(10.dp), color = GraphiteElevated) {
+                    Text(
+                      text = "${idx + 1}. $step",
+                      style = MaterialTheme.typography.bodyMedium,
+                      color = PureWhite,
+                      modifier = Modifier.fillMaxWidth().padding(10.dp),
+                    )
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun EncyclopediaScreen(
+  entries: List<EncyclopediaEntity>,
+  language: AppLanguage,
+  strings: AppStrings,
+  onBack: () -> Unit,
+) {
+  var query by remember { mutableStateOf("") }
+  val filtered =
+    entries.filter {
+      query.isBlank() ||
+        it.termEn.contains(query, ignoreCase = true) ||
+        it.termBn.contains(query, ignoreCase = true) ||
+        it.category.contains(query, ignoreCase = true)
+    }
+
+  SecondaryScaffold(title = strings.techEncyclopedia, onBack = onBack) { padding ->
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().padding(padding),
+      contentPadding = PaddingValues(16.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      item {
+        OutlinedTextField(
+          value = query,
+          onValueChange = { query = it },
+          placeholder = { Text("Search ABS, DOHC, Slipper Clutch...") },
+          modifier = Modifier.fillMaxWidth(),
+          singleLine = true,
+        )
+      }
+      items(filtered, key = { it.id }) { item ->
+        var expanded by remember { mutableStateOf(false) }
+        Card(
+          modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
+          shape = RoundedCornerShape(16.dp),
+          colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+          border = BorderStroke(1.dp, GraphiteBorder),
+        ) {
+          Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.SpaceBetween,
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Text(item.category, style = MaterialTheme.typography.labelMedium, color = IceAccent)
+              Icon(
+                imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                contentDescription = null,
+                tint = SilverSecondary,
+              )
+            }
+            Text(
+              text = if (language == AppLanguage.BN) item.termBn else item.termEn,
+              style = MaterialTheme.typography.titleMedium,
+              color = PureWhite,
+            )
+            Text(
+              text = if (language == AppLanguage.BN) item.shortDefBn else item.shortDefEn,
+              style = MaterialTheme.typography.bodyMedium,
+              color = SilverSecondary,
+            )
+            AnimatedVisibility(visible = expanded) {
+              Text(
+                text = if (language == AppLanguage.BN) item.detailBn else item.detailEn,
+                style = MaterialTheme.typography.bodyMedium,
+                color = PureWhite,
+                modifier = Modifier.padding(top = 6.dp),
+              )
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun FavoritesScreen(
+  favoriteBikes: List<MotorcycleWithDetails>,
+  compareIds: List<String>,
+  language: AppLanguage,
+  strings: AppStrings,
+  onOpenModel: (String) -> Unit,
+  onToggleFavorite: (String) -> Unit,
+  onToggleCompare: (String) -> Unit,
+  onBack: () -> Unit,
+) {
+  SecondaryScaffold(title = strings.favorites, onBack = onBack) { padding ->
+    if (favoriteBikes.isEmpty()) {
+      Box(
+        modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
+        contentAlignment = Alignment.Center,
+      ) {
+        Column(
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          Icon(Icons.Filled.FavoriteBorder, contentDescription = null, tint = SilverMuted, modifier = Modifier.size(48.dp))
+          Text(strings.noFavoritesTitle, style = MaterialTheme.typography.titleLarge, color = PureWhite)
+          Text(strings.noFavoritesHint, style = MaterialTheme.typography.bodyMedium, color = SilverSecondary)
+        }
+      }
+    } else {
+      LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(padding),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        items(favoriteBikes, key = { it.model.id }) { bike ->
+          MotorcycleCard(
+            bike = bike,
+            language = language,
+            strings = strings,
+            isFavorite = true,
+            isInCompare = compareIds.contains(bike.model.id),
+            onClick = { onOpenModel(bike.model.id) },
+            onToggleFavorite = { onToggleFavorite(bike.model.id) },
+            onToggleCompare = { onToggleCompare(bike.model.id) },
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun NotificationsScreen(
+  notifications: List<AppNotificationEntity>,
+  language: AppLanguage,
+  strings: AppStrings,
+  onMarkAllRead: () -> Unit,
+  onOpenTargetModel: (String) -> Unit,
+  onBack: () -> Unit,
+) {
+  LaunchedEffect(Unit) { onMarkAllRead() }
+
+  SecondaryScaffold(title = strings.notifications, onBack = onBack) { padding ->
+    if (notifications.isEmpty()) {
+      Box(
+        modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
+        contentAlignment = Alignment.Center,
+      ) {
+        Column(
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Icon(Icons.Filled.NotificationsNone, contentDescription = null, tint = SilverMuted, modifier = Modifier.size(44.dp))
+          Text(
+            text = if (language == AppLanguage.BN) "কোনো নোটিফিকেশন নেই" else "No Alerts Yet",
+            style = MaterialTheme.typography.titleMedium,
+            color = PureWhite,
+          )
+        }
+      }
+    } else {
+      LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(padding),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        items(notifications, key = { it.id }) { alert ->
+          Card(
+            modifier =
+              Modifier
+                .fillMaxWidth()
+                .clickable(enabled = alert.type != "news" && !alert.targetId.isNullOrBlank()) {
+                  alert.targetId?.let(onOpenTargetModel)
+                },
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+            border = BorderStroke(1.dp, GraphiteBorder),
+          ) {
+            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+              Text(
+                text = alert.type.uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = IceAccent,
+              )
+              Text(
+                text = if (language == AppLanguage.BN) alert.titleBn else alert.titleEn,
+                style = MaterialTheme.typography.titleMedium,
+                color = PureWhite,
+              )
+              Text(
+                text = if (language == AppLanguage.BN) alert.bodyBn else alert.bodyEn,
+                style = MaterialTheme.typography.bodyMedium,
+                color = SilverSecondary,
+              )
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,443 @@
+package com.example.ui.navigation
+
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.outlined.CompareArrows
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.Newspaper
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.example.data.local.AppLanguage
+import com.example.ui.i18n.StringsProvider
+import com.example.ui.screens.BudgetFinderScreen
+import com.example.ui.screens.CompareScreen
+import com.example.ui.screens.EncyclopediaScreen
+import com.example.ui.screens.ExploreScreen
+import com.example.ui.screens.FavoritesScreen
+import com.example.ui.screens.GuidesScreen
+import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.ModelDetailScreen
+import com.example.ui.screens.MoreHubScreen
+import com.example.ui.screens.NewsScreen
+import com.example.ui.screens.NotificationsScreen
+import com.example.ui.screens.ShowroomsScreen
+import com.example.ui.theme.AmoledBlack
+import com.example.ui.theme.GraphiteBase
+import com.example.ui.theme.GraphiteElevated
+import com.example.ui.theme.IceAccent
+import com.example.ui.theme.MotopediaTheme
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SilverSecondary
+import com.example.ui.viewmodel.MotopediaViewModel
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+
+@Serializable object HomeRoute
+
+@Serializable object ExploreRoute
+
+@Serializable object CompareRoute
+
+@Serializable object NewsRoute
+
+@Serializable object MoreRoute
+
+@Serializable data class ModelDetailRoute(val modelId: String)
+
+@Serializable object BudgetFinderRoute
+
+@Serializable object ShowroomsRoute
+
+@Serializable object GuidesRoute
+
+@Serializable object EncyclopediaRoute
+
+@Serializable object FavoritesRoute
+
+@Serializable object NotificationsRoute
+
+@Composable
+fun MotopediaApp(viewModel: MotopediaViewModel) {
+  val settings by viewModel.settings.collectAsStateWithLifecycle()
+  val allBikes by viewModel.allMotorcycles.collectAsStateWithLifecycle()
+  val filteredBikes by viewModel.filteredBikes.collectAsStateWithLifecycle()
+  val brands by viewModel.brands.collectAsStateWithLifecycle()
+  val filterState by viewModel.filterState.collectAsStateWithLifecycle()
+  val favoriteIds by viewModel.favoriteIds.collectAsStateWithLifecycle()
+  val compareIds by viewModel.compareIds.collectAsStateWithLifecycle()
+  val news by viewModel.news.collectAsStateWithLifecycle()
+  val showrooms by viewModel.showrooms.collectAsStateWithLifecycle()
+  val guides by viewModel.guides.collectAsStateWithLifecycle()
+  val encyclopedia by viewModel.encyclopedia.collectAsStateWithLifecycle()
+  val notifications by viewModel.notifications.collectAsStateWithLifecycle()
+  val unreadCount by viewModel.unreadCount.collectAsStateWithLifecycle()
+  val syncUiState by viewModel.syncUiState.collectAsStateWithLifecycle()
+
+  val strings = StringsProvider.get(settings.language)
+  val navController = rememberNavController()
+  val snackbarHostState = remember { SnackbarHostState() }
+  val scope = rememberCoroutineScope()
+
+  val backStackEntry by navController.currentBackStackEntryAsState()
+  val currentDest = backStackEntry?.destination
+
+  val showBottomBar =
+    currentDest?.hasRoute<HomeRoute>() == true ||
+      currentDest?.hasRoute<ExploreRoute>() == true ||
+      currentDest?.hasRoute<CompareRoute>() == true ||
+      currentDest?.hasRoute<NewsRoute>() == true ||
+      currentDest?.hasRoute<MoreRoute>() == true
+
+  val handleToggleCompare: (String) -> Unit = { modelId ->
+    val ok = viewModel.toggleCompare(modelId)
+    if (!ok) {
+      scope.launch {
+        snackbarHostState.showSnackbar(
+          if (settings.language == AppLanguage.BN)
+            "সর্বোচ্চ ৩টি মোটরসাইকেল তুলনা করা যাবে"
+          else "Compare list supports up to 3 motorcycles"
+        )
+      }
+    }
+  }
+
+  MotopediaTheme(language = settings.language) {
+    Scaffold(
+      modifier = Modifier.fillMaxSize(),
+      containerColor = AmoledBlack,
+      contentWindowInsets = WindowInsets.safeDrawing,
+      snackbarHost = { SnackbarHost(snackbarHostState) },
+      bottomBar = {
+        if (showBottomBar) {
+          NavigationBar(
+            containerColor = GraphiteBase,
+            tonalElevation = 0.dp,
+          ) {
+            val navigateTab: (Any) -> Unit = { route ->
+              navController.navigate(route) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+              }
+            }
+
+            NavigationBarItem(
+              selected = currentDest?.hasRoute<HomeRoute>() == true,
+              onClick = { navigateTab(HomeRoute) },
+              icon = {
+                Icon(
+                  if (currentDest?.hasRoute<HomeRoute>() == true) Icons.Filled.Home
+                  else Icons.Outlined.Home,
+                  contentDescription = strings.navHome,
+                )
+              },
+              label = { Text(strings.navHome, maxLines = 1) },
+              modifier = Modifier.testTag("nav_home"),
+              colors = navItemColors(),
+            )
+
+            NavigationBarItem(
+              selected = currentDest?.hasRoute<ExploreRoute>() == true,
+              onClick = { navigateTab(ExploreRoute) },
+              icon = {
+                Icon(
+                  if (currentDest?.hasRoute<ExploreRoute>() == true) Icons.Filled.Explore
+                  else Icons.Outlined.Explore,
+                  contentDescription = strings.navExplore,
+                )
+              },
+              label = { Text(strings.navExplore, maxLines = 1) },
+              modifier = Modifier.testTag("nav_explore"),
+              colors = navItemColors(),
+            )
+
+            NavigationBarItem(
+              selected = currentDest?.hasRoute<CompareRoute>() == true,
+              onClick = { navigateTab(CompareRoute) },
+              icon = {
+                BadgedBox(
+                  badge = {
+                    if (compareIds.isNotEmpty()) {
+                      Badge(containerColor = IceAccent, contentColor = AmoledBlack) {
+                        Text(compareIds.size.toString())
+                      }
+                    }
+                  }
+                ) {
+                  Icon(
+                    if (currentDest?.hasRoute<CompareRoute>() == true) Icons.Filled.CompareArrows
+                    else Icons.Outlined.CompareArrows,
+                    contentDescription = strings.navCompare,
+                  )
+                }
+              },
+              label = { Text(strings.navCompare, maxLines = 1) },
+              modifier = Modifier.testTag("nav_compare"),
+              colors = navItemColors(),
+            )
+
+            NavigationBarItem(
+              selected = currentDest?.hasRoute<NewsRoute>() == true,
+              onClick = { navigateTab(NewsRoute) },
+              icon = {
+                Icon(
+                  if (currentDest?.hasRoute<NewsRoute>() == true) Icons.Filled.Newspaper
+                  else Icons.Outlined.Newspaper,
+                  contentDescription = strings.navNews,
+                )
+              },
+              label = { Text(strings.navNews, maxLines = 1) },
+              modifier = Modifier.testTag("nav_news"),
+              colors = navItemColors(),
+            )
+
+            NavigationBarItem(
+              selected = currentDest?.hasRoute<MoreRoute>() == true,
+              onClick = { navigateTab(MoreRoute) },
+              icon = {
+                Icon(
+                  if (currentDest?.hasRoute<MoreRoute>() == true) Icons.Filled.MoreHoriz
+                  else Icons.Outlined.MoreHoriz,
+                  contentDescription = strings.navMore,
+                )
+              },
+              label = { Text(strings.navMore, maxLines = 1) },
+              modifier = Modifier.testTag("nav_more"),
+              colors = navItemColors(),
+            )
+          }
+        }
+      },
+    ) { innerPadding ->
+      NavHost(
+        navController = navController,
+        startDestination = HomeRoute,
+        modifier = Modifier.padding(innerPadding),
+      ) {
+        composable<HomeRoute> {
+          HomeScreen(
+            bikes = allBikes,
+            favoriteIds = favoriteIds,
+            compareIds = compareIds,
+            unreadNotifications = unreadCount,
+            language = settings.language,
+            strings = strings,
+            onToggleLanguage = { viewModel.toggleLanguage() },
+            onOpenNotifications = { navController.navigate(NotificationsRoute) },
+            onOpenSearch = {
+              navController.navigate(ExploreRoute) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+              }
+            },
+            onOpenModel = { id -> navController.navigate(ModelDetailRoute(id)) },
+            onToggleFavorite = { viewModel.toggleFavorite(it) },
+            onToggleCompare = handleToggleCompare,
+            onOpenBudgetFinder = { navController.navigate(BudgetFinderRoute) },
+            onOpenShowrooms = { navController.navigate(ShowroomsRoute) },
+            onOpenGuides = { navController.navigate(GuidesRoute) },
+            onOpenEncyclopedia = { navController.navigate(EncyclopediaRoute) },
+          )
+        }
+
+        composable<ExploreRoute> {
+          ExploreScreen(
+            filteredBikes = filteredBikes,
+            brands = brands,
+            filterState = filterState,
+            favoriteIds = favoriteIds,
+            compareIds = compareIds,
+            language = settings.language,
+            strings = strings,
+            onQueryChange = { viewModel.updateQuery(it) },
+            onUpdateFilter = { viewModel.updateFilter(it) },
+            onResetFilters = { viewModel.resetFilters() },
+            onLoadMore = { viewModel.loadMoreExploreItems() },
+            onOpenModel = { id -> navController.navigate(ModelDetailRoute(id)) },
+            onToggleFavorite = { viewModel.toggleFavorite(it) },
+            onToggleCompare = handleToggleCompare,
+          )
+        }
+
+        composable<CompareRoute> {
+          CompareScreen(
+            allBikes = allBikes,
+            compareIds = compareIds,
+            language = settings.language,
+            strings = strings,
+            onAddCompare = handleToggleCompare,
+            onRemoveCompare = { viewModel.removeFromCompare(it) },
+            onClearCompare = { viewModel.clearCompare() },
+            onOpenModel = { id -> navController.navigate(ModelDetailRoute(id)) },
+          )
+        }
+
+        composable<NewsRoute> {
+          NewsScreen(
+            newsList = news,
+            upcomingBikes = allBikes.filter { it.model.availabilityStatus == "upcoming" },
+            language = settings.language,
+            strings = strings,
+            onOpenModel = { id -> navController.navigate(ModelDetailRoute(id)) },
+          )
+        }
+
+        composable<MoreRoute> {
+          MoreHubScreen(
+            settings = settings,
+            favoritesCount = favoriteIds.size,
+            unreadNotifications = unreadCount,
+            syncUiState = syncUiState,
+            strings = strings,
+            onOpenFavorites = { navController.navigate(FavoritesRoute) },
+            onOpenBudgetFinder = { navController.navigate(BudgetFinderRoute) },
+            onOpenShowrooms = { navController.navigate(ShowroomsRoute) },
+            onOpenGuides = { navController.navigate(GuidesRoute) },
+            onOpenEncyclopedia = { navController.navigate(EncyclopediaRoute) },
+            onOpenNotifications = { navController.navigate(NotificationsRoute) },
+            onToggleLanguage = { viewModel.toggleLanguage() },
+            onToggleNotifications = { viewModel.setNotificationsEnabled(it) },
+            onSyncNow = { viewModel.syncNow() },
+          )
+        }
+
+        composable<ModelDetailRoute> { entry ->
+          val route = entry.toRoute<ModelDetailRoute>()
+          val bike by viewModel.observeMotorcycle(route.modelId).collectAsStateWithLifecycle(null)
+          val priceHistory by
+            viewModel.observePriceHistory(route.modelId).collectAsStateWithLifecycle(emptyList())
+
+          ModelDetailScreen(
+            bike = bike,
+            priceHistory = priceHistory,
+            isFavorite = favoriteIds.contains(route.modelId),
+            isInCompare = compareIds.contains(route.modelId),
+            language = settings.language,
+            strings = strings,
+            onBack = { navController.popBackStack() },
+            onToggleFavorite = { viewModel.toggleFavorite(route.modelId) },
+            onToggleCompare = { handleToggleCompare(route.modelId) },
+            onSubmitCorrection = { variantId, field, currentVal, suggestedVal, url, notes ->
+              viewModel.submitCorrection(
+                modelId = route.modelId,
+                variantId = variantId,
+                fieldName = field,
+                currentValue = currentVal,
+                suggestedValue = suggestedVal,
+                evidenceUrl = url,
+                notes = notes,
+              )
+            },
+          )
+        }
+
+        composable<BudgetFinderRoute> {
+          BudgetFinderScreen(
+            language = settings.language,
+            strings = strings,
+            computeRecommendations = { budget, usage ->
+              viewModel.computeBudgetRecommendations(budget, usage)
+            },
+            onOpenModel = { id -> navController.navigate(ModelDetailRoute(id)) },
+            onBack = { navController.popBackStack() },
+          )
+        }
+
+        composable<ShowroomsRoute> {
+          ShowroomsScreen(
+            showrooms = showrooms,
+            language = settings.language,
+            strings = strings,
+            onBack = { navController.popBackStack() },
+          )
+        }
+
+        composable<GuidesRoute> {
+          GuidesScreen(
+            guides = guides,
+            language = settings.language,
+            strings = strings,
+            onBack = { navController.popBackStack() },
+          )
+        }
+
+        composable<EncyclopediaRoute> {
+          EncyclopediaScreen(
+            entries = encyclopedia,
+            language = settings.language,
+            strings = strings,
+            onBack = { navController.popBackStack() },
+          )
+        }
+
+        composable<FavoritesRoute> {
+          FavoritesScreen(
+            favoriteBikes = allBikes.filter { favoriteIds.contains(it.model.id) },
+            compareIds = compareIds,
+            language = settings.language,
+            strings = strings,
+            onOpenModel = { id -> navController.navigate(ModelDetailRoute(id)) },
+            onToggleFavorite = { viewModel.toggleFavorite(it) },
+            onToggleCompare = handleToggleCompare,
+            onBack = { navController.popBackStack() },
+          )
+        }
+
+        composable<NotificationsRoute> {
+          NotificationsScreen(
+            notifications = notifications,
+            language = settings.language,
+            strings = strings,
+            onMarkAllRead = { viewModel.markAllNotificationsRead() },
+            onOpenTargetModel = { id -> navController.navigate(ModelDetailRoute(id)) },
+            onBack = { navController.popBackStack() },
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun navItemColors() =
+  NavigationBarItemDefaults.colors(
+    selectedIconColor = IceAccent,
+    selectedTextColor = PureWhite,
+    indicatorColor = GraphiteElevated,
+    unselectedIconColor = SilverSecondary,
+    unselectedTextColor = SilverSecondary,
+  )

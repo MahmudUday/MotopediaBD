@@ -1,0 +1,70 @@
+package com.example.data.remote
+
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.Query
+
+interface SupabaseApiService {
+
+  @GET("rest/v1/brands")
+  suspend fun getBrands(
+    @Query("select") select: String = "*",
+    @Query("is_active") isActive: String = "eq.true",
+  ): List<BrandDto>
+
+  @GET("rest/v1/models")
+  suspend fun getModels(
+    @Query("select") select: String = "*",
+    @Query("verification_status") status: String = "eq.verified",
+    @Query("order") order: String = "popularity_score.desc",
+    @Query("limit") limit: Int = 200,
+    @Query("offset") offset: Int = 0,
+  ): List<ModelDto>
+
+  @GET("rest/v1/model_variants")
+  suspend fun getVariants(
+    @Query("select") select: String = "*",
+    @Query("verification_status") status: String = "eq.verified",
+    @Query("limit") limit: Int = 500,
+    @Query("offset") offset: Int = 0,
+  ): List<VariantDto>
+
+  @GET("rest/v1/model_images")
+  suspend fun getImages(
+    @Query("select") select: String = "*",
+    @Query("verification_status") status: String = "eq.verified",
+    @Query("limit") limit: Int = 500,
+  ): List<ModelImageDto>
+
+  @GET("rest/v1/price_history")
+  suspend fun getPriceHistory(
+    @Query("select") select: String = "*",
+    @Query("order") order: String = "recorded_at.desc",
+    @Query("limit") limit: Int = 300,
+  ): List<PriceHistoryDto>
+
+  @GET("rest/v1/news_articles")
+  suspend fun getNews(
+    @Query("select") select: String = "*",
+    @Query("verification_status") status: String = "eq.verified",
+    @Query("order") order: String = "published_at.desc",
+    @Query("limit") limit: Int = 60,
+  ): List<NewsDto>
+
+  @GET("rest/v1/showrooms")
+  suspend fun getShowrooms(
+    @Query("select") select: String = "*",
+    @Query("limit") limit: Int = 200,
+  ): List<ShowroomDto>
+
+  @GET("rest/v1/guides")
+  suspend fun getGuides(@Query("select") select: String = "*"): List<GuideDto>
+
+  @GET("rest/v1/encyclopedia_entries")
+  suspend fun getEncyclopedia(@Query("select") select: String = "*"): List<EncyclopediaDto>
+
+  @POST("functions/v1/submit-correction")
+  suspend fun submitCorrection(@Body body: CorrectionRequestDto): Response<CorrectionResponseDto>
+}

@@ -1,0 +1,469 @@
+package com.example.ui.components
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.outlined.CompareArrows
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.example.R
+import com.example.data.local.AppLanguage
+import com.example.data.local.MotorcycleWithDetails
+import com.example.data.local.PriceHistoryEntity
+import com.example.ui.i18n.AppStrings
+import com.example.ui.i18n.formatBdt
+import com.example.ui.i18n.formatSimpleNumber
+import com.example.ui.i18n.localizedStatus
+import com.example.ui.theme.AlertRose
+import com.example.ui.theme.GraphiteBorder
+import com.example.ui.theme.GraphiteCard
+import com.example.ui.theme.GraphiteElevated
+import com.example.ui.theme.IceAccent
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SilverMuted
+import com.example.ui.theme.SilverPrimary
+import com.example.ui.theme.SilverSecondary
+import com.example.ui.theme.UpcomingAmber
+import com.example.ui.theme.VerifiedEmerald
+
+@Composable
+fun BikeImageBox(
+  imageUrl: String?,
+  contentDescription: String,
+  modifier: Modifier = Modifier,
+) {
+  val context = LocalContext.current
+  val safeHttpsUrl = imageUrl?.takeIf { it.startsWith("https://") }
+
+  Box(
+    modifier =
+      modifier
+        .background(GraphiteElevated)
+        .clip(RoundedCornerShape(14.dp)),
+    contentAlignment = Alignment.Center,
+  ) {
+    if (safeHttpsUrl != null) {
+      AsyncImage(
+        model =
+          ImageRequest.Builder(context)
+            .data(safeHttpsUrl)
+            .crossfade(true)
+            .build(),
+        contentDescription = contentDescription,
+        placeholder = painterResource(id = R.drawable.img_bike_placeholder),
+        error = painterResource(id = R.drawable.img_bike_placeholder),
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize(),
+      )
+    } else {
+      Image(
+        painter = painterResource(id = R.drawable.img_bike_placeholder),
+        contentDescription = contentDescription,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize(),
+      )
+    }
+  }
+}
+
+@Composable
+fun StatusBadge(
+  status: String,
+  strings: AppStrings,
+  modifier: Modifier = Modifier,
+) {
+  val (dotColor, bgColor) =
+    when (status) {
+      "current" -> VerifiedEmerald to Color(0xFF0E241C)
+      "upcoming" -> UpcomingAmber to Color(0xFF261E0A)
+      "grey_market" -> IceAccent to Color(0xFF0D202B)
+      "discontinued" -> AlertRose to Color(0xFF281214)
+      else -> SilverSecondary to GraphiteElevated
+    }
+
+  Surface(
+    modifier = modifier,
+    shape = RoundedCornerShape(50),
+    color = bgColor,
+    border = BorderStroke(0.5.dp, dotColor.copy(alpha = 0.4f)),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+      Box(
+        modifier =
+          Modifier
+            .size(6.dp)
+            .clip(CircleShape)
+            .background(dotColor)
+      )
+      Text(
+        text = localizedStatus(status, strings),
+        style = MaterialTheme.typography.labelMedium,
+        color = dotColor,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+  }
+}
+
+@Composable
+fun MotorcycleCard(
+  bike: MotorcycleWithDetails,
+  language: AppLanguage,
+  strings: AppStrings,
+  isFavorite: Boolean,
+  isInCompare: Boolean,
+  onClick: () -> Unit,
+  onToggleFavorite: () -> Unit,
+  onToggleCompare: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val displayName = if (language == AppLanguage.BN) bike.model.nameBn else bike.model.name
+  val brandName =
+    if (language == AppLanguage.BN) bike.brand?.nameBn ?: "" else bike.brand?.name ?: ""
+  val ccText =
+    when (val cc = bike.model.cc) {
+      null -> strings.unavailable
+      0 -> "EV"
+      else -> "${formatSimpleNumber(cc, language)} cc"
+    }
+
+  Card(
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .testTag("bike_card_${bike.model.slug}")
+        .clickable(onClick = onClick),
+    shape = RoundedCornerShape(18.dp),
+    colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+    border = BorderStroke(1.dp, GraphiteBorder),
+  ) {
+    Column(modifier = Modifier.padding(12.dp)) {
+      Box(
+        modifier =
+          Modifier
+            .fillMaxWidth()
+            .height(144.dp)
+            .clip(RoundedCornerShape(14.dp))
+      ) {
+        BikeImageBox(
+          imageUrl = bike.primaryImage?.imageUrl,
+          contentDescription = displayName,
+          modifier = Modifier.fillMaxSize(),
+        )
+        StatusBadge(
+          status = bike.model.availabilityStatus,
+          strings = strings,
+          modifier =
+            Modifier
+              .align(Alignment.TopStart)
+              .padding(8.dp),
+        )
+        Surface(
+          modifier =
+            Modifier
+              .align(Alignment.TopEnd)
+              .padding(8.dp),
+          shape = RoundedCornerShape(8.dp),
+          color = Color.Black.copy(alpha = 0.72f),
+        ) {
+          Text(
+            text = ccText,
+            style = MaterialTheme.typography.labelSmall,
+            color = SilverPrimary,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+          )
+        }
+      }
+
+      Spacer(modifier = Modifier.height(10.dp))
+
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = "$brandName • ${bike.model.category}",
+          style = MaterialTheme.typography.labelMedium,
+          color = SilverSecondary,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        if (bike.model.verificationStatus == "verified") {
+          Icon(
+            imageVector = Icons.Filled.Verified,
+            contentDescription = strings.verifiedDate,
+            tint = IceAccent,
+            modifier = Modifier.size(14.dp),
+          )
+        }
+      }
+
+      Spacer(modifier = Modifier.height(2.dp))
+
+      Text(
+        text = displayName,
+        style = MaterialTheme.typography.titleMedium,
+        color = PureWhite,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+
+      Spacer(modifier = Modifier.height(6.dp))
+
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            text = formatBdt(bike.startingPriceBdt, language),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = if (bike.startingPriceBdt != null) PureWhite else SilverMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+          if (bike.variants.size > 1) {
+            Text(
+              text =
+                if (language == AppLanguage.BN) "${bike.variants.size}টি ভ্যারিয়েন্ট"
+                else "${bike.variants.size} variants",
+              style = MaterialTheme.typography.labelMedium,
+              color = SilverSecondary,
+            )
+          }
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          IconButton(
+            onClick = onToggleCompare,
+            modifier = Modifier.testTag("compare_btn_${bike.model.slug}"),
+          ) {
+            Icon(
+              imageVector =
+                if (isInCompare) Icons.Filled.CompareArrows else Icons.Outlined.CompareArrows,
+              contentDescription = strings.addToCompare,
+              tint = if (isInCompare) IceAccent else SilverSecondary,
+            )
+          }
+          IconButton(
+            onClick = onToggleFavorite,
+            modifier = Modifier.testTag("favorite_btn_${bike.model.slug}"),
+          ) {
+            Icon(
+              imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+              contentDescription = strings.favorites,
+              tint = if (isFavorite) AlertRose else SilverSecondary,
+            )
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun SpecRow(
+  label: String,
+  value: String?,
+  unavailableLabel: String,
+  modifier: Modifier = Modifier,
+) {
+  Column(modifier = modifier.fillMaxWidth()) {
+    Row(
+      modifier =
+        Modifier
+          .fillMaxWidth()
+          .padding(vertical = 10.dp),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.Top,
+    ) {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.bodyMedium,
+        color = SilverSecondary,
+        modifier = Modifier.weight(0.45f),
+      )
+      Spacer(modifier = Modifier.width(12.dp))
+      Text(
+        text = value?.takeIf { it.isNotBlank() } ?: unavailableLabel,
+        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+        color = if (value.isNullOrBlank()) SilverMuted else PureWhite,
+        modifier = Modifier.weight(0.55f),
+      )
+    }
+    HorizontalDivider(color = GraphiteBorder.copy(alpha = 0.55f), thickness = 0.6.dp)
+  }
+}
+
+@Composable
+fun PriceHistoryChart(
+  entries: List<PriceHistoryEntity>,
+  language: AppLanguage,
+  modifier: Modifier = Modifier,
+) {
+  if (entries.isEmpty()) return
+  val sorted = entries.sortedBy { it.recordedAt }
+  val prices = sorted.map { it.priceBdt.toFloat() }
+  val minPrice = (prices.minOrNull() ?: 0f) * 0.95f
+  val maxPrice = (prices.maxOrNull() ?: 1f) * 1.03f
+  val range = (maxPrice - minPrice).coerceAtLeast(1f)
+
+  Column(modifier = modifier.fillMaxWidth()) {
+    Canvas(
+      modifier =
+        Modifier
+          .fillMaxWidth()
+          .height(140.dp)
+          .clip(RoundedCornerShape(14.dp))
+          .background(GraphiteElevated)
+          .padding(16.dp)
+    ) {
+      val stepX = if (sorted.size > 1) size.width / (sorted.size - 1) else size.width
+      val points =
+        sorted.mapIndexed { idx, entry ->
+          val x = if (sorted.size == 1) size.width / 2f else idx * stepX
+          val yNorm = (entry.priceBdt - minPrice) / range
+          val y = size.height - (yNorm * size.height)
+          Offset(x, y)
+        }
+
+      // Subtle grid lines
+      for (i in 0..2) {
+        val gy = size.height * i / 2f
+        drawLine(
+          color = GraphiteBorder,
+          start = Offset(0f, gy),
+          end = Offset(size.width, gy),
+          strokeWidth = 1f,
+        )
+      }
+
+      if (points.size > 1) {
+        val linePath =
+          Path().apply {
+            moveTo(points.first().x, points.first().y)
+            points.drop(1).forEach { lineTo(it.x, it.y) }
+          }
+        val fillPath =
+          Path().apply {
+            addPath(linePath)
+            lineTo(points.last().x, size.height)
+            lineTo(points.first().x, size.height)
+            close()
+          }
+        drawPath(
+          path = fillPath,
+          brush =
+            Brush.verticalGradient(
+              colors = listOf(IceAccent.copy(alpha = 0.25f), Color.Transparent)
+            ),
+        )
+        drawPath(
+          path = linePath,
+          color = IceAccent,
+          style = Stroke(width = 4f, cap = StrokeCap.Round),
+        )
+      }
+
+      points.forEach { pt ->
+        drawCircle(color = PureWhite, radius = 7f, center = pt)
+        drawCircle(color = IceAccent, radius = 4f, center = pt)
+      }
+    }
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    sorted.reversed().forEach { entry ->
+      Row(
+        modifier =
+          Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            text = entry.recordedAt.take(10),
+            style = MaterialTheme.typography.labelSmall,
+            color = SilverSecondary,
+          )
+          if (!entry.changeReason.isNullOrBlank()) {
+            Text(
+              text = entry.changeReason,
+              style = MaterialTheme.typography.bodyMedium,
+              color = SilverMuted,
+            )
+          }
+        }
+        Text(
+          text = formatBdt(entry.priceBdt, language),
+          style = MaterialTheme.typography.titleMedium,
+          color = PureWhite,
+        )
+      }
+    }
+  }
+}
+
+fun openSafeHttpsUrl(context: Context, rawUrl: String?) {
+  if (rawUrl.isNullOrBlank()) return
+  val trimmed = rawUrl.trim()
+  if (!trimmed.startsWith("https://")) return
+  val intent = Intent(Intent.ACTION_VIEW, Uri.parse(trimmed))
+  runCatching { context.startActivity(intent) }
+}

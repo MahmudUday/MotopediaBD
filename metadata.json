@@ -1,0 +1,6 @@
+{
+  "name": "MOTOPEDIA BD",
+  "description": "Bangladesh Motorcycle Encyclopedia — complete verified specs, variant prices in BDT, price history, bike comparison, showroom directory, guides, and automated cloud sync in Bangla and English.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
