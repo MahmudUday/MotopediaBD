@@ -20,19 +20,42 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure Android SDK and Accept Licenses
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_ROOT" ]; then
+            echo "::error::Preinstalled Android SDK not found at $SDK_ROOT"
+            exit 1
+          fi
+
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::sdkmanager not found under $SDK_ROOT/cmdline-tools"
+            exit 1
+          fi
+
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Configure .env from GitHub Secrets (without overwriting defaults if unset)
+        env:
+          SUPABASE_URL_VAL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY_VAL: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          if [ -n "${{ secrets.SUPABASE_URL }}" ] && [ -n "${{ secrets.SUPABASE_ANON_KEY }}" ]; then
-            cat <<EOF > .env
-          SUPABASE_URL=${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
-          EOF
+          if [ -n "$SUPABASE_URL_VAL" ] && [ -n "$SUPABASE_ANON_KEY_VAL" ]; then
+            printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\n' "$SUPABASE_URL_VAL" "$SUPABASE_ANON_KEY_VAL" > .env
             echo "Configured .env from GitHub Secrets."
           else
             echo "::warning::SUPABASE_URL or SUPABASE_ANON_KEY secret is not set; APK will use .env.example offline seed mode."
@@ -43,26 +66,22 @@ jobs:
 
       - name: Validate Release Signing Secrets
         if: ${{ github.event_name != 'pull_request' }}
+        env:
+          KEYSTORE_B64_VAL: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASS_VAL: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS_VAL: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS_VAL: ${{ secrets.KEY_PASSWORD }}
         run: |
           MISSING=0
-          for var in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-            val=""
-            case "$var" in
-              KEYSTORE_BASE64) val="${{ secrets.KEYSTORE_BASE64 }}" ;;
-              STORE_PASSWORD) val="${{ secrets.STORE_PASSWORD }}" ;;
-              KEY_ALIAS) val="${{ secrets.KEY_ALIAS }}" ;;
-              KEY_PASSWORD) val="${{ secrets.KEY_PASSWORD }}" ;;
-            esac
-            if [ -z "$val" ]; then
-              echo "::error::Missing required GitHub Secret: $var"
-              MISSING=1
-            fi
-          done
+          [ -z "$KEYSTORE_B64_VAL" ] && echo "::error::Missing required GitHub Secret: KEYSTORE_BASE64" && MISSING=1
+          [ -z "$STORE_PASS_VAL" ] && echo "::error::Missing required GitHub Secret: STORE_PASSWORD" && MISSING=1
+          [ -z "$KEY_ALIAS_VAL" ] && echo "::error::Missing required GitHub Secret: KEY_ALIAS" && MISSING=1
+          [ -z "$KEY_PASS_VAL" ] && echo "::error::Missing required GitHub Secret: KEY_PASSWORD" && MISSING=1
           if [ "$MISSING" -ne 0 ]; then
             echo "::error::Signed Release APK build failed because one or more signing secrets are missing."
             exit 1
           fi
-          if [ "${{ secrets.KEY_ALIAS }}" != "upload" ]; then
+          if [ "$KEY_ALIAS_VAL" != "upload" ]; then
             echo "::error::KEY_ALIAS must be 'upload' to match app/build.gradle.kts signingConfigs.release.keyAlias."
             exit 1
           fi
@@ -70,10 +89,11 @@ jobs:
       - name: Decode & Verify Upload Keystore
         if: ${{ github.event_name != 'pull_request' }}
         env:
+          KEYSTORE_B64_VAL: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "${{ github.workspace }}/my-upload-key.jks"
+          printf '%s' "$KEYSTORE_B64_VAL" | base64 -d > "${{ github.workspace }}/my-upload-key.jks"
           keytool -list -keystore "${{ github.workspace }}/my-upload-key.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           echo "Verified keystore and alias '$KEY_ALIAS'."
 
@@ -93,7 +113,10 @@ jobs:
             echo "::error::Expected signed release APK not found at $APK_PATH"
             exit 1
           fi
-          APKSIGNER=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner | sort -V | tail -n 1)
+          APKSIGNER="${ANDROID_HOME}/build-tools/36.0.0/apksigner"
+          if [ ! -x "$APKSIGNER" ]; then
+            APKSIGNER=$(find "${ANDROID_HOME}/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          fi
           if [ -z "$APKSIGNER" ]; then
             echo "::error::apksigner tool not found in Android SDK build-tools."
             exit 1
