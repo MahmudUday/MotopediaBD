@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.example.BuildConfig
 import com.example.data.local.AppLanguage
 import com.example.data.local.UserSettings
 import com.example.data.remote.SupabaseClientFactory
@@ -352,6 +353,11 @@ fun MoreHubScreen(
             color = IceAccent,
           )
           Spacer(modifier = Modifier.height(4.dp))
+          Text(
+            text = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+            style = MaterialTheme.typography.labelMedium,
+            color = IceAccent,
+          )
           Text(
             text = "Built with 🩵",
             style = MaterialTheme.typography.bodyMedium,
