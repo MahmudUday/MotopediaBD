@@ -1,5 +1,6 @@
 package com.example.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -125,6 +126,12 @@ data class ModelImageEntity(
   val verificationStatus: String,
   val verifiedAt: String,
   val sortOrder: Int,
+  val originalImageUrl: String? = null,
+  val creditName: String? = null,
+  val contentLicense: String? = null,
+  val permissionUrl: String? = null,
+  @ColumnInfo(defaultValue = "0") val reuseAllowed: Boolean = false,
+  val discoveredAt: String? = null,
 )
 
 @Entity(tableName = "price_history", indices = [Index("modelId"), Index("variantId")])
