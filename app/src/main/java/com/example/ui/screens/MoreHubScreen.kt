@@ -302,7 +302,7 @@ fun MoreHubScreen(
               val statusMsg =
                 when (val r = syncUiState.result) {
                   is SyncResult.Success ->
-                    "Synced (${r.newModelsCount} new, ${r.priceChangesCount} price updates, ${r.newNewsCount} news)"
+                    "Synced (${r.newModelsCount} new, ${r.priceChangesCount} price updates, ${r.newNewsCount} news, ${r.imageUrlsFetchedCount} image URLs)"
                   is SyncResult.OfflineSeedMode -> "Running on bundled verified Bangladesh dataset"
                   is SyncResult.Error -> r.message
                 }

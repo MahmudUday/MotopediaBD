@@ -209,7 +209,7 @@ fun ModelDetailScreen(
             items(images, key = { it.id }) { img ->
               Column(modifier = Modifier.width(316.dp)) {
                 BikeImageBox(
-                  imageUrl = img.imageUrl,
+                  imageUrl = img.imageUrl ?: img.originalImageUrl,
                   contentDescription = "$modelName — ${img.sourceName}",
                   modifier = Modifier.fillMaxWidth().height(206.dp),
                 )

@@ -8,8 +8,12 @@ import com.example.data.local.UserPreferencesRepository
 import com.example.data.repository.MotopediaRepository
 import com.example.worker.DailySyncWorker
 import com.example.worker.NotificationHelper
+import coil.ImageLoader
+import coil.ImageLoaderFactory
+import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
 
-class MotopediaApplication : Application(), Configuration.Provider {
+class MotopediaApplication : Application(), Configuration.Provider, ImageLoaderFactory {
 
   val database: AppDatabase by lazy { AppDatabase.getInstance(this) }
   val prefsRepository: UserPreferencesRepository by lazy { UserPreferencesRepository(this) }
@@ -19,6 +23,24 @@ class MotopediaApplication : Application(), Configuration.Provider {
 
   override val workManagerConfiguration: Configuration
     get() = Configuration.Builder().build()
+
+  override fun newImageLoader(): ImageLoader =
+    ImageLoader.Builder(this)
+      .okHttpClient {
+        OkHttpClient.Builder()
+          .addInterceptor { chain ->
+            val request =
+              chain.request().newBuilder()
+                .header("User-Agent", "MOTOPEDIA-BD/1.0 (Android; https://itsuday.vercel.app)")
+                .build()
+            chain.proceed(request)
+          }
+          .connectTimeout(20, TimeUnit.SECONDS)
+          .readTimeout(30, TimeUnit.SECONDS)
+          .build()
+      }
+      .crossfade(true)
+      .build()
 
   override fun onCreate() {
     super.onCreate()

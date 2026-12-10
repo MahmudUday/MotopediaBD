@@ -2,6 +2,7 @@ package com.example.ui.components
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -96,6 +97,11 @@ fun BikeImageBox(
           ImageRequest.Builder(context)
             .data(safeHttpsUrl)
             .crossfade(true)
+            .listener(
+              onError = { _, result ->
+                Log.w("MotopediaImage", "Image request failed for $safeHttpsUrl", result.throwable)
+              }
+            )
             .build(),
         contentDescription = contentDescription,
         placeholder = painterResource(id = R.drawable.img_bike_placeholder),
@@ -199,7 +205,7 @@ fun MotorcycleCard(
             .clip(RoundedCornerShape(14.dp))
       ) {
         BikeImageBox(
-          imageUrl = bike.primaryImage?.imageUrl,
+          imageUrl = bike.primaryImage?.imageUrl ?: bike.primaryImage?.originalImageUrl,
           contentDescription = displayName,
           modifier = Modifier.fillMaxSize(),
         )

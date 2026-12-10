@@ -30,6 +30,7 @@ sealed class SyncResult {
     val newModelsCount: Int,
     val priceChangesCount: Int,
     val newNewsCount: Int,
+    val imageUrlsFetchedCount: Int,
   ) : SyncResult()
 
   data object OfflineSeedMode : SyncResult()
@@ -225,7 +226,13 @@ class MotopediaRepository(
         }
 
         prefs.updateSyncMeta(System.currentTimeMillis(), "cloud_synced")
-        SyncResult.Success(newModelsCount, priceChangesCount, newNewsCount)
+        SyncResult.Success(
+          newModelsCount = newModelsCount,
+          priceChangesCount = priceChangesCount,
+          newNewsCount = newNewsCount,
+          imageUrlsFetchedCount =
+            remoteImages.count { !it.imageUrl.isNullOrBlank() || !it.originalImageUrl.isNullOrBlank() },
+        )
       } catch (e: IOException) {
         SyncResult.Error("Network unavailable: ${e.message ?: "Check internet connection"}")
       } catch (e: Exception) {

@@ -242,6 +242,8 @@ data class MotorcycleWithDetails(
     get() = variants.mapNotNull { it.priceBdt }.minOrNull()
 
   val primaryImage: ModelImageEntity?
-    get() = images.sortedBy { it.sortOrder }.firstOrNull { !it.imageUrl.isNullOrBlank() }
-      ?: images.sortedBy { it.sortOrder }.firstOrNull()
+    get() =
+      images.sortedBy { it.sortOrder }
+        .firstOrNull { !it.imageUrl.isNullOrBlank() || !it.originalImageUrl.isNullOrBlank() }
+        ?: images.sortedBy { it.sortOrder }.firstOrNull()
 }
