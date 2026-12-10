@@ -277,6 +277,14 @@ fun NewsArticleScreen(
           style = MaterialTheme.typography.headlineSmall,
           color = PureWhite,
         )
+        val licensedBody = if (isBangla) {
+          article.articleBodyBn?.takeIf { it.isNotBlank() }
+            ?: article.articleBodyEn?.takeIf { it.isNotBlank() }
+        } else {
+          article.articleBodyEn?.takeIf { it.isNotBlank() }
+            ?: article.articleBodyBn?.takeIf { it.isNotBlank() }
+        }
+        val hasFullArticle = !licensedBody.isNullOrBlank()
         Surface(
           shape = RoundedCornerShape(12.dp),
           color = GraphiteCard,
@@ -284,25 +292,32 @@ fun NewsArticleScreen(
         ) {
           Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-              text = if (isBangla) "সংবাদ সারাংশ" else "News summary",
+              text = when {
+                hasFullArticle && isBangla -> "সম্পূর্ণ সংবাদ"
+                hasFullArticle -> "Full article"
+                isBangla -> "সংবাদ সারাংশ"
+                else -> "News summary"
+              },
               style = MaterialTheme.typography.titleSmall,
               color = IceAccent,
             )
             Text(
-              text = if (isBangla) article.summaryBn else article.summaryEn,
+              text = licensedBody ?: if (isBangla) article.summaryBn else article.summaryEn,
               style = MaterialTheme.typography.bodyLarge,
               color = PureWhite,
             )
           }
         }
-        Text(
-          text = if (isBangla)
-            "এটি প্রকাশিত ফিড থেকে পাওয়া সংবাদ-সারাংশ। মূল প্রকাশনার সম্পূর্ণ লেখা এখানে পুনঃপ্রকাশ করা হচ্ছে না।"
-          else
-            "This is a summary supplied through the published feed. The publisher’s full article is not reproduced here.",
-          style = MaterialTheme.typography.bodySmall,
-          color = SilverSecondary,
-        )
+        if (!hasFullArticle) {
+          Text(
+            text = if (isBangla)
+              "প্রকাশকের অনুমোদিত সম্পূর্ণ লেখা পাওয়া যায়নি। তাই এখানে শুধু সংবাদ-সারাংশ দেখানো হচ্ছে।"
+            else
+              "A publisher-authorized full article is not available, so only the news summary is shown here.",
+            style = MaterialTheme.typography.bodySmall,
+            color = SilverSecondary,
+          )
+        }
       }
     }
   }
