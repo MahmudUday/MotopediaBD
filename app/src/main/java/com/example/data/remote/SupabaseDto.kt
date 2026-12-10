@@ -227,6 +227,8 @@ data class NewsDto(
   @Json(name = "image_url") val imageUrl: String? = null,
   @Json(name = "published_at") val publishedAt: String,
   @Json(name = "verification_status") val verificationStatus: String = "verified",
+  @Json(name = "article_body_en") val articleBodyEn: String? = null,
+  @Json(name = "article_body_bn") val articleBodyBn: String? = null,
 ) {
   fun toEntity() =
     NewsEntity(
@@ -243,6 +245,8 @@ data class NewsDto(
       imageUrl = imageUrl,
       publishedAt = publishedAt,
       verificationStatus = verificationStatus,
+      articleBodyEn = articleBodyEn,
+      articleBodyBn = articleBodyBn,
     )
 }
 
