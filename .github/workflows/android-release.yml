@@ -93,7 +93,7 @@ jobs:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          printf '%s' "$KEYSTORE_B64_VAL" | base64 -d > "${{ github.workspace }}/my-upload-key.jks"
+          printf '%s' "$KEYSTORE_B64_VAL" | tr -d '[:space:]' | base64 -d > "${{ github.workspace }}/my-upload-key.jks"
           keytool -list -keystore "${{ github.workspace }}/my-upload-key.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           echo "Verified keystore and alias '$KEY_ALIAS'."
 

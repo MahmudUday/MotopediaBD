@@ -5,12 +5,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
+import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Newspaper
-import androidx.compose.material.icons.outlined.CompareArrows
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MoreHoriz
@@ -114,12 +114,14 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
   val backStackEntry by navController.currentBackStackEntryAsState()
   val currentDest = backStackEntry?.destination
 
-  val showBottomBar =
-    currentDest?.hasRoute<HomeRoute>() == true ||
-      currentDest?.hasRoute<ExploreRoute>() == true ||
-      currentDest?.hasRoute<CompareRoute>() == true ||
-      currentDest?.hasRoute<NewsRoute>() == true ||
-      currentDest?.hasRoute<MoreRoute>() == true
+  val topLevelDest =
+    currentDest?.takeIf {
+      it.hasRoute<HomeRoute>() ||
+        it.hasRoute<ExploreRoute>() ||
+        it.hasRoute<CompareRoute>() ||
+        it.hasRoute<NewsRoute>() ||
+        it.hasRoute<MoreRoute>()
+    }
 
   val handleToggleCompare: (String) -> Unit = { modelId ->
     val ok = viewModel.toggleCompare(modelId)
@@ -141,7 +143,7 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
       contentWindowInsets = WindowInsets.safeDrawing,
       snackbarHost = { SnackbarHost(snackbarHostState) },
       bottomBar = {
-        if (showBottomBar) {
+        if (topLevelDest != null) {
           NavigationBar(
             containerColor = GraphiteBase,
             tonalElevation = 0.dp,
@@ -155,11 +157,11 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             }
 
             NavigationBarItem(
-              selected = currentDest?.hasRoute<HomeRoute>() == true,
+              selected = topLevelDest.hasRoute<HomeRoute>(),
               onClick = { navigateTab(HomeRoute) },
               icon = {
                 Icon(
-                  if (currentDest?.hasRoute<HomeRoute>() == true) Icons.Filled.Home
+                  if (topLevelDest.hasRoute<HomeRoute>()) Icons.Filled.Home
                   else Icons.Outlined.Home,
                   contentDescription = strings.navHome,
                 )
@@ -170,11 +172,11 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             )
 
             NavigationBarItem(
-              selected = currentDest?.hasRoute<ExploreRoute>() == true,
+              selected = topLevelDest.hasRoute<ExploreRoute>(),
               onClick = { navigateTab(ExploreRoute) },
               icon = {
                 Icon(
-                  if (currentDest?.hasRoute<ExploreRoute>() == true) Icons.Filled.Explore
+                  if (topLevelDest.hasRoute<ExploreRoute>()) Icons.Filled.Explore
                   else Icons.Outlined.Explore,
                   contentDescription = strings.navExplore,
                 )
@@ -185,7 +187,7 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             )
 
             NavigationBarItem(
-              selected = currentDest?.hasRoute<CompareRoute>() == true,
+              selected = topLevelDest.hasRoute<CompareRoute>(),
               onClick = { navigateTab(CompareRoute) },
               icon = {
                 BadgedBox(
@@ -198,8 +200,8 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
                   }
                 ) {
                   Icon(
-                    if (currentDest?.hasRoute<CompareRoute>() == true) Icons.Filled.CompareArrows
-                    else Icons.Outlined.CompareArrows,
+                    if (topLevelDest.hasRoute<CompareRoute>()) Icons.AutoMirrored.Filled.CompareArrows
+                    else Icons.AutoMirrored.Outlined.CompareArrows,
                     contentDescription = strings.navCompare,
                   )
                 }
@@ -210,11 +212,11 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             )
 
             NavigationBarItem(
-              selected = currentDest?.hasRoute<NewsRoute>() == true,
+              selected = topLevelDest.hasRoute<NewsRoute>(),
               onClick = { navigateTab(NewsRoute) },
               icon = {
                 Icon(
-                  if (currentDest?.hasRoute<NewsRoute>() == true) Icons.Filled.Newspaper
+                  if (topLevelDest.hasRoute<NewsRoute>()) Icons.Filled.Newspaper
                   else Icons.Outlined.Newspaper,
                   contentDescription = strings.navNews,
                 )
@@ -225,11 +227,11 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             )
 
             NavigationBarItem(
-              selected = currentDest?.hasRoute<MoreRoute>() == true,
+              selected = topLevelDest.hasRoute<MoreRoute>(),
               onClick = { navigateTab(MoreRoute) },
               icon = {
                 Icon(
-                  if (currentDest?.hasRoute<MoreRoute>() == true) Icons.Filled.MoreHoriz
+                  if (topLevelDest.hasRoute<MoreRoute>()) Icons.Filled.MoreHoriz
                   else Icons.Outlined.MoreHoriz,
                   contentDescription = strings.navMore,
                 )

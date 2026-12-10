@@ -22,9 +22,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -250,7 +250,7 @@ fun CompareScreen(
           verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
           Icon(
-            imageVector = Icons.Filled.CompareArrows,
+            imageVector = Icons.AutoMirrored.Filled.CompareArrows,
             contentDescription = null,
             tint = IceAccent,
             modifier = Modifier.size(40.dp),
