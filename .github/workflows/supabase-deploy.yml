@@ -26,13 +26,14 @@ jobs:
       - name: Validate required Supabase deployment secrets
         run: |
           MISSING=0
-          for var in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY; do
+          for var in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD SUPABASE_URL SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY; do
             val=""
             case "$var" in
               SUPABASE_ACCESS_TOKEN) val="${{ secrets.SUPABASE_ACCESS_TOKEN }}" ;;
               SUPABASE_PROJECT_REF) val="${{ secrets.SUPABASE_PROJECT_REF }}" ;;
               SUPABASE_DB_PASSWORD) val="${{ secrets.SUPABASE_DB_PASSWORD }}" ;;
               SUPABASE_URL) val="${{ secrets.SUPABASE_URL }}" ;;
+              SUPABASE_ANON_KEY) val="${{ secrets.SUPABASE_ANON_KEY }}" ;;
               SUPABASE_SERVICE_ROLE_KEY) val="${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" ;;
             esac
             if [ -z "$val" ]; then
@@ -66,11 +67,12 @@ jobs:
         run: supabase db push
 
       - name: Configure Edge Function Secrets
-        if: ${{ secrets.PIPELINE_CRON_SECRET != '' }}
+        if: env.PIPELINE_CRON_SECRET != ''
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PIPELINE_CRON_SECRET: ${{ secrets.PIPELINE_CRON_SECRET }}
         run: |
-          supabase secrets set PIPELINE_CRON_SECRET="${{ secrets.PIPELINE_CRON_SECRET }}" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+          supabase secrets set "PIPELINE_CRON_SECRET=$PIPELINE_CRON_SECRET" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
 
       - name: Deploy Edge Functions
         env:
