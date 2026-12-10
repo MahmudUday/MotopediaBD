@@ -52,6 +52,7 @@ import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ModelDetailScreen
 import com.example.ui.screens.MoreHubScreen
 import com.example.ui.screens.NewsScreen
+import com.example.ui.screens.NewsArticleScreen
 import com.example.ui.screens.NotificationsScreen
 import com.example.ui.screens.ShowroomsScreen
 import com.example.ui.theme.AmoledBlack
@@ -72,6 +73,8 @@ import kotlinx.serialization.Serializable
 @Serializable object CompareRoute
 
 @Serializable object NewsRoute
+
+@Serializable data class NewsArticleRoute(val articleId: String)
 
 @Serializable object MoreRoute
 
@@ -315,6 +318,16 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             language = settings.language,
             strings = strings,
             onOpenModel = { id -> navController.navigate(ModelDetailRoute(id)) },
+            onOpenArticle = { id -> navController.navigate(NewsArticleRoute(id)) },
+          )
+        }
+
+        composable<NewsArticleRoute> { entry ->
+          val route = entry.toRoute<NewsArticleRoute>()
+          NewsArticleScreen(
+            article = news.firstOrNull { it.id == route.articleId },
+            language = settings.language,
+            onBack = { navController.popBackStack() },
           )
         }
 
