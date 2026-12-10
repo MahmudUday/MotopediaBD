@@ -155,6 +155,8 @@ data class NewsEntity(
   val imageUrl: String?,
   val publishedAt: String,
   val verificationStatus: String,
+  val articleBodyEn: String? = null,
+  val articleBodyBn: String? = null,
 )
 
 @Entity(tableName = "showrooms", indices = [Index("division"), Index("brandName")])
