@@ -169,6 +169,12 @@ data class ModelImageDto(
   @Json(name = "verification_status") val verificationStatus: String = "verified",
   @Json(name = "verified_at") val verifiedAt: String,
   @Json(name = "sort_order") val sortOrder: Int = 0,
+  @Json(name = "original_image_url") val originalImageUrl: String? = null,
+  @Json(name = "credit_name") val creditName: String? = null,
+  @Json(name = "content_license") val contentLicense: String? = null,
+  @Json(name = "permission_url") val permissionUrl: String? = null,
+  @Json(name = "reuse_allowed") val reuseAllowed: Boolean = false,
+  @Json(name = "discovered_at") val discoveredAt: String? = null,
 ) {
   fun toEntity() =
     ModelImageEntity(
@@ -183,6 +189,12 @@ data class ModelImageDto(
       verificationStatus = verificationStatus,
       verifiedAt = verifiedAt,
       sortOrder = sortOrder,
+      originalImageUrl = originalImageUrl,
+      creditName = creditName,
+      contentLicense = contentLicense,
+      permissionUrl = permissionUrl,
+      reuseAllowed = reuseAllowed,
+      discoveredAt = discoveredAt,
     )
 }
 
