@@ -67,12 +67,15 @@ jobs:
         run: supabase db push --remote --yes
 
       - name: Configure Edge Function Secrets
-        if: env.PIPELINE_CRON_SECRET != ''
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           PIPELINE_CRON_SECRET: ${{ secrets.PIPELINE_CRON_SECRET }}
         run: |
-          supabase secrets set "PIPELINE_CRON_SECRET=$PIPELINE_CRON_SECRET" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --yes
+          if [ -n "$PIPELINE_CRON_SECRET" ]; then
+            supabase secrets set "PIPELINE_CRON_SECRET=$PIPELINE_CRON_SECRET" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --yes
+          else
+            echo "::warning::PIPELINE_CRON_SECRET is not configured."
+          fi
 
       - name: Deploy Edge Functions
         env:
