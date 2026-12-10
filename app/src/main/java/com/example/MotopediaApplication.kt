@@ -32,6 +32,8 @@ class MotopediaApplication : Application(), Configuration.Provider, ImageLoaderF
             val request =
               chain.request().newBuilder()
                 .header("User-Agent", "MOTOPEDIA-BD/1.0 (Android; https://itsuday.vercel.app)")
+                .header("Referer", "https://commons.wikimedia.org/")
+                .header("Accept", "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8")
                 .build()
             chain.proceed(request)
           }
