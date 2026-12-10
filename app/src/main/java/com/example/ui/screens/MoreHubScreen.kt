@@ -53,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -92,6 +93,7 @@ fun MoreHubScreen(
   onSyncNow: () -> Unit,
 ) {
   val context = LocalContext.current
+  val uriHandler = LocalUriHandler.current
   val isBn = settings.language == AppLanguage.BN
   var permissionDeniedNote by remember { mutableStateOf(false) }
 
@@ -316,6 +318,45 @@ fun MoreHubScreen(
           ) {
             Text(strings.syncNow)
           }
+        }
+      }
+    }
+
+    // App credit — intentionally the final section in More.
+    item {
+      Card(
+        modifier = Modifier.fillMaxWidth().testTag("more_app_credit"),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+        border = BorderStroke(1.dp, GraphiteBorder),
+      ) {
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp, horizontal = 16.dp),
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          Text(
+            text = if (isBn) "অ্যাপ ক্রেডিট" else "APP CREDIT",
+            style = MaterialTheme.typography.labelMedium,
+            color = SilverSecondary,
+          )
+          Text(
+            text = "Mahmud Uday",
+            style = MaterialTheme.typography.titleLarge,
+            color = PureWhite,
+          )
+          Text(
+            text = "https://itsuday.vercel.app",
+            modifier = Modifier.clickable { uriHandler.openUri("https://itsuday.vercel.app") },
+            style = MaterialTheme.typography.bodyMedium,
+            color = IceAccent,
+          )
+          Spacer(modifier = Modifier.height(4.dp))
+          Text(
+            text = "Built with 🩵",
+            style = MaterialTheme.typography.bodyMedium,
+            color = SilverSecondary,
+          )
         }
       }
     }
