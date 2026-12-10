@@ -33,6 +33,13 @@ jobs:
             -H "Content-Type: application/json" \
             -d '{"trigger":"github_daily_cron"}'
 
+      - name: Discover and Store Permission-Approved Bike Images
+        run: |
+          curl --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/sync-images" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{"trigger":"github_daily_cron"}'
+
       - name: Verify Cloud Health Check
         run: |
           curl --fail-with-body "${{ secrets.SUPABASE_URL }}/functions/v1/health-check" \
