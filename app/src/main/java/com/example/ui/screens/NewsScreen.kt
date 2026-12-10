@@ -13,12 +13,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Upcoming
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -27,6 +29,10 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,7 +41,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.data.local.AppLanguage
@@ -62,8 +69,8 @@ fun NewsScreen(
   language: AppLanguage,
   strings: AppStrings,
   onOpenModel: (String) -> Unit,
+  onOpenArticle: (String) -> Unit,
 ) {
-  val context = LocalContext.current
   var selectedCategory by remember { mutableStateOf<String?>(null) }
 
   val categories =
@@ -156,7 +163,7 @@ fun NewsScreen(
           Modifier
             .fillMaxWidth()
             .testTag("news_card_${article.id}")
-            .clickable { openSafeHttpsUrl(context, article.sourceUrl) },
+            .clickable { onOpenArticle(article.id) },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = GraphiteCard),
         border = BorderStroke(1.dp, GraphiteBorder),
@@ -196,23 +203,106 @@ fun NewsScreen(
             color = SilverPrimary,
           )
 
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-          ) {
-            Icon(
-              imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-              contentDescription = "Open source",
-              tint = SilverSecondary,
-              modifier = Modifier.size(14.dp),
+        }
+      }
+    }
+  }
+}
+
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun NewsArticleScreen(
+  article: NewsEntity?,
+  language: AppLanguage,
+  onBack: () -> Unit,
+) {
+  val isBangla = language == AppLanguage.BN
+  Scaffold(
+    containerColor = AmoledBlack,
+    topBar = {
+      TopAppBar(
+        title = {
+          Text(
+            if (isBangla) "সংবাদ" else "News",
+            style = MaterialTheme.typography.titleLarge,
+            color = PureWhite,
+          )
+        },
+        navigationIcon = {
+          IconButton(onClick = onBack) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = if (isBangla) "ফিরে যান" else "Back", tint = PureWhite)
+          }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = AmoledBlack),
+      )
+    },
+  ) { padding ->
+    if (article == null) {
+      Box(
+        modifier = Modifier.fillMaxSize().padding(padding),
+        contentAlignment = Alignment.Center,
+      ) {
+        Text(if (isBangla) "সংবাদটি পাওয়া যায়নি" else "Article not found", color = SilverSecondary)
+      }
+    } else {
+      Column(
+        modifier = Modifier
+          .fillMaxSize()
+          .padding(padding)
+          .verticalScroll(rememberScrollState())
+          .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+      ) {
+        if (!article.imageUrl.isNullOrBlank()) {
+          AsyncImage(
+            model = article.imageUrl,
+            contentDescription = null,
+            modifier = Modifier.fillMaxWidth().height(210.dp),
+            contentScale = ContentScale.Crop,
+          )
+        }
+        Text(
+          text = article.sourceName,
+          style = MaterialTheme.typography.labelLarge,
+          color = IceAccent,
+        )
+        Text(
+          text = article.publishedAt.take(10),
+          style = MaterialTheme.typography.labelSmall,
+          color = SilverSecondary,
+        )
+        Text(
+          text = if (isBangla) article.titleBn else article.titleEn,
+          style = MaterialTheme.typography.headlineSmall,
+          color = PureWhite,
+        )
+        Surface(
+          shape = RoundedCornerShape(12.dp),
+          color = GraphiteCard,
+          border = BorderStroke(1.dp, GraphiteBorder),
+        ) {
+          Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+              text = if (isBangla) "সংবাদ সারাংশ" else "News summary",
+              style = MaterialTheme.typography.titleSmall,
+              color = IceAccent,
             )
             Text(
-              text = if (language == AppLanguage.BN) "মূল উৎস দেখুন" else "Read verified source",
-              style = MaterialTheme.typography.labelMedium,
-              color = SilverSecondary,
+              text = if (isBangla) article.summaryBn else article.summaryEn,
+              style = MaterialTheme.typography.bodyLarge,
+              color = PureWhite,
             )
           }
         }
+        Text(
+          text = if (isBangla)
+            "এটি প্রকাশিত ফিড থেকে পাওয়া সংবাদ-সারাংশ। মূল প্রকাশনার সম্পূর্ণ লেখা এখানে পুনঃপ্রকাশ করা হচ্ছে না।"
+          else
+            "This is a summary supplied through the published feed. The publisher’s full article is not reproduced here.",
+          style = MaterialTheme.typography.bodySmall,
+          color = SilverSecondary,
+        )
       }
     }
   }
