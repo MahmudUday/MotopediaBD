@@ -74,7 +74,7 @@ jobs:
         run: |
           supabase secrets set "PIPELINE_CRON_SECRET=$PIPELINE_CRON_SECRET" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --yes
 
-            - name: Deploy Edge Functions
+      - name: Deploy Edge Functions
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
