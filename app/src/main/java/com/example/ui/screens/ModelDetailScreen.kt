@@ -215,7 +215,7 @@ fun ModelDetailScreen(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                  text = if (img.imageUrl.isNullOrBlank()) strings.neutralPlaceholderNote
+                  text = if (img.imageUrl.isNullOrBlank() && img.originalImageUrl.isNullOrBlank()) strings.neutralPlaceholderNote
                     else "${strings.imageSourceLabel}: ${img.creditName ?: img.sourceName}",
                   style = MaterialTheme.typography.labelMedium,
                   color = SilverMuted,
