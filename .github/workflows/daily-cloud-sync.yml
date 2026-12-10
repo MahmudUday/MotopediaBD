@@ -16,29 +16,29 @@ jobs:
 
       - name: Validate required secrets
         run: |
-          if [ -z "${{ secrets.SUPABASE_URL }}" ] || [ -z "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" ] || [ -z "${{ secrets.SUPABASE_ANON_KEY }}" ]; then
-            echo "::error::SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY must be configured in GitHub Secrets."
+          if [ -z "${{ secrets.SUPABASE_URL }}" ] || [ -z "${{ secrets.PIPELINE_CRON_SECRET }}" ] || [ -z "${{ secrets.SUPABASE_ANON_KEY }}" ]; then
+            echo "::error::SUPABASE_URL, SUPABASE_ANON_KEY, and PIPELINE_CRON_SECRET must be configured in GitHub Secrets."
             exit 1
           fi
 
       - name: Trigger Automated Catalog Sync Edge Function
         run: |
           curl --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/sync-catalog" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "x-pipeline-secret: ${{ secrets.PIPELINE_CRON_SECRET }}" \
             -H "Content-Type: application/json" \
             -d '{"trigger":"github_daily_cron"}'
 
       - name: Trigger Automated News Sync Edge Function
         run: |
           curl --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/sync-news" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "x-pipeline-secret: ${{ secrets.PIPELINE_CRON_SECRET }}" \
             -H "Content-Type: application/json" \
             -d '{"trigger":"github_daily_cron"}'
 
       - name: Discover and Store Permission-Approved Bike Images
         run: |
           curl --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/sync-images" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "x-pipeline-secret: ${{ secrets.PIPELINE_CRON_SECRET }}" \
             -H "Content-Type: application/json" \
             -d '{"trigger":"github_daily_cron"}'
 
@@ -55,7 +55,7 @@ jobs:
           for tbl in brands models model_variants model_images price_history news_articles showrooms guides encyclopedia_entries; do
             curl --fail-with-body -sS "${{ secrets.SUPABASE_URL }}/rest/v1/${tbl}?select=*" \
               -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
-              -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+              -H "x-pipeline-secret: ${{ secrets.PIPELINE_CRON_SECRET }}" \
               > "backups/${DATE}_${tbl}.json"
           done
 
