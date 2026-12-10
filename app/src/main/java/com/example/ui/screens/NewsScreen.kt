@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -49,7 +50,6 @@ import com.example.data.local.AppLanguage
 import com.example.data.local.MotorcycleWithDetails
 import com.example.data.local.NewsEntity
 import com.example.ui.components.StatusBadge
-import com.example.ui.components.openSafeHttpsUrl
 import com.example.ui.i18n.AppStrings
 import com.example.ui.i18n.formatBdt
 import com.example.ui.theme.AmoledBlack
