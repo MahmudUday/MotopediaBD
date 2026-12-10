@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
           source.image_reuse_allowed === true &&
           typeof source.image_license === "string" && source.image_license.trim().length > 0 &&
           typeof source.image_permission_url === "string" && source.image_permission_url.startsWith("https://");
-        if (!permissionOk || row.reuse_allowed !== true) { skipped++; continue; }
+        if (!permissionOk) { skipped++; continue; }
 
         const pageUrl = safeUrl(row.source_url, source.allowed_domain);
         const pageResp = await fetch(pageUrl, { headers: { "User-Agent": "MotopediaBD-ImageSync/1.0" }, signal: AbortSignal.timeout(12000) });
