@@ -82,6 +82,7 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           supabase functions deploy sync-catalog --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --no-verify-jwt --yes
+          supabase functions deploy sync-images --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --no-verify-jwt --yes
           supabase functions deploy sync-news --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --no-verify-jwt --yes
           supabase functions deploy submit-correction --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --no-verify-jwt --yes
           supabase functions deploy health-check --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --no-verify-jwt --yes
