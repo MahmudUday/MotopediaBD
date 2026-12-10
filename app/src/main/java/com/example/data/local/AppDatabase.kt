@@ -22,7 +22,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
       FavoriteEntity::class,
       AppNotificationEntity::class,
     ],
-  version = 2,
+  version = 3,
   exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -33,6 +33,17 @@ abstract class AppDatabase : RoomDatabase() {
       override fun migrate(database: SupportSQLiteDatabase) {
         database.execSQL("ALTER TABLE news_articles ADD COLUMN articleBodyEn TEXT")
         database.execSQL("ALTER TABLE news_articles ADD COLUMN articleBodyBn TEXT")
+      }
+    }
+
+    private val MIGRATION_2_3 = object : Migration(2, 3) {
+      override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL("ALTER TABLE model_images ADD COLUMN originalImageUrl TEXT")
+        database.execSQL("ALTER TABLE model_images ADD COLUMN creditName TEXT")
+        database.execSQL("ALTER TABLE model_images ADD COLUMN contentLicense TEXT")
+        database.execSQL("ALTER TABLE model_images ADD COLUMN permissionUrl TEXT")
+        database.execSQL("ALTER TABLE model_images ADD COLUMN reuseAllowed INTEGER NOT NULL DEFAULT 0")
+        database.execSQL("ALTER TABLE model_images ADD COLUMN discoveredAt TEXT")
       }
     }
 
@@ -47,7 +58,7 @@ abstract class AppDatabase : RoomDatabase() {
                 AppDatabase::class.java,
                 "motopedia_bd.db",
               )
-              .addMigrations(MIGRATION_1_2)
+              .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
               .fallbackToDestructiveMigration(true)
               .build()
               .also { INSTANCE = it }
