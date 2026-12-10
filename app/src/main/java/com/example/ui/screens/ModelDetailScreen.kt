@@ -215,12 +215,34 @@ fun ModelDetailScreen(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                  text =
-                    if (img.imageUrl.isNullOrBlank()) strings.neutralPlaceholderNote
-                    else "${strings.imageSourceLabel}: ${img.sourceName} (${img.permissionStatus})",
+                  text = if (img.imageUrl.isNullOrBlank()) strings.neutralPlaceholderNote
+                    else "${strings.imageSourceLabel}: ${img.creditName ?: img.sourceName}",
                   style = MaterialTheme.typography.labelMedium,
                   color = SilverMuted,
                 )
+                if (!img.contentLicense.isNullOrBlank()) {
+                  Text(
+                    text = "License: ${img.contentLicense}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = SilverMuted,
+                  )
+                }
+                if (!img.sourceUrl.isNullOrBlank() && img.sourceUrl.startsWith("https://")) {
+                  Text(
+                    text = "Original source",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = IceAccent,
+                    modifier = Modifier.clickable { openSafeHttpsUrl(context, img.sourceUrl) }.padding(vertical = 2.dp),
+                  )
+                }
+                if (!img.permissionUrl.isNullOrBlank() && img.permissionUrl.startsWith("https://")) {
+                  Text(
+                    text = "Image reuse permission",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = IceAccent,
+                    modifier = Modifier.clickable { openSafeHttpsUrl(context, img.permissionUrl) }.padding(vertical = 2.dp),
+                  )
+                }
               }
             }
           }
