@@ -11,6 +11,7 @@ import retrofit2.http.Multipart
 import retrofit2.http.Part
 import retrofit2.http.POST
 import retrofit2.http.Query
+import okhttp3.RequestBody
 
 interface SupabaseApiService {
 
@@ -73,6 +74,13 @@ interface SupabaseApiService {
 
   @GET("rest/v1/encyclopedia_entries")
   suspend fun getEncyclopedia(@Query("select") select: String = "*"): List<EncyclopediaDto>
+
+  @POST("functions/v1/upload-bike-image")
+  suspend fun verifyBikeImagePin(
+    @Header("x-bike-image-pin") pin: String,
+    @Header("x-validate-only") validateOnly: String = "true",
+    @Body body: RequestBody,
+  ): Response<ResponseBody>
 
   @Multipart
   @POST("functions/v1/upload-bike-image")
