@@ -18,7 +18,7 @@ if (!SUPABASE_URL || !SERVICE_KEY) {
 const seedPath = path.resolve(process.cwd(), "app/src/main/assets/seed/bd_motorcycles_seed.json");
 const seed = JSON.parse(fs.readFileSync(seedPath, "utf8"));
 
-async function upsertTable(table, rows, onConflict = "id") {
+async function upsertTable(table, rows, onConflict = "id", prefer = "resolution=merge-duplicates,return=minimal") {
   if (!rows || rows.length === 0) return;
   const url = `${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/${table}?on_conflict=${onConflict}`;
   const res = await fetch(url, {
@@ -27,7 +27,7 @@ async function upsertTable(table, rows, onConflict = "id") {
       apikey: SERVICE_KEY,
       Authorization: `Bearer ${SERVICE_KEY}`,
       "Content-Type": "application/json",
-      Prefer: "resolution=merge-duplicates,return=minimal",
+      Prefer: prefer,
     },
     body: JSON.stringify(rows),
   });
@@ -42,7 +42,7 @@ async function main() {
   await upsertTable("brands", seed.brands);
   await upsertTable("models", seed.models);
   await upsertTable("model_variants", seed.variants);
-  await upsertTable("model_images", seed.images);
+  // Image rows are populated by the permission-checked image pipeline. Never overwrite existing\n  // approved URLs, license metadata, or attribution with seed placeholders during redeploys.\n  await upsertTable("model_images", seed.images, "id", "resolution=ignore-duplicates,return=minimal");
   await upsertTable("price_history", seed.priceHistory, "id");
   await upsertTable("news_articles", seed.news);
   await upsertTable("showrooms", seed.showrooms);
