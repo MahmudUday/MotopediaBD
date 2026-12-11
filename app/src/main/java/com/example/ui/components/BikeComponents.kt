@@ -68,6 +68,7 @@ import com.example.ui.theme.GraphiteBorder
 import com.example.ui.theme.GraphiteCard
 import com.example.ui.theme.GraphiteElevated
 import com.example.ui.theme.IceAccent
+import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.PureWhite
 import com.example.ui.theme.SilverMuted
 import com.example.ui.theme.SilverPrimary
@@ -363,10 +364,15 @@ fun SpecRow(
         modifier = Modifier.weight(0.45f),
       )
       Spacer(modifier = Modifier.width(12.dp))
+      val displayValue = value?.takeIf { it.isNotBlank() }
+      val isNumericValue = displayValue?.firstOrNull()?.isDigit() == true
       Text(
-        text = value?.takeIf { it.isNotBlank() } ?: unavailableLabel,
-        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-        color = if (value.isNullOrBlank()) SilverMuted else PureWhite,
+        text = displayValue ?: unavailableLabel,
+        style = MaterialTheme.typography.bodyMedium.copy(
+          fontWeight = FontWeight.Medium,
+          fontFamily = if (isNumericValue) JetBrainsMonoFontFamily else MaterialTheme.typography.bodyMedium.fontFamily,
+        ),
+        color = if (displayValue == null) SilverMuted else PureWhite,
         modifier = Modifier.weight(0.55f),
       )
     }
