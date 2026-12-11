@@ -89,18 +89,18 @@ function extractBdtPricesFromHtml(html: string): number[] {
 }
 
 function htmlToPlainText(html: string): string {
-  return html.replace(/<script[\\s\\S]*?<\\/script>/gi, " ")
-    .replace(/<style[\\s\\S]*?<\\/style>/gi, " ")
+  return html.replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;|&#160;/gi, " ")
     .replace(/&amp;/gi, "&").replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'").replace(/\\s+/g, " ").trim();
+    .replace(/&#39;|&apos;/gi, "'").replace(/\s+/g, " ").trim();
 }
 
 function firstMatch(text: string, patterns: RegExp[]): string | null {
   for (const pattern of patterns) {
     const match = text.match(pattern);
-    if (match?.[1]) return match[1].replace(/\\s+/g, " ").trim();
+    if (match?.[1]) return match[1].replace(/\s+/g, " ").trim();
   }
   return null;
 }
@@ -108,11 +108,11 @@ function firstMatch(text: string, patterns: RegExp[]): string | null {
 function extractPublishedSpecs(html: string): Record<string, string> {
   const text = htmlToPlainText(html);
   const specs: Record<string, string> = {};
-  const power = firstMatch(text, [/(?:maximum|max|peak)\\s+power[^A-Za-z0-9]{0,45}([0-9]+(?:\\.[0-9]+)?\\s*(?:kW|PS|bhp|BHP|hp)(?:\\s*@\\s*[0-9,]+\\s*rpm)?)/i]);
-  const torque = firstMatch(text, [/(?:maximum|max|peak)\\s+torque[^A-Za-z0-9]{0,45}([0-9]+(?:\\.[0-9]+)?\\s*Nm(?:\\s*@\\s*[0-9,]+\\s*rpm)?)/i]);
-  const mileage = firstMatch(text, [/(?:claimed\\s+)?(?:mileage|fuel\\s+economy)[^0-9]{0,45}([0-9]+(?:\\.[0-9]+)?\\s*(?:km\\/?l|kmpl))/i]);
-  const topSpeed = firstMatch(text, [/top\\s+speed[^0-9]{0,35}([0-9]+(?:\\.[0-9]+)?\\s*km\\/?h)/i]);
-  const displacement = firstMatch(text, [/(?:engine\\s+)?(?:displacement|capacity)[^0-9]{0,35}([0-9]+(?:\\.[0-9]+)?\\s*cc)/i]);
+  const power = firstMatch(text, [/(?:maximum|max|peak)\s+power[^A-Za-z0-9]{0,45}([0-9]+(?:\.[0-9]+)?\s*(?:kW|PS|bhp|BHP|hp)(?:\s*@\s*[0-9,]+\s*rpm)?)/i]);
+  const torque = firstMatch(text, [/(?:maximum|max|peak)\s+torque[^A-Za-z0-9]{0,45}([0-9]+(?:\.[0-9]+)?\s*Nm(?:\s*@\s*[0-9,]+\s*rpm)?)/i]);
+  const mileage = firstMatch(text, [/(?:claimed\s+)?(?:mileage|fuel\s+economy)[^0-9]{0,45}([0-9]+(?:\.[0-9]+)?\s*(?:km\/?l|kmpl))/i]);
+  const topSpeed = firstMatch(text, [/top\s+speed[^0-9]{0,35}([0-9]+(?:\.[0-9]+)?\s*km\/?h)/i]);
+  const displacement = firstMatch(text, [/(?:engine\s+)?(?:displacement|capacity)[^0-9]{0,35}([0-9]+(?:\.[0-9]+)?\s*cc)/i]);
   if (power) specs.max_power = power;
   if (torque) specs.max_torque = torque;
   if (mileage) specs.claimed_mileage_kmpl = mileage;
@@ -121,7 +121,7 @@ function extractPublishedSpecs(html: string): Record<string, string> {
   if (/liquid[- ]cooled/i.test(text)) specs.cooling_system = "Liquid cooled";
   else if (/oil[- ]cooled/i.test(text)) specs.cooling_system = "Oil cooled";
   else if (/air[- ]cooled/i.test(text)) specs.cooling_system = "Air cooled";
-  if (/fuel\\s+injection|\\bEFI\\b|\\bFI\\b/i.test(text)) specs.fuel_system = "Fuel Injection";
+  if (/fuel\s+injection|\bEFI\b|\bFI\b/i.test(text)) specs.fuel_system = "Fuel Injection";
   else if (/carburett?or/i.test(text)) specs.fuel_system = "Carburetor";
   return specs;
 }
@@ -256,7 +256,7 @@ Deno.serve(async (req) => {
     for (const variant of specCandidates ?? []) {
       try {
         const safeUrl = validateSafeSourceUrl(variant.source_url, new URL(variant.source_url).hostname);
-        const pagePath = safeUrl.pathname.replace(/\\/+$/, "");
+        const pagePath = safeUrl.pathname.replace(/\/+$/, "");
         if (!pagePath || pagePath === "/bike-price-in-bd" || pagePath === "/products") continue;
         const page = await fetchWithRetry(safeUrl.toString(), null, 2);
         if (!page.ok) continue;
@@ -266,7 +266,7 @@ Deno.serve(async (req) => {
           if (!variant[field] && extracted[field]) patch[field] = extracted[field];
         }
         if (!variant.displacement_cc && extracted.displacement_cc_text) {
-          const rawValue = extracted.displacement_cc_text.match(/[0-9]+(?:\\.[0-9]+)?/)?.[0];
+          const rawValue = extracted.displacement_cc_text.match(/[0-9]+(?:\.[0-9]+)?/)?.[0];
           const value = rawValue ? Number(rawValue) : NaN;
           if (Number.isFinite(value) && value > 0 && value <= 2500) patch.displacement_cc = Math.round(value);
         }
