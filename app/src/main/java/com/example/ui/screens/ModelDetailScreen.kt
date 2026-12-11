@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import android.net.Uri
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -421,6 +423,85 @@ fun ModelDetailScreen(
                 localizedStatus(selectedVariant.availabilityStatus, strings),
                 strings.unavailable,
               )
+            }
+          }
+        }
+      }
+
+      // Source transparency: missing values are not guessed or silently filled.
+      if (selectedVariant != null) {
+        item {
+          val specValues = listOf(
+            selectedVariant.engineType,
+            selectedVariant.displacementCc?.toString(),
+            selectedVariant.maxPower,
+            selectedVariant.maxTorque,
+            selectedVariant.coolingSystem,
+            selectedVariant.fuelSystem,
+            selectedVariant.transmission,
+            selectedVariant.clutchType,
+            selectedVariant.absType,
+            selectedVariant.brakingFront,
+            selectedVariant.brakingRear,
+            selectedVariant.frontSuspension,
+            selectedVariant.rearSuspension,
+            selectedVariant.frontTire,
+            selectedVariant.rearTire,
+            selectedVariant.kerbWeightKg?.toString(),
+            selectedVariant.fuelCapacityL?.toString(),
+            selectedVariant.seatHeightMm?.toString(),
+            selectedVariant.groundClearanceMm?.toString(),
+            selectedVariant.claimedMileageKmpl,
+            selectedVariant.topSpeedKmph,
+            selectedVariant.lighting,
+            selectedVariant.instrumentCluster,
+          )
+          val missingCount = specValues.count { it.isNullOrBlank() }
+          Card(
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+            border = BorderStroke(1.dp, GraphiteBorder),
+          ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+              Text(
+                text = if (language == AppLanguage.BN) "তথ্যের উৎস ও যাচাই" else "DATA SOURCES & COVERAGE",
+                style = MaterialTheme.typography.titleMedium,
+                color = PureWhite,
+              )
+              Text(
+                text = if (language == AppLanguage.BN)
+                  "এই ভ্যারিয়েন্টে $missingCountটি স্পেসিফিকেশন এখনো নির্ভরযোগ্য উৎসে পাওয়া যায়নি। ফাঁকা তথ্য অনুমান করে দেখানো হচ্ছে না।"
+                else "$missingCount specification fields are not currently available from a reliable source. Missing values are not guessed.",
+                style = MaterialTheme.typography.bodySmall,
+                color = SilverSecondary,
+              )
+              if (!selectedVariant.sourceUrl.isNullOrBlank()) {
+                OutlinedButton(
+                  onClick = { openSafeHttpsUrl(context, selectedVariant.sourceUrl) },
+                  modifier = Modifier.fillMaxWidth(),
+                ) {
+                  Text(if (language == AppLanguage.BN) "ভ্যারিয়েন্টের মূল উৎস দেখো" else "Open variant source")
+                }
+              }
+              if (!bike.model.officialSourceUrl.isNullOrBlank() &&
+                bike.model.officialSourceUrl != selectedVariant.sourceUrl
+              ) {
+                OutlinedButton(
+                  onClick = { openSafeHttpsUrl(context, bike.model.officialSourceUrl) },
+                  modifier = Modifier.fillMaxWidth(),
+                ) {
+                  Text(if (language == AppLanguage.BN) "ব্র্যান্ডের অফিসিয়াল উৎস" else "Open brand source")
+                }
+              }
+              OutlinedButton(
+                onClick = {
+                  val query = Uri.encode("$brandName $modelName official specifications Bangladesh")
+                  openSafeHttpsUrl(context, "https://www.google.com/search?q=$query")
+                },
+                modifier = Modifier.fillMaxWidth(),
+              ) {
+                Text(if (language == AppLanguage.BN) "আরও স্পেসিফিকেশন খুঁজুন" else "Find more specifications")
+              }
             }
           }
         }
