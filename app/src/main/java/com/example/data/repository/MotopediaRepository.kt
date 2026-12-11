@@ -393,9 +393,13 @@ class MotopediaRepository(
           var score = 50
           val price = v.priceBdt ?: maxBudgetBdt
           val isStretch = price > maxBudgetBdt
-          if (!isStretch) score += 20 else score -= 10
+          val priceDistance = kotlin.math.abs(maxBudgetBdt - price)
+          val priceFit = (20 - (priceDistance.toDouble() * 20.0 / maxBudgetBdt.coerceAtLeast(1)).toInt()).coerceIn(0, 20)
+          score += priceFit
+          if (!isStretch) score += 12 else score -= 14
           if (v.featuresList.any { it.contains("ABS", ignoreCase = true) }) score += 10
-          if (v.featuresList.contains("FI")) score += 5
+          if (v.featuresList.any { it.contains("FI", ignoreCase = true) || it.contains("Fuel Injection", ignoreCase = true) }) score += 5
+          if (v.fuelCapacityL != null && v.fuelCapacityL >= 12.0) score += 3
 
           score +=
             when (usage) {
@@ -417,13 +421,19 @@ class MotopediaRepository(
 
       if (bestVariant != null && bestVariant.priceBdt != null) {
         val isStretch = bestVariant.priceBdt > maxBudgetBdt
-        var score = if (isStretch) 65 else 82
-        if (bestVariant.featuresList.any { it.contains("ABS", ignoreCase = true) }) score += 8
-        if (usage == UsageStyle.SPORT_PERFORMANCE && bike.model.category == "Sports") score += 10
-        if (usage == UsageStyle.CRUISER_COMFORT && bike.model.category == "Cruiser") score += 10
-        if (usage == UsageStyle.FUEL_ECONOMY && (bike.model.cc ?: 0) <= 130) score += 10
-        if (usage == UsageStyle.CITY_COMMUTE && bike.model.category in listOf("Commuter", "Naked"))
-          score += 8
+        val price = bestVariant.priceBdt ?: maxBudgetBdt
+        val priceDistance = kotlin.math.abs(maxBudgetBdt - price)
+        val budgetFit = (30 - (priceDistance.toDouble() * 30.0 / maxBudgetBdt.coerceAtLeast(1)).toInt()).coerceIn(0, 30)
+        var score = (55 + budgetFit - if (isStretch) 12 else 0)
+        if (bestVariant.featuresList.any { it.contains("ABS", ignoreCase = true) }) score += 7
+        if (bestVariant.featuresList.any { it.contains("FI", ignoreCase = true) || it.contains("Fuel Injection", ignoreCase = true) }) score += 4
+        score += when (usage) {
+          UsageStyle.CITY_COMMUTE -> if (bike.model.category in listOf("Commuter", "Naked", "Scooter", "EV")) 8 else 0
+          UsageStyle.HIGHWAY_TOURING -> if ((bike.model.cc ?: 0) >= 150 && (bestVariant.fuelCapacityL ?: 0.0) >= 12.0) 12 else 0
+          UsageStyle.SPORT_PERFORMANCE -> if (bike.model.category == "Sports" && (bike.model.cc ?: 0) >= 145) 12 else 0
+          UsageStyle.FUEL_ECONOMY -> if ((bike.model.cc ?: 0) <= 130 || bike.model.category == "EV") 12 else 0
+          UsageStyle.CRUISER_COMFORT -> if (bike.model.category == "Cruiser") 12 else 0
+        }
         results.add(
           BudgetRecommendation(
             bike = bike,
