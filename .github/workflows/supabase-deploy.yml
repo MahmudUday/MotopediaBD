@@ -16,6 +16,11 @@ on:
         type: choice
         options: ["true", "false"]
 
+# Prevent older seed snapshots from deploying after newer catalog commits.
+concurrency:
+  group: supabase-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   deploy-supabase:
     runs-on: ubuntu-latest
