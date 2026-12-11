@@ -51,6 +51,7 @@ import androidx.navigation.toRoute
 import com.example.data.local.AppLanguage
 import com.example.ui.i18n.StringsProvider
 import com.example.ui.screens.AllBikesScreen
+import com.example.ui.screens.BikeImageManagerScreen
 import com.example.ui.screens.BudgetFinderScreen
 import com.example.ui.screens.CompareScreen
 import com.example.ui.screens.EncyclopediaScreen
@@ -89,6 +90,8 @@ import kotlinx.serialization.Serializable
 @Serializable data class NewsArticleRoute(val articleId: String)
 
 @Serializable object MoreRoute
+
+@Serializable object BikeImageManagerRoute
 
 @Serializable data class ModelDetailRoute(val modelId: String)
 
@@ -305,6 +308,7 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             strings = strings,
             onToggleLanguage = { viewModel.toggleLanguage() },
             onOpenNotifications = { navController.navigate(NotificationsRoute) },
+            onOpenBikeImageManager = { navController.navigate(BikeImageManagerRoute) },
             onOpenSearch = {
               navController.navigate(ExploreRoute) {
                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -402,6 +406,18 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             onOpenNotifications = { navController.navigate(NotificationsRoute) },
             onToggleLanguage = { viewModel.toggleLanguage() },
             onToggleNotifications = { viewModel.setNotificationsEnabled(it) },
+            onSyncNow = { viewModel.syncNow() },
+          )
+        }
+
+        composable<BikeImageManagerRoute> {
+          BikeImageManagerScreen(
+            bikes = allBikes,
+            language = settings.language,
+            onBack = { navController.popBackStack() },
+            onUpload = { modelId, pin, bytes, mimeType ->
+              viewModel.uploadBikeImage(modelId, pin, bytes, mimeType)
+            },
             onSyncNow = { viewModel.syncNow() },
           )
         }
