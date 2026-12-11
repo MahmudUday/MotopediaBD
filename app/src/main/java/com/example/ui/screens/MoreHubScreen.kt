@@ -3,6 +3,9 @@ package com.example.ui.screens
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -49,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +61,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.BuildConfig
 import com.example.data.local.AppLanguage
@@ -73,6 +78,9 @@ import com.example.ui.theme.PureWhite
 import com.example.ui.theme.SilverSecondary
 import com.example.ui.theme.VerifiedEmerald
 import com.example.ui.viewmodel.SyncUiState
+import com.example.update.AppUpdateInfo
+import com.example.update.AppUpdateManager
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -99,6 +107,10 @@ fun MoreHubScreen(
   val context = LocalContext.current
   val isBn = settings.language == AppLanguage.BN
   var permissionDeniedNote by remember { mutableStateOf(false) }
+  var checkingUpdate by remember { mutableStateOf(false) }
+  var updateInfo by remember { mutableStateOf<AppUpdateInfo?>(null) }
+  var updateMessage by remember { mutableStateOf(if (isBn) "নতুন ভার্সন খুঁজতে Check for updates চাপো।" else "Check for updates to find the latest signed release.") }
+  val scope = rememberCoroutineScope()
 
   val notifPermissionLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -356,7 +368,7 @@ fun MoreHubScreen(
           )
           Text(
             text = "ORION",
-            style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = 4.dp.value.sp),
+            style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = 4.sp),
             color = PureWhite,
           )
           Spacer(modifier = Modifier.height(4.dp))
