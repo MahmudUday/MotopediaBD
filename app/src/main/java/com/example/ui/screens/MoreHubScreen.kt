@@ -198,6 +198,82 @@ fun MoreHubScreen(
       }
     }
 
+    item {
+      Card(
+        modifier = Modifier.fillMaxWidth().testTag("more_app_updates"),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+        border = BorderStroke(1.dp, GraphiteBorder),
+      ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(Icons.Filled.CloudSync, contentDescription = null, tint = IceAccent)
+            Column(Modifier.weight(1f)) {
+              Text(if (isBn) "অ্যাপ আপডেট" else "App Updates", color = PureWhite, style = MaterialTheme.typography.titleMedium)
+              Text("Current v" + BuildConfig.VERSION_NAME, color = SilverSecondary, style = MaterialTheme.typography.labelSmall)
+            }
+          }
+          Text(updateMessage, color = SilverSecondary, style = MaterialTheme.typography.bodySmall)
+          Button(
+            onClick = {
+              scope.launch {
+                checkingUpdate = true
+                updateInfo = null
+                try {
+                  updateInfo = AppUpdateManager.checkForUpdate()
+                  updateMessage = if (updateInfo == null) {
+                    if (isBn) "তুমি সর্বশেষ ভার্সন ব্যবহার করছ।" else "You are using the latest release."
+                  } else {
+                    (if (isBn) "নতুন ভার্সন " else "Version ") + updateInfo!!.version + (if (isBn) " পাওয়া গেছে।" else " is available.")
+                  }
+                } catch (error: Exception) {
+                  updateMessage = (if (isBn) "আপডেট চেক করা যায়নি: " else "Update check failed: ") + (error.message ?: "Network error")
+                } finally {
+                  checkingUpdate = false
+                }
+              }
+            },
+            enabled = !checkingUpdate,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = PureWhite, contentColor = AmoledBlack),
+          ) {
+            if (checkingUpdate) {
+              CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = AmoledBlack)
+              Spacer(Modifier.width(8.dp))
+            }
+            Text(if (checkingUpdate) "Checking..." else if (isBn) "আপডেট চেক করো" else "Check for updates")
+          }
+          if (updateInfo != null) {
+            if (updateInfo!!.releaseNotes.isNotBlank()) {
+              Text(updateInfo!!.releaseNotes.take(900), color = SilverSecondary, style = MaterialTheme.typography.bodySmall)
+            }
+            Button(
+              onClick = {
+                val info = updateInfo!!
+                val canInstall = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
+                if (!canInstall) {
+                  updateMessage = if (isBn) "Install unknown apps অনুমতি চালু করে আবার চাপো।" else "Allow this app to install unknown apps, then tap again."
+                  runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + context.packageName))) }
+                } else {
+                  runCatching {
+                    AppUpdateManager.enqueueDownload(context, info)
+                    updateMessage = if (isBn) "ডাউনলোড শুরু হয়েছে। শেষ হলে নোটিফিকেশন থেকে Install করো।" else "Download started. Tap the notification when it finishes to install."
+                  }.onFailure { updateMessage = it.message ?: "Download could not be started." }
+                }
+              },
+              modifier = Modifier.fillMaxWidth(),
+              colors = ButtonDefaults.buttonColors(containerColor = IceAccent, contentColor = AmoledBlack),
+            ) { Text("Download & Install") }
+            Text(
+              text = if (isBn) "Android ইনস্টল করার আগে তোমার অনুমতি চাইবে।" else "Android will ask you to confirm installation; silent installation is not allowed for regular apps.",
+              color = SilverSecondary,
+              style = MaterialTheme.typography.labelSmall,
+            )
+          }
+        }
+      }
+    }
+
     // Settings Card (Language + Notifications)
     item {
       Card(
