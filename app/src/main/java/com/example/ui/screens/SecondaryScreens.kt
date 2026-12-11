@@ -698,8 +698,7 @@ fun FavoritesScreen(
             onClick = { onOpenModel(bike.model.id) },
             onToggleFavorite = { onToggleFavorite(bike.model.id) },
             onToggleCompare = { onToggleCompare(bike.model.id) },
-          
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),)
+          )
         }
       }
     }
