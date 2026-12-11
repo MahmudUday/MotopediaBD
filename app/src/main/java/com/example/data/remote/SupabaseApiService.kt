@@ -17,7 +17,9 @@ interface SupabaseApiService {
   @GET("rest/v1/models")
   suspend fun getModels(
     @Query("select") select: String = "*",
-    @Query("verification_status") status: String = "eq.verified",
+    // Include provisional models too: variants/images may reference them, and
+    // existing installs need these parent rows before child records are synced.
+    @Query("verification_status") status: String = "not.is.null",
     @Query("order") order: String = "popularity_score.desc",
     @Query("limit") limit: Int = 200,
     @Query("offset") offset: Int = 0,
@@ -26,7 +28,7 @@ interface SupabaseApiService {
   @GET("rest/v1/model_variants")
   suspend fun getVariants(
     @Query("select") select: String = "*",
-    @Query("verification_status") status: String = "eq.verified",
+    @Query("verification_status") status: String = "not.is.null",
     @Query("limit") limit: Int = 500,
     @Query("offset") offset: Int = 0,
   ): List<VariantDto>
