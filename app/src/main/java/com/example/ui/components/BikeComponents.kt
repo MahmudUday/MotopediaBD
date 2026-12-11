@@ -176,6 +176,7 @@ fun MotorcycleCard(
   onToggleCompare: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val context = LocalContext.current
   val displayName = if (language == AppLanguage.BN) bike.model.nameBn else bike.model.name
   val brandName =
     if (language == AppLanguage.BN) bike.brand?.nameBn ?: "" else bike.brand?.name ?: ""
