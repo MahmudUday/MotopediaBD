@@ -142,51 +142,6 @@ fun MoreHubScreen(
       )
     }
     item {
-      MoreMenuCard(
-        icon = Icons.Filled.Calculate,
-        title = strings.budgetFinder,
-        subtitle = if (isBn) "বাজেট ও ব্যবহার অনুযায়ী সেরা বাইক খুঁজুন" else "Find best motorcycles for your BDT budget",
-        onClick = onOpenBudgetFinder,
-        modifier = Modifier.testTag("more_budget_finder"),
-      )
-    }
-    item {
-      MoreMenuCard(
-        icon = Icons.Filled.Storefront,
-        title = strings.showroomDirectory,
-        subtitle = if (isBn) "৮টি বিভাগের অনুমোদিত শোরুম ও ঠিকানা" else "Authorized Bangladesh distributors across 8 divisions",
-        onClick = onOpenShowrooms,
-        modifier = Modifier.testTag("more_showrooms"),
-      )
-    }
-    item {
-      MoreMenuCard(
-        icon = Icons.Filled.Build,
-        title = strings.maintenanceGuides,
-        subtitle = if (isBn) "ব্রেক-ইন, বর্ষায় চেইন যত্ন ও ব্রেক ট্রাবলশুটিং" else "Oil intervals, monsoon care, FI & brake troubleshooting",
-        onClick = onOpenGuides,
-        modifier = Modifier.testTag("more_guides"),
-      )
-    }
-    item {
-      MoreMenuCard(
-        icon = Icons.AutoMirrored.Filled.MenuBook,
-        title = strings.techEncyclopedia,
-        subtitle = if (isBn) "ABS, স্লিপার ক্লাচ, DOHC, USD ফর্ক ও টর্ক" else "ABS, Slipper Clutch, DOHC, Cooling & Torque explained",
-        onClick = onOpenEncyclopedia,
-        modifier = Modifier.testTag("more_encyclopedia"),
-      )
-    }
-    item {
-      MoreMenuCard(
-        icon = Icons.Filled.Notifications,
-        title = strings.notifications,
-        subtitle = if (isBn) "${unreadNotifications}টি অপঠিত অ্যালার্ট" else "$unreadNotifications unread price & launch alerts",
-        onClick = onOpenNotifications,
-        modifier = Modifier.testTag("more_notifications"),
-      )
-    }
-    item {
       AnimatedVisibility(visible = showImageUploadEntry) {
         MoreMenuCard(
           icon = Icons.Filled.AddPhotoAlternate,
