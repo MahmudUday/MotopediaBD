@@ -80,6 +80,7 @@ async function discoverCommonsImage(model: { id: string; name: string }) {
     if (!info) return [];
     const title = String(page.title ?? "").replace(/^File:/i, "");
     const titleKey = compact(title);
+    const metadata = info.extmetadata ?? {};
     const hasBrandInTitle = brandTokens.length > 0 && brandTokens.every((token) => titleKey.includes(compact(token)));
     // Require the normalized full model key. For short/ambiguous model codes, also require
     // the manufacturer in the file title (prevents e.g. aircraft 300SR and generic "125" files).
