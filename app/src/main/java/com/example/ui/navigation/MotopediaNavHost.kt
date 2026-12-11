@@ -11,10 +11,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.automirrored.outlined.CompareArrows
+import androidx.compose.material.icons.filled.DirectionsBike
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.outlined.DirectionsBike
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MoreHoriz
@@ -48,6 +50,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.data.local.AppLanguage
 import com.example.ui.i18n.StringsProvider
+import com.example.ui.screens.AllBikesScreen
 import com.example.ui.screens.BudgetFinderScreen
 import com.example.ui.screens.CompareScreen
 import com.example.ui.screens.EncyclopediaScreen
@@ -74,6 +77,8 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 @Serializable object HomeRoute
+
+@Serializable object AllBikesRoute
 
 @Serializable object ExploreRoute
 
@@ -127,6 +132,7 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
   val topLevelDest =
     currentDest?.takeIf {
       it.hasRoute<HomeRoute>() ||
+        it.hasRoute<AllBikesRoute>() ||
         it.hasRoute<ExploreRoute>() ||
         it.hasRoute<CompareRoute>() ||
         it.hasRoute<NewsRoute>() ||
@@ -191,6 +197,21 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
               },
               label = { Text(strings.navHome, maxLines = 1) },
               modifier = Modifier.testTag("nav_home"),
+              colors = navItemColors(),
+            )
+
+            NavigationBarItem(
+              selected = topLevelDest.hasRoute<AllBikesRoute>(),
+              onClick = { navigateTab(AllBikesRoute) },
+              icon = {
+                Icon(
+                  if (topLevelDest.hasRoute<AllBikesRoute>()) Icons.Filled.DirectionsBike
+                  else Icons.Outlined.DirectionsBike,
+                  contentDescription = if (settings.language == AppLanguage.BN) "সব বাইক" else "All Bikes",
+                )
+              },
+              label = { Text(if (settings.language == AppLanguage.BN) "বাইক" else "All Bikes", maxLines = 1) },
+              modifier = Modifier.testTag("nav_all_bikes"),
               colors = navItemColors(),
             )
 
@@ -298,6 +319,19 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             onOpenShowrooms = { navController.navigate(ShowroomsRoute) },
             onOpenGuides = { navController.navigate(GuidesRoute) },
             onOpenEncyclopedia = { navController.navigate(EncyclopediaRoute) },
+          )
+        }
+
+        composable<AllBikesRoute> {
+          AllBikesScreen(
+            bikes = allBikes,
+            favoriteIds = favoriteIds,
+            compareIds = compareIds,
+            language = settings.language,
+            strings = strings,
+            onOpenModel = { id -> navController.navigate(ModelDetailRoute(id)) },
+            onToggleFavorite = { viewModel.toggleFavorite(it) },
+            onToggleCompare = handleToggleCompare,
           )
         }
 
