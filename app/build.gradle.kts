@@ -1,3 +1,4 @@
+import java.net.URL
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
 
 plugins {
@@ -79,7 +80,7 @@ val downloadRacingSansOneFont by tasks.registering {
     val fontFile = target.asFile
     if (!fontFile.exists() || fontFile.length() < 10000L) {
       fontFile.parentFile.mkdirs()
-      java.net.URL("https://raw.githubusercontent.com/google/fonts/main/ofl/racingsansone/RacingSansOne-Regular.ttf")
+      URL("https://raw.githubusercontent.com/google/fonts/main/ofl/racingsansone/RacingSansOne-Regular.ttf")
         .openStream().use { input ->
           fontFile.outputStream().use { output -> input.copyTo(output) }
         }
