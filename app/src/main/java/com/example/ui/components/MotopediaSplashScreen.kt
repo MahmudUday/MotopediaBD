@@ -32,10 +32,8 @@ import com.example.ui.theme.SpaceGroteskFontFamily
 @Composable
 fun MotopediaSplashScreen(onFinished: () -> Unit) {
   val progress = remember { Animatable(0f) }
-  val reveal = remember { Animatable(0f) }
 
   LaunchedEffect(Unit) {
-    reveal.animateTo(1f, tween(520, easing = FastOutSlowInEasing))
     progress.animateTo(1f, tween(1900, easing = FastOutSlowInEasing))
     onFinished()
   }
