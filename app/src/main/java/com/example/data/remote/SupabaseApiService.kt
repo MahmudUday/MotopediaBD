@@ -3,6 +3,12 @@ package com.example.data.remote
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import okhttp3.ResponseBody
+import retrofit2.http.Header
+import retrofit2.http.Multipart
+import retrofit2.http.Part
 import retrofit2.http.POST
 import retrofit2.http.Query
 
@@ -67,6 +73,14 @@ interface SupabaseApiService {
 
   @GET("rest/v1/encyclopedia_entries")
   suspend fun getEncyclopedia(@Query("select") select: String = "*"): List<EncyclopediaDto>
+
+  @Multipart
+  @POST("functions/v1/upload-bike-image")
+  suspend fun uploadBikeImage(
+    @Header("x-bike-image-pin") pin: String,
+    @Part("model_id") modelId: RequestBody,
+    @Part image: MultipartBody.Part,
+  ): Response<ResponseBody>
 
   @POST("functions/v1/submit-correction")
   suspend fun submitCorrection(@Body body: CorrectionRequestDto): Response<CorrectionResponseDto>
