@@ -18,8 +18,8 @@ android {
     applicationId = "com.aistudio.motopediabd.krmxvp"
     minSdk = 24
     targetSdk = 36
-    versionCode = 5
-    versionName = "1.0.4"
+    versionCode = 6
+    versionName = "1.0.5"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -72,24 +72,24 @@ android {
   }
 }
 
-// Download the open-license Racing Sans One display font before Android resource processing.
-val downloadRacingSansOneFont by tasks.registering {
-  val target = layout.projectDirectory.file("src/main/res/font/racing_sans_one.ttf")
+// Download the open-license Sora variable font before Android resource processing.
+val downloadSoraFont by tasks.registering {
+  val target = layout.projectDirectory.file("src/main/res/font/sora.ttf")
   outputs.file(target)
-  outputs.upToDateWhen { target.asFile.isFile && target.asFile.length() > 10000L }
+  outputs.upToDateWhen { target.asFile.isFile && target.asFile.length() > 50000L }
   doLast {
     val fontFile: java.io.File = target.asFile
     fontFile.parentFile.mkdirs()
-    URL("https://raw.githubusercontent.com/google/fonts/main/ofl/racingsansone/RacingSansOne-Regular.ttf")
+    URL("https://raw.githubusercontent.com/google/fonts/main/ofl/sora/Sora%5Bwght%5D.ttf")
       .openStream().use { input ->
         fontFile.outputStream().use { output -> input.copyTo(output) }
       }
   }
 }
-tasks.named("preBuild").configure { dependsOn(downloadRacingSansOneFont) }
+tasks.named("preBuild").configure { dependsOn(downloadSoraFont) }
 tasks.configureEach {
   if (name == "processDebugResources" || name == "processReleaseResources") {
-    dependsOn(downloadRacingSansOneFont)
+    dependsOn(downloadSoraFont)
   }
 }
 
