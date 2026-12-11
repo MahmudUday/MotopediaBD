@@ -57,7 +57,9 @@ import com.example.ui.theme.IceAccent
 import com.example.ui.theme.PureWhite
 import com.example.ui.theme.SilverSecondary
 import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun BikeImageManagerScreen(
@@ -190,25 +192,48 @@ fun BikeImageManagerScreen(
           status = if (isBn) "ছবি প্রস্তুত করা হচ্ছে..." else "Preparing image..."
           statusSuccess = false
           try {
-            val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-              ?: throw IllegalStateException("Could not read selected image.")
-            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-              ?: throw IllegalArgumentException("Selected file is not a valid image.")
-            val maxSide = 1600
-            val scale = minOf(1f, maxSide.toFloat() / maxOf(bitmap.width, bitmap.height))
-            val resized = if (scale < 1f) Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt(), (bitmap.height * scale).toInt(), true) else bitmap
-            val output = ByteArrayOutputStream()
-            var quality = 88
-            do {
-              output.reset()
-              resized.compress(Bitmap.CompressFormat.JPEG, quality, output)
-              quality -= 8
-            } while (output.size() > 4_700_000 && quality >= 56)
-            if (output.size() > 5 * 1024 * 1024) throw IllegalArgumentException("Image is too large after compression.")
-            if (resized !== bitmap) resized.recycle()
-            bitmap.recycle()
+            val compressedBytes = withContext(Dispatchers.IO) {
+              val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+              context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+              if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+                throw IllegalArgumentException("Selected file is not a valid image.")
+              }
+              var sampleSize = 1
+              val longestSide = maxOf(bounds.outWidth, bounds.outHeight)
+              while (longestSide / (sampleSize * 2) >= 1600) sampleSize *= 2
+              val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+              val bitmap = context.contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, options)
+              } ?: throw IllegalStateException("Could not read selected image.")
+              var resized: Bitmap? = null
+              try {
+                val scale = minOf(1f, 1600f / maxOf(bitmap.width, bitmap.height))
+                val outputBitmap = if (scale < 1f) {
+                  Bitmap.createScaledBitmap(
+                    bitmap,
+                    (bitmap.width * scale).toInt().coerceAtLeast(1),
+                    (bitmap.height * scale).toInt().coerceAtLeast(1),
+                    true,
+                  ).also { resized = it }
+                } else bitmap
+                val output = ByteArrayOutputStream()
+                var quality = 86
+                do {
+                  output.reset()
+                  outputBitmap.compress(Bitmap.CompressFormat.JPEG, quality, output)
+                  quality -= 8
+                } while (output.size() > 4_700_000 && quality >= 54)
+                if (output.size() > 5 * 1024 * 1024) {
+                  throw IllegalArgumentException("Image is too large after compression.")
+                }
+                output.toByteArray()
+              } finally {
+                resized?.recycle()
+                bitmap.recycle()
+              }
+            }
             status = if (isBn) "Cloud-এ আপলোড হচ্ছে..." else "Uploading to cloud..."
-            val result = onUpload(selectedModelId, pin, output.toByteArray(), "image/jpeg")
+            val result = onUpload(selectedModelId, pin, compressedBytes, "image/jpeg")
             status = result
             statusSuccess = true
             imageUri = null
