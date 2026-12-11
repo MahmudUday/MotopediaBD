@@ -18,6 +18,9 @@ import com.example.data.remote.SeedPayloadDto
 import com.example.data.remote.SupabaseApiService
 import com.example.data.remote.SupabaseClientFactory
 import java.io.IOException
+import okhttp3.MultipartBody
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -295,6 +298,29 @@ class MotopediaRepository(
   }
 
   suspend fun markAllNotificationsRead() = withContext(Dispatchers.IO) { dao.markAllNotificationsRead() }
+
+  suspend fun uploadBikeImage(
+    modelId: String,
+    pin: String,
+    imageBytes: ByteArray,
+    mimeType: String,
+  ): String = withContext(Dispatchers.IO) {
+    val api = apiServiceProvider()
+      ?: throw IOException("Cloud backend is not configured.")
+    val modelPart = modelId.toRequestBody("text/plain".toMediaType())
+    val imagePart = MultipartBody.Part.createFormData(
+      "image",
+      "bike-image.jpg",
+      imageBytes.toRequestBody(mimeType.toMediaType()),
+    )
+    val response = api.uploadBikeImage(pin, modelPart, imagePart)
+    if (response.isSuccessful) {
+      "Bike image uploaded and saved to cloud. Sync is starting."
+    } else {
+      val detail = response.errorBody()?.string()?.take(500)
+      throw IOException(detail ?: "Image upload failed (HTTP ${response.code()}).")
+    }
+  }
 
   suspend fun submitCorrection(
     modelId: String,
