@@ -10,14 +10,14 @@ import com.example.R
 import com.example.data.local.AppLanguage
 
 val SpaceGroteskFontFamily = FontFamily(Font(R.font.space_grotesk, FontWeight.Normal))
-val SoraFontFamily = SpaceGroteskFontFamily
+val SoraFontFamily = FontFamily(Font(R.font.sora, FontWeight.Normal))
 val PlusJakartaFontFamily = FontFamily(Font(R.font.plus_jakarta_sans, FontWeight.Normal))
 val JetBrainsMonoFontFamily = FontFamily(Font(R.font.jetbrains_mono, FontWeight.Normal))
 val NotoSansBengaliFontFamily = FontFamily(Font(R.font.noto_sans_bengali, FontWeight.Normal))
 
 fun buildMotopediaTypography(language: AppLanguage): Typography {
-  val displayFamily = if (language == AppLanguage.BN) NotoSansBengaliFontFamily else SpaceGroteskFontFamily
-  val bodyFamily = if (language == AppLanguage.BN) NotoSansBengaliFontFamily else SpaceGroteskFontFamily
+  val displayFamily = if (language == AppLanguage.BN) NotoSansBengaliFontFamily else SoraFontFamily
+  val bodyFamily = if (language == AppLanguage.BN) NotoSansBengaliFontFamily else SoraFontFamily
 
   return Typography(
     displaySmall = TextStyle(fontFamily = displayFamily, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.35).sp),
