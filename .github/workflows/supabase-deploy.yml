@@ -64,7 +64,7 @@ jobs:
       - name: Push SQL Migrations (in ordered sequence)
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase db push --remote --yes
+        run: supabase db push --linked --yes
 
       - name: Configure Edge Function Secrets
         env:
