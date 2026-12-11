@@ -139,8 +139,7 @@ fun MoreHubScreen(
         subtitle = if (isBn) "${favoritesCount}টি সেভ করা বাইক" else "$favoritesCount saved bikes (no account required)",
         onClick = onOpenFavorites,
         modifier = Modifier.testTag("more_favorites"),
-      
-        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),)
+      )
     }
     item {
       AnimatedVisibility(visible = showImageUploadEntry) {
@@ -150,8 +149,7 @@ fun MoreHubScreen(
           subtitle = if (isBn) "গোপন Image Manager • PIN প্রয়োজন" else "Hidden image manager • PIN required",
           onClick = onOpenImageUpload,
           modifier = Modifier.testTag("more_hidden_image_upload"),
-        
-          elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),)
+        )
       }
     }
 
@@ -432,8 +430,7 @@ private fun MoreMenuCard(
   subtitle: String,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
-
-  elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
+) {
   Card(
     modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
     shape = RoundedCornerShape(16.dp),
