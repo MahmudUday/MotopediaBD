@@ -23,7 +23,13 @@ object SupabaseClientFactory {
       !key.contains("YOUR_SUPABASE_ANON_KEY")
   }
 
-  fun createApiService(): SupabaseApiService? {
+  private val cachedApiService: SupabaseApiService? by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+    buildApiService()
+  }
+
+  fun createApiService(): SupabaseApiService? = cachedApiService
+
+  private fun buildApiService(): SupabaseApiService? {
     if (!isConfigured()) return null
     val baseUrl =
       BuildConfig.SUPABASE_URL.trim().let { if (it.endsWith("/")) it else "$it/" }
