@@ -308,7 +308,6 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             strings = strings,
             onToggleLanguage = { viewModel.toggleLanguage() },
             onOpenNotifications = { navController.navigate(NotificationsRoute) },
-            onOpenBikeImageManager = { navController.navigate(BikeImageManagerRoute) },
             onOpenSearch = {
               navController.navigate(ExploreRoute) {
                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
