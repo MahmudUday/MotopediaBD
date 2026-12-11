@@ -62,79 +62,79 @@ fun MotopediaSplashScreen(onFinished: () -> Unit) {
       Canvas(Modifier.fillMaxWidth().height(148.dp)) {
         val wheelRadius = 17.dp.toPx()
         val travel = size.width + 190.dp.toPx()
-        val x = -150.dp.toPx() + travel * progress
+        val x = -160.dp.toPx() + travel * progress
         val cy = size.height * 0.72f
         fun p(dx: Float, dy: Float) = Offset(x + dx.dp.toPx(), cy + dy.dp.toPx())
-        val white = Color(0xFFF2F4F6)
+        val white = Color(0xFFF4F6F8)
         val silver = Color(0xFFB8C1C8)
-        val dark = Color(0xFF343D44)
+        val graphite = Color(0xFF303941)
         val accent = Color(0xFF58D7E8)
-        val rear = p(25f, 0f)
-        val front = p(143f, 0f)
+        val rear = p(28f, 0f)
+        val front = p(142f, 0f)
 
-        drawLine(accent.copy(alpha = 0.22f), p(-25f, -4f), p(-8f, -4f), 2.dp.toPx(), StrokeCap.Round)
-        drawLine(white.copy(alpha = 0.12f), p(-44f, -11f), p(-30f, -11f), 1.5.dp.toPx(), StrokeCap.Round)
+        // Sports-bike wheels and hubs
+        listOf(rear, front).forEach { wheel ->
+          drawCircle(Color(0xFF101519), wheelRadius + 2.dp.toPx(), wheel)
+          drawCircle(silver, wheelRadius, wheel, style = Stroke(2.2.dp.toPx()))
+          drawCircle(white, 3.2.dp.toPx(), wheel)
+          drawLine(silver.copy(alpha = 0.55f), Offset(wheel.x - 10.dp.toPx(), wheel.y), Offset(wheel.x + 10.dp.toPx(), wheel.y), 1.dp.toPx())
+          drawLine(silver.copy(alpha = 0.55f), Offset(wheel.x, wheel.y - 10.dp.toPx()), Offset(wheel.x, wheel.y + 10.dp.toPx()), 1.dp.toPx())
+        }
 
-        drawCircle(dark, wheelRadius + 2.dp.toPx(), rear)
-        drawCircle(dark, wheelRadius + 2.dp.toPx(), front)
-        drawCircle(silver, wheelRadius, rear, style = Stroke(2.dp.toPx()))
-        drawCircle(silver, wheelRadius, front, style = Stroke(2.dp.toPx()))
-        drawCircle(white, 3.dp.toPx(), rear)
-        drawCircle(white, 3.dp.toPx(), front)
+        // Rear swingarm, frame, engine and exhaust
+        drawLine(silver, rear, p(76f, -10f), 3.dp.toPx(), StrokeCap.Round)
+        drawLine(graphite, p(58f, -27f), p(92f, -12f), 4.dp.toPx(), StrokeCap.Round)
+        drawLine(silver, p(92f, -12f), p(126f, -30f), 3.dp.toPx(), StrokeCap.Round)
+        drawRoundRect(graphite, p(75f, -16f), Size(28.dp.toPx(), 19.dp.toPx()), CornerRadius(5.dp.toPx()))
+        drawRoundRect(silver, p(81f, -13f), Size(15.dp.toPx(), 12.dp.toPx()), CornerRadius(3.dp.toPx()))
+        drawLine(silver, p(54f, -5f), p(102f, 5f), 2.5.dp.toPx(), StrokeCap.Round)
 
-        drawLine(silver, rear, p(65f, -8f), 3.dp.toPx(), StrokeCap.Round)
-        drawLine(dark, p(34f, -22f), p(29f, -4f), 3.dp.toPx(), StrokeCap.Round)
-        drawLine(silver, p(43f, -29f), p(57f, -7f), 3.dp.toPx(), StrokeCap.Round)
-        drawLine(silver, p(57f, -7f), p(91f, -7f), 3.dp.toPx(), StrokeCap.Round)
-        drawLine(silver, p(91f, -7f), p(119f, -30f), 3.dp.toPx(), StrokeCap.Round)
-        drawLine(white, p(119f, -30f), front, 3.dp.toPx(), StrokeCap.Round)
-
-        val seat = Path().apply {
-          moveTo(p(39f, -32f).x, p(39f, -32f).y)
-          lineTo(p(65f, -37f).x, p(65f, -37f).y)
-          lineTo(p(84f, -31f).x, p(84f, -31f).y)
-          lineTo(p(78f, -25f).x, p(78f, -25f).y)
-          lineTo(p(48f, -25f).x, p(48f, -25f).y)
+        // Sharp tail and low racing seat
+        val tail = Path().apply {
+          moveTo(p(38f, -30f).x, p(38f, -30f).y)
+          lineTo(p(49f, -43f).x, p(49f, -43f).y)
+          lineTo(p(69f, -40f).x, p(69f, -40f).y)
+          lineTo(p(83f, -31f).x, p(83f, -31f).y)
+          lineTo(p(71f, -26f).x, p(71f, -26f).y)
+          lineTo(p(48f, -26f).x, p(48f, -26f).y)
           close()
         }
-        drawPath(seat, dark)
-        drawLine(white, p(42f, -37f), p(68f, -39f), 3.dp.toPx(), StrokeCap.Round)
+        drawPath(tail, white)
+        drawLine(graphite, p(48f, -29f), p(78f, -29f), 3.dp.toPx(), StrokeCap.Round)
 
+        // Angular fuel tank and full sports fairing
         val tank = Path().apply {
-          moveTo(p(70f, -37f).x, p(70f, -37f).y)
-          quadraticTo(p(82f, -52f).x, p(82f, -52f).y, p(103f, -43f).x, p(103f, -43f).y)
-          lineTo(p(119f, -32f).x, p(119f, -32f).y)
-          lineTo(p(111f, -19f).x, p(111f, -19f).y)
-          lineTo(p(83f, -20f).x, p(83f, -20f).y)
-          lineTo(p(70f, -28f).x, p(70f, -28f).y)
+          moveTo(p(69f, -37f).x, p(69f, -37f).y)
+          lineTo(p(84f, -48f).x, p(84f, -48f).y)
+          lineTo(p(105f, -43f).x, p(105f, -43f).y)
+          lineTo(p(119f, -31f).x, p(119f, -31f).y)
+          lineTo(p(107f, -22f).x, p(107f, -22f).y)
+          lineTo(p(82f, -22f).x, p(82f, -22f).y)
+          lineTo(p(68f, -29f).x, p(68f, -29f).y)
           close()
         }
         drawPath(tank, white)
-        val tankShade = Path().apply {
-          moveTo(p(84f, -43f).x, p(84f, -43f).y)
-          quadraticTo(p(99f, -48f).x, p(99f, -48f).y, p(112f, -34f).x, p(112f, -34f).y)
-          lineTo(p(96f, -30f).x, p(96f, -30f).y)
+        val fairing = Path().apply {
+          moveTo(p(105f, -40f).x, p(105f, -40f).y)
+          lineTo(p(124f, -36f).x, p(124f, -36f).y)
+          lineTo(p(139f, -19f).x, p(139f, -19f).y)
+          lineTo(p(132f, -7f).x, p(132f, -7f).y)
+          lineTo(p(116f, -12f).x, p(116f, -12f).y)
+          lineTo(p(105f, -23f).x, p(105f, -23f).y)
+          lineTo(p(113f, -31f).x, p(113f, -31f).y)
           close()
         }
-        drawPath(tankShade, silver)
-        drawLine(dark, p(76f, -25f), p(107f, -23f), 2.dp.toPx(), StrokeCap.Round)
+        drawPath(fairing, silver)
+        drawLine(accent, p(119f, -22f), p(135f, -16f), 3.dp.toPx(), StrokeCap.Round)
+        drawLine(graphite, p(114f, -34f), p(126f, -46f), 3.dp.toPx(), StrokeCap.Round)
+        drawLine(white, p(126f, -46f), p(136f, -44f), 2.dp.toPx(), StrokeCap.Round)
 
-        drawRoundRect(dark, p(76f, -13f), Size(30.dp.toPx(), 19.dp.toPx()), CornerRadius(5.dp.toPx()))
-        drawRoundRect(silver, p(83f, -10f), Size(17.dp.toPx(), 12.dp.toPx()), CornerRadius(3.dp.toPx()))
-        drawLine(white, p(45f, 1f), p(107f, 8f), 3.dp.toPx(), StrokeCap.Round)
-        drawLine(silver, p(55f, 9f), p(78f, 9f), 2.dp.toPx(), StrokeCap.Round)
-
-        drawLine(white, p(119f, -30f), p(132f, -5f), 4.dp.toPx(), StrokeCap.Round)
-        drawLine(silver, p(125f, -31f), p(139f, -5f), 2.dp.toPx(), StrokeCap.Round)
-        drawLine(white, p(119f, -30f), p(116f, -49f), 3.dp.toPx(), StrokeCap.Round)
-        drawLine(silver, p(116f, -49f), p(136f, -51f), 2.dp.toPx(), StrokeCap.Round)
-        drawLine(silver, p(120f, -45f), p(112f, -64f), 1.8.dp.toPx(), StrokeCap.Round)
-        drawLine(silver, p(112f, -64f), p(105f, -67f), 1.8.dp.toPx(), StrokeCap.Round)
-        drawCircle(white, 4.dp.toPx(), p(126f, -33f))
-        drawLine(accent, p(128f, -17f), p(137f, -13f), 2.dp.toPx(), StrokeCap.Round)
-        drawLine(dark, p(130f, -2f), p(154f, -2f), 2.dp.toPx(), StrokeCap.Round)
+        // Front fork, handlebar and racing mirrors
+        drawLine(white, p(129f, -8f), front, 4.dp.toPx(), StrokeCap.Round)
+        drawLine(silver, p(134f, -9f), p(139f, -35f), 2.dp.toPx(), StrokeCap.Round)
+        drawLine(silver, p(128f, -38f), p(140f, -39f), 2.dp.toPx(), StrokeCap.Round)
+        drawCircle(accent, 3.dp.toPx(), p(139f, -17f))
       }
-
       Spacer(Modifier.height(3.dp))
       Canvas(Modifier.fillMaxWidth(0.58f).height(2.dp)) {
         drawLine(Color(0xFF26343A), Offset.Zero, Offset(size.width, 0f), size.height)
