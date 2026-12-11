@@ -125,7 +125,7 @@ Deno.serve(async (req) => {
   if (runError || !run) return Response.json({ error: "Could not start image pipeline" }, { status: 500 });
 
   let checked = 0, discovered = 0, uploaded = 0, skipped = 0, errors = 0;
-  const { data: models, error: modelsError } = await db.from("models").select("id,name").order("name").limit(100);
+  const { data: models, error: modelsError } = await db.from("models").select("id,name").order("name").limit(250);
   const { data: imageRows, error: imagesError } = await db.from("model_images")
     .select("id,model_id,image_url,original_image_url").limit(500);
   if (modelsError || imagesError) {
