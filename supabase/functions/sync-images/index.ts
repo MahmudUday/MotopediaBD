@@ -25,7 +25,7 @@ function describeError(value: unknown): string {
     const parts = ["message", "error", "statusCode", "code", "details", "hint"]
       .map((key) => item[key] == null ? "" : String(item[key]))
       .filter(Boolean);
-    return parts.length ? parts.join(" | ") : JSON.stringify(value);
+    return parts.length ? parts.join(" | ") : (JSON.stringify(value) ?? String(value));
   }
   return String(value);
 }
