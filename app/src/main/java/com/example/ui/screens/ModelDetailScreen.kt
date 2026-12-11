@@ -320,7 +320,8 @@ fun ModelDetailScreen(
             shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = GraphiteCard),
             border = BorderStroke(1.dp, GraphiteBorder),
-          ) {
+          
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
               Text(
                 text = strings.variantsTitle,
@@ -364,7 +365,8 @@ fun ModelDetailScreen(
             shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = GraphiteCard),
             border = BorderStroke(1.dp, GraphiteBorder),
-          ) {
+          
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
             Column(modifier = Modifier.padding(16.dp)) {
               Text(
                 text = strings.specifications,
@@ -461,7 +463,8 @@ fun ModelDetailScreen(
             shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = GraphiteCard),
             border = BorderStroke(1.dp, GraphiteBorder),
-          ) {
+          
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
               Text(
                 text = if (language == AppLanguage.BN) "তথ্যের উৎস ও যাচাই" else "DATA SOURCES & COVERAGE",
@@ -513,7 +516,8 @@ fun ModelDetailScreen(
           shape = RoundedCornerShape(18.dp),
           colors = CardDefaults.cardColors(containerColor = GraphiteCard),
           border = BorderStroke(1.dp, GraphiteBorder),
-        ) {
+        
+          elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
           Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
               text = strings.priceHistory,
@@ -542,7 +546,8 @@ fun ModelDetailScreen(
           shape = RoundedCornerShape(18.dp),
           colors = CardDefaults.cardColors(containerColor = GraphiteCard),
           border = BorderStroke(1.dp, GraphiteBorder),
-        ) {
+        
+          elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
           Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
               Icon(Icons.Filled.Verified, contentDescription = null, tint = VerifiedEmerald)
