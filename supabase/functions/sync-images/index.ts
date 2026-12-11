@@ -83,11 +83,14 @@ async function discoverCommonsImage(model: { id: string; name: string }) {
     const title = String(page.title ?? "").replace(/^File:/i, "");
     const titleKey = compact(title);
     const metadata = info.extmetadata ?? {};
-    const description = plain(metadata.ImageDescription?.value || metadata.ObjectName?.value || "");
-    const searchable = compact(title + " " + description);
-    // Require the distinctive model-family tokens, not merely the same manufacturer.
-    // This accepts harmless punctuation/spacing differences while rejecting generic brand photos.
-    if (!titleKey.includes(key) && !coreTokens.every((token) => searchable.includes(compact(token)))) return [];
+    // Match the exact model code in the file title, or require both the manufacturer
+    // and every distinctive model token in the title. Never match on description-only
+    // generic numbers/words (e.g. an aircraft called Extra 300SR or a museum file named 125).
+    const brandTokens = model.name.toLowerCase().split(/[^a-z0-9]+/)
+      .filter((token) => BRAND_WORDS.has(token));
+    const hasBrandInTitle = brandTokens.some((token) => titleKey.includes(compact(token)));
+    const hasModelTokensInTitle = coreTokens.every((token) => titleKey.includes(compact(token)));
+    if (!titleKey.includes(key) && !(hasBrandInTitle && hasModelTokensInTitle)) return [];
     const license = plain(metadata.LicenseShortName?.value);
     const licenseUrl = plain(metadata.LicenseUrl?.value);
     const imageUrl = String(info.thumburl ?? info.url ?? "");
