@@ -23,6 +23,9 @@ Deno.serve(async (req: Request) => {
   if (expectedPin.length < 8 || suppliedPin !== expectedPin) {
     return json({ error: "Invalid image manager PIN or server PIN is not configured." }, 401);
   }
+  if (req.headers.get("x-validate-only") === "true") {
+    return json({ success: true, pin_valid: true });
+  }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
