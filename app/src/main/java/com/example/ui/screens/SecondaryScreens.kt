@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.data.local.AppLanguage
 import com.example.data.local.AppNotificationEntity
@@ -121,6 +123,7 @@ fun BudgetFinderScreen(
   onBack: () -> Unit,
 ) {
   var budgetSlider by remember { mutableFloatStateOf(275_000f) }
+  var budgetInput by remember { mutableStateOf("275000") }
   var selectedUsage by remember { mutableStateOf(UsageStyle.CITY_COMMUTE) }
   val budgetInt = (budgetSlider.toInt() / 5000) * 5000
   val recommendations =
@@ -153,10 +156,25 @@ fun BudgetFinderScreen(
               style = MaterialTheme.typography.displaySmall,
               color = IceAccent,
             )
+            OutlinedTextField(
+              value = budgetInput,
+              onValueChange = { raw ->
+                val digits = raw.filter(Char::isDigit).take(8)
+                budgetInput = digits
+                digits.toIntOrNull()?.let { budgetSlider = it.coerceIn(50_000, 2_500_000).toFloat() }
+              },
+              modifier = Modifier.fillMaxWidth().testTag("budget_amount_input"),
+              label = { Text(if (language == AppLanguage.BN) "বাজেট (টাকা)" else "Budget (BDT)") },
+              singleLine = true,
+              keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            )
             Slider(
               value = budgetSlider,
-              onValueChange = { budgetSlider = it },
-              valueRange = 120_000f..650_000f,
+              onValueChange = {
+                budgetSlider = it
+                budgetInput = ((it.toInt() / 5000) * 5000).toString()
+              },
+              valueRange = 50_000f..2_500_000f,
               modifier = Modifier.testTag("budget_slider"),
               colors = SliderDefaults.colors(thumbColor = PureWhite, activeTrackColor = IceAccent),
             )
@@ -176,6 +194,27 @@ fun BudgetFinderScreen(
         }
       }
 
+      if (recommendations.isEmpty()) {
+        item {
+          Text(
+            text = if (language == AppLanguage.BN)
+              "এই বাজেটে নির্ভরযোগ্য মূল্যসহ কোনো বাইক পাওয়া যায়নি। বাজেট বাড়িয়ে দেখো বা মূল্য আপডেট করো।"
+            else "No bikes with a published price fit this budget. Try a higher budget or check the latest price source.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = SilverSecondary,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+          )
+        }
+      }
+      item {
+        Text(
+          text = if (language == AppLanguage.BN)
+            "দামগুলো তালিকাভুক্ত ভ্যারিয়েন্টের প্রকাশিত মূল্য; রেজিস্ট্রেশন, বীমা ও অন-রোড চার্জ আলাদা হতে পারে।"
+          else "Recommendations use listed variant prices. Registration, insurance and on-road charges may be extra.",
+          style = MaterialTheme.typography.labelSmall,
+          color = SilverMuted,
+        )
+      }
       items(recommendations, key = { it.matchedVariant.id }) { rec ->
         val name = if (language == AppLanguage.BN) rec.bike.model.nameBn else rec.bike.model.name
         val vName =
