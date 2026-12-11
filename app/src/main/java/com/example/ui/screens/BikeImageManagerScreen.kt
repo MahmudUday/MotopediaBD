@@ -63,6 +63,7 @@ import kotlinx.coroutines.launch
 fun BikeImageManagerScreen(
   bikes: List<MotorcycleWithDetails>,
   language: AppLanguage,
+  initialPin: String,
   onBack: () -> Unit,
   onUpload: suspend (modelId: String, pin: String, bytes: ByteArray, mimeType: String) -> String,
   onSyncNow: () -> Unit,
@@ -72,7 +73,7 @@ fun BikeImageManagerScreen(
   val isBn = language == AppLanguage.BN
   var selectedModelId by remember { mutableStateOf(bikes.firstOrNull()?.model?.id.orEmpty()) }
   var menuExpanded by remember { mutableStateOf(false) }
-  var pin by remember { mutableStateOf("") }
+  var pin by remember { mutableStateOf(initialPin) }
   var imageUri by remember { mutableStateOf<Uri?>(null) }
   var isUploading by remember { mutableStateOf(false) }
   var status by remember { mutableStateOf("") }
@@ -168,17 +169,6 @@ fun BikeImageManagerScreen(
       }
     }
 
-    OutlinedTextField(
-      value = pin,
-      onValueChange = { pin = it },
-      modifier = Modifier.fillMaxWidth(),
-      label = { Text(if (isBn) "Image Manager PIN" else "Image Manager PIN") },
-      placeholder = { Text(if (isBn) "কমপক্ষে ৮ অক্ষর" else "At least 8 characters") },
-      singleLine = true,
-      visualTransformation = PasswordVisualTransformation(),
-      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-    )
-
     Text(
       if (isBn) "JPG, PNG বা WebP • সর্বোচ্চ ৫ MB। তোমার আপলোড করা ছবি অন্য ব্যবহারকারীদের Sync-এও আসবে।"
       else "JPG, PNG or WebP • Maximum 5 MB. Your uploaded image will appear on other devices after Sync.",
@@ -222,7 +212,6 @@ fun BikeImageManagerScreen(
             status = result
             statusSuccess = true
             imageUri = null
-            pin = ""
             onSyncNow()
           } catch (e: Exception) {
             status = e.message ?: if (isBn) "আপলোড ব্যর্থ হয়েছে।" else "Upload failed."
