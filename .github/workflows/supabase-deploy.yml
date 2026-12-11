@@ -70,11 +70,21 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           PIPELINE_CRON_SECRET: ${{ secrets.PIPELINE_CRON_SECRET }}
+          BIKE_IMAGE_UPLOAD_PIN: ${{ secrets.BIKE_IMAGE_UPLOAD_PIN }}
         run: |
           if [ -n "$PIPELINE_CRON_SECRET" ]; then
             supabase secrets set "PIPELINE_CRON_SECRET=$PIPELINE_CRON_SECRET" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --yes
           else
             echo "::warning::PIPELINE_CRON_SECRET is not configured."
+          fi
+          if [ -n "$BIKE_IMAGE_UPLOAD_PIN" ]; then
+            if [ "${#BIKE_IMAGE_UPLOAD_PIN}" -lt 8 ]; then
+              echo "::error::BIKE_IMAGE_UPLOAD_PIN must be at least 8 characters."
+              exit 1
+            fi
+            supabase secrets set "BIKE_IMAGE_UPLOAD_PIN=$BIKE_IMAGE_UPLOAD_PIN" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --yes
+          else
+            echo "::warning::BIKE_IMAGE_UPLOAD_PIN is not configured; manual bike image uploads will remain locked."
           fi
 
       - name: Deploy Edge Functions
@@ -86,6 +96,7 @@ jobs:
           supabase functions deploy sync-news --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --no-verify-jwt --yes
           supabase functions deploy submit-correction --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --no-verify-jwt --yes
           supabase functions deploy health-check --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --no-verify-jwt --yes
+          supabase functions deploy upload-bike-image --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --no-verify-jwt --yes
       - name: Seed Initial Bangladesh Motorcycle Database
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.run_seed == 'true' }}
         env:
