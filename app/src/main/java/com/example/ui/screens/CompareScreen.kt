@@ -137,7 +137,8 @@ fun CompareScreen(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = GraphiteCard),
             border = BorderStroke(1.dp, GraphiteBorder),
-          ) {
+          
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
             Column(
               modifier = Modifier.fillMaxSize().padding(10.dp),
               verticalArrangement = Arrangement.Center,
@@ -161,7 +162,8 @@ fun CompareScreen(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = GraphiteCard),
             border = BorderStroke(1.dp, IceAccent.copy(alpha = 0.5f)),
-          ) {
+          
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
             Column(modifier = Modifier.padding(8.dp)) {
               Box(modifier = Modifier.fillMaxWidth()) {
                 BikeImageBox(
@@ -243,7 +245,8 @@ fun CompareScreen(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = GraphiteCard),
         border = BorderStroke(1.dp, GraphiteBorder),
-      ) {
+      
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
         Column(
           modifier = Modifier.fillMaxWidth().padding(24.dp),
           horizontalAlignment = Alignment.CenterHorizontally,
@@ -305,7 +308,8 @@ fun CompareScreen(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = GraphiteCard),
         border = BorderStroke(1.dp, GraphiteBorder),
-      ) {
+      
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
         Column(
           modifier =
             Modifier
