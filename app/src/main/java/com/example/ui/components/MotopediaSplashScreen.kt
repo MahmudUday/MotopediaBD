@@ -23,6 +23,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -64,20 +67,13 @@ fun MotopediaSplashScreen(onFinished: () -> Unit) {
       verticalArrangement = Arrangement.Center,
     ) {
       Text(
-        text = "MOTOPEDIA",
+        text = buildAnnotatedString {
+          withStyle(SpanStyle(color = Color(0xFFF5F7F8), fontWeight = FontWeight.ExtraBold)) { append("Motopedia") }
+          withStyle(SpanStyle(color = Color(0xFF5BD8E8), fontWeight = FontWeight.ExtraBold)) { append("BD") }
+        },
         fontFamily = SpaceGroteskFontFamily,
-        color = Color(0xFFF5F7F8),
-        fontSize = 30.sp,
-        fontWeight = FontWeight.ExtraBold,
-        letterSpacing = 2.2.sp,
-      )
-      Text(
-        text = "BD",
-        fontFamily = SpaceGroteskFontFamily,
-        color = Color(0xFF5BD8E8),
-        fontSize = 14.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 5.sp,
+        fontSize = 29.sp,
+        letterSpacing = 0.2.sp,
       )
       Spacer(Modifier.height(12.dp))
       Text(
