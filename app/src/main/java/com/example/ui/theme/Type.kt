@@ -9,14 +9,14 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.local.AppLanguage
 
-val SpaceGroteskFontFamily = FontFamily(Font(R.font.space_grotesk, FontWeight.Normal))
+val RacingSansOneFontFamily = FontFamily(Font(R.font.racing_sans_one, FontWeight.Normal))
 val PlusJakartaFontFamily = FontFamily(Font(R.font.plus_jakarta_sans, FontWeight.Normal))
 val JetBrainsMonoFontFamily = FontFamily(Font(R.font.jetbrains_mono, FontWeight.Normal))
 val NotoSansBengaliFontFamily = FontFamily(Font(R.font.noto_sans_bengali, FontWeight.Normal))
 
 fun buildMotopediaTypography(language: AppLanguage): Typography {
   val displayFamily =
-    if (language == AppLanguage.BN) NotoSansBengaliFontFamily else SpaceGroteskFontFamily
+    if (language == AppLanguage.BN) NotoSansBengaliFontFamily else RacingSansOneFontFamily
   val bodyFamily =
     if (language == AppLanguage.BN) NotoSansBengaliFontFamily else PlusJakartaFontFamily
 
@@ -66,14 +66,14 @@ fun buildMotopediaTypography(language: AppLanguage): Typography {
       ),
     labelLarge =
       TextStyle(
-        fontFamily = bodyFamily,
+        fontFamily = displayFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 13.sp,
         lineHeight = 18.sp,
       ),
     labelMedium =
       TextStyle(
-        fontFamily = bodyFamily,
+        fontFamily = displayFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 15.sp,
@@ -81,7 +81,7 @@ fun buildMotopediaTypography(language: AppLanguage): Typography {
       ),
     labelSmall =
       TextStyle(
-        fontFamily = JetBrainsMonoFontFamily,
+        fontFamily = displayFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 14.sp,
