@@ -52,6 +52,15 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Read app version for release naming
+        id: app_version
+        run: |
+          VERSION_NAME=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | head -n 1 | cut -d '"' -f 2)
+          if [ -z "$VERSION_NAME" ]; then
+            echo "::error::Could not read app versionName from app/build.gradle.kts"
+            exit 1
+          fi
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
       - name: Configure .env from GitHub Secrets (without overwriting defaults if unset)
         env:
           SUPABASE_URL_VAL: ${{ secrets.SUPABASE_URL }}
@@ -110,6 +119,8 @@ jobs:
 
       - name: Verify Release APK Signature
         if: ${{ github.event_name != 'pull_request' }}
+        env:
+          VERSION_NAME: ${{ steps.app_version.outputs.version_name }}
         run: |
           APK_PATH="app/build/outputs/apk/release/app-release.apk"
           if [ ! -f "$APK_PATH" ]; then
@@ -125,7 +136,7 @@ jobs:
             exit 1
           fi
           "$APKSIGNER" verify --verbose --print-certs "$APK_PATH"
-          cp "$APK_PATH" "app/build/outputs/apk/release/MOTOPEDIA-BD-v1.0.16-release.apk"
+          cp "$APK_PATH" "app/build/outputs/apk/release/MOTOPEDIA-BD-v${{ steps.app_version.outputs.version_name }}-release.apk"
 
       - name: Clean Up Decoded Keystore
         if: ${{ always() && github.event_name != 'pull_request' }}
@@ -135,8 +146,8 @@ jobs:
         if: ${{ github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@v4
         with:
-          name: motopedia-bd-v1.0.16-release-apk
-          path: app/build/outputs/apk/release/MOTOPEDIA-BD-v1.0.16-release.apk
+          name: motopedia-bd-v${{ steps.app_version.outputs.version_name }}-release-apk
+          path: app/build/outputs/apk/release/MOTOPEDIA-BD-v${{ steps.app_version.outputs.version_name }}-release.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -144,12 +155,12 @@ jobs:
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.16
-          name: MotopediaBD v1.0.16
+          tag_name: v${{ steps.app_version.outputs.version_name }}
+          name: MotopediaBD v${{ steps.app_version.outputs.version_name }}
           body: |
             Signed Android release for MotopediaBD.
             Download the APK asset and install it to update the app.
-          files: app/build/outputs/apk/release/MOTOPEDIA-BD-v1.0.16-release.apk
+          files: app/build/outputs/apk/release/MOTOPEDIA-BD-v${{ steps.app_version.outputs.version_name }}-release.apk
           make_latest: true
           overwrite_files: true
 
