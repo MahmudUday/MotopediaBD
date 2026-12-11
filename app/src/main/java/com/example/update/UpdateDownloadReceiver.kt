@@ -21,24 +21,36 @@ class UpdateDownloadReceiver : BroadcastReceiver() {
     val prefs = context.getSharedPreferences("motopedia_app_updates", Context.MODE_PRIVATE)
     if (completedId <= 0L || completedId != prefs.getLong("latest_download_id", -2L)) return
 
+    val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+    val cursor = manager.query(DownloadManager.Query().setFilterById(completedId))
+    val status: Int
+    val reason: Int
+    val apkUri: android.net.Uri?
+    cursor.use {
+      if (it == null || !it.moveToFirst()) return
+      status = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+      reason = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
+      apkUri = manager.getUriForDownloadedFile(completedId)
+    }
+    val success = status == DownloadManager.STATUS_SUCCESSFUL && apkUri != null
     val launchIntent = Intent(context, MainActivity::class.java).apply {
-      putExtra(MainActivity.EXTRA_INSTALL_UPDATE_ID, completedId)
+      if (success) putExtra(MainActivity.EXTRA_INSTALL_UPDATE_ID, completedId)
       addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
-    val pendingIntent = PendingIntent.getActivity(
-      context,
-      completedId.toInt(),
-      launchIntent,
-      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-    )
+    val pendingIntent = PendingIntent.getActivity(context, completedId.toInt(), launchIntent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
     if (Build.VERSION.SDK_INT >= 33 &&
       ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     ) return
 
+    val title = if (success) "MotopediaBD update ready" else "MotopediaBD download failed"
+    val message = if (success) "Tap to install version ${prefs.getString("latest_download_version", "")}."
+      else "Download failed (code $reason). Check your connection and try again."
     val notification = NotificationCompat.Builder(context, MainActivity.UPDATE_CHANNEL_ID)
       .setSmallIcon(R.mipmap.ic_launcher)
-      .setContentTitle("MotopediaBD update downloaded")
-      .setContentText("Tap to install the new version.")
+      .setContentTitle(title)
+      .setContentText(message)
       .setContentIntent(pendingIntent)
       .setAutoCancel(true)
       .setPriority(NotificationCompat.PRIORITY_HIGH)
