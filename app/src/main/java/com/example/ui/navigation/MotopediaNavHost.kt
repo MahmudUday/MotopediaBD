@@ -44,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -183,6 +184,10 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
               .padding(horizontal = 12.dp, vertical = 8.dp),
           ) {
             Surface(
+              modifier = Modifier.background(
+                Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), GraphiteCard.copy(alpha = 0.22f), IceAccent.copy(alpha = 0.07f))),
+                RoundedCornerShape(28.dp),
+              ),
               shape = RoundedCornerShape(28.dp),
               color = GraphiteCard.copy(alpha = 0.82f),
               contentColor = PureWhite,
@@ -570,7 +575,7 @@ private fun navItemColors() =
   NavigationBarItemDefaults.colors(
     selectedIconColor = IceAccent,
     selectedTextColor = PureWhite,
-    indicatorColor = GraphiteElevated,
+    indicatorColor = IceAccent.copy(alpha = 0.18f),
     unselectedIconColor = SilverSecondary,
     unselectedTextColor = SilverSecondary,
   )
