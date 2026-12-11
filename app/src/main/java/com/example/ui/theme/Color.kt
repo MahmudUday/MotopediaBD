@@ -5,9 +5,9 @@ import androidx.compose.ui.graphics.Color
 // Pure AMOLED Black & Graphite Palette
 val AmoledBlack = Color(0xFF000000)
 val GraphiteBase = Color(0xFF080A0E)
-val GraphiteCard = Color(0xCC171B23)
-val GraphiteElevated = Color(0xB32A303B)
-val GraphiteBorder = Color(0x66D7E2EE)
+val GraphiteCard = Color(0xD51B232D)
+val GraphiteElevated = Color(0xE13A4654)
+val GraphiteBorder = Color(0x88C8E7EF)
 
 val PureWhite = Color(0xFFFFFFFF)
 val SilverPrimary = Color(0xFFE2E8F0)
