@@ -135,7 +135,7 @@ Deno.serve(async (req) => {
         content_license: candidate.license,
         permission_url: candidate.licenseUrl,
         credit_name: candidate.credit,
-        permission_status: "verified",
+        permission_status: "editorial_permitted",
         verification_status: "verified",
         reuse_allowed: true,
         discovered_at: new Date().toISOString(),
@@ -207,7 +207,7 @@ Deno.serve(async (req) => {
       errors++;
       await db.from("pipeline_errors").insert({
         run_id: run.id, source_name: "Wikimedia Commons",
-        error_message: e instanceof Error ? e.message : String(e),
+        error_message: e instanceof Error ? e.message : JSON.stringify(e),
       });
     }
   }
