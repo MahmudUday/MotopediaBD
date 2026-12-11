@@ -470,7 +470,7 @@ fun ModelDetailScreen(
               )
               Text(
                 text = if (language == AppLanguage.BN)
-                  "এই ভ্যারিয়েন্টে $missingCountটি স্পেসিফিকেশন এখনো নির্ভরযোগ্য উৎসে পাওয়া যায়নি। ফাঁকা তথ্য অনুমান করে দেখানো হচ্ছে না।"
+                  "এই ভ্যারিয়েন্টে " + missingCount.toString() + "টি স্পেসিফিকেশন এখনো নির্ভরযোগ্য উৎসে পাওয়া যায়নি। ফাঁকা তথ্য অনুমান করে দেখানো হচ্ছে না।"
                 else "$missingCount specification fields are not currently available from a reliable source. Missing values are not guessed.",
                 style = MaterialTheme.typography.bodySmall,
                 color = SilverSecondary,
