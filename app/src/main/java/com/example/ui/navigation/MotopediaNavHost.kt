@@ -1,9 +1,12 @@
 package com.example.ui.navigation
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.automirrored.outlined.CompareArrows
@@ -24,12 +27,14 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -147,10 +152,23 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
       snackbarHost = { SnackbarHost(snackbarHostState) },
       bottomBar = {
         if (topLevelDest != null) {
-          NavigationBar(
-            containerColor = GraphiteBase,
-            tonalElevation = 0.dp,
+          Box(
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(horizontal = 12.dp, vertical = 8.dp),
           ) {
+            Surface(
+              shape = RoundedCornerShape(28.dp),
+              color = GraphiteCard.copy(alpha = 0.82f),
+              contentColor = PureWhite,
+              border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
+              shadowElevation = 18.dp,
+              tonalElevation = 0.dp,
+            ) {
+              NavigationBar(
+                containerColor = Color.Transparent,
+                tonalElevation = 0.dp,
+              ) {
             val navigateTab: (Any) -> Unit = { route ->
               navController.navigate(route) {
                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -242,7 +260,8 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
               label = { Text(strings.navMore, maxLines = 1) },
               modifier = Modifier.testTag("nav_more"),
               colors = navItemColors(),
-            )
+              }
+            }
           }
         }
       },
