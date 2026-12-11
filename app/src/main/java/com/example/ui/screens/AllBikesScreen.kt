@@ -142,7 +142,7 @@ fun AllBikesScreen(
 
     LazyColumn(
       modifier = Modifier.fillMaxSize(),
-      contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp, bottom = 24.dp),
+      contentPadding = PaddingValues(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 24.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       items(visibleBikes, key = { it.model.id }) { bike ->
