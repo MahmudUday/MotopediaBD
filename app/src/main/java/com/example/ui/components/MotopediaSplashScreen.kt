@@ -53,46 +53,11 @@ fun MotopediaSplashScreen(onFinished: () -> Unit) {
     ),
     contentAlignment = Alignment.Center,
   ) {
-    Canvas(Modifier.fillMaxSize()) {
-      val c = Offset(size.width * .5f, size.height * .405f)
-      val r = size.minDimension * .315f
-      drawCircle(Color(0xFF14232C), r * 1.16f, c)
-      drawCircle(Color(0xFF243743).copy(alpha = .7f), r * 1.08f, c, style = Stroke(2.dp.toPx()))
-      drawCircle(Color(0xFF05090D), r, c)
-      drawArc(
-        Color.White.copy(alpha = .10f), 135f, 270f, false,
-        Offset(c.x-r, c.y-r), Size(r*2, r*2),
-        style = Stroke(width = 13.dp.toPx(), cap = StrokeCap.Round)
-      )
-      drawArc(
-        Brush.sweepGradient(listOf(Color(0xFF1C7280), Color(0xFF63E8F2), Color(0xFFB6FBFF))),
-        135f, 270f * progress.value, false,
-        Offset(c.x-r, c.y-r), Size(r*2, r*2),
-        style = Stroke(width = 13.dp.toPx(), cap = StrokeCap.Round)
-      )
-      for (i in 0..20) {
-        val a = Math.toRadians(135.0 + i * 13.5)
-        val outer = r * .84f
-        val inner = if (i % 5 == 0) r * .70f else r * .76f
-        val p1 = Offset(c.x + cos(a).toFloat()*inner, c.y + sin(a).toFloat()*inner)
-        val p2 = Offset(c.x + cos(a).toFloat()*outer, c.y + sin(a).toFloat()*outer)
-        drawLine(Color(0xFFB7D6DC).copy(alpha = if (i % 5 == 0) .95f else .48f), p1, p2,
-          if (i % 5 == 0) 2.2.dp.toPx() else 1.dp.toPx(), StrokeCap.Round)
-      }
-      val needleAngle = Math.toRadians(135.0 + 270.0 * progress.value)
-      val needleEnd = Offset(c.x + cos(needleAngle).toFloat()*r*.66f, c.y + sin(needleAngle).toFloat()*r*.66f)
-      drawLine(Color(0xFF5DE4F0).copy(alpha = .22f), c + Offset(0f, 3.dp.toPx()), needleEnd + Offset(0f, 3.dp.toPx()), 8.dp.toPx(), StrokeCap.Round)
-      drawLine(Color(0xFFE8FCFF), c, needleEnd, 4.dp.toPx(), StrokeCap.Round)
-      drawCircle(Color(0xFF5DE4F0), 8.dp.toPx(), c)
-      drawCircle(Color(0xFF14252D), 3.dp.toPx(), c)
-    }
-
     Column(
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.Center,
-      modifier = Modifier.fillMaxSize().padding(top = 40.dp, bottom = 30.dp),
+      modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp),
     ) {
-      Spacer(Modifier.weight(1f))
       Text(
         text = buildAnnotatedString {
           withStyle(SpanStyle(color = Color(0xFFF5F7F8), fontWeight = FontWeight.ExtraBold)) { append("Motopedia") }
@@ -103,18 +68,76 @@ fun MotopediaSplashScreen(onFinished: () -> Unit) {
         letterSpacing = .2.sp,
       )
       Spacer(Modifier.height(7.dp))
-      Text("YOUR RIDE. YOUR GUIDE.", fontFamily = SpaceGroteskFontFamily,
-        color = Color(0xFF9AA6AD), fontSize = 10.sp, letterSpacing = 2.8.sp)
-      Spacer(Modifier.weight(1f))
-      Text(progress.value.times(100).roundToInt().toString(),
-        fontFamily = SpaceGroteskFontFamily, fontWeight = FontWeight.Bold,
-        color = Color(0xFFF4FDFF), fontSize = 38.sp)
-      Text("KM/H", fontFamily = SpaceGroteskFontFamily, color = Color(0xFF63E8F2),
-        fontSize = 10.sp, letterSpacing = 3.sp)
-      Spacer(Modifier.height(16.dp))
-      Text(if (progress.value >= 1f) "READY TO RIDE" else "ENGINE STARTING",
-        fontFamily = SpaceGroteskFontFamily, color = Color(0xFF84949D),
-        fontSize = 9.sp, letterSpacing = 2.2.sp, textAlign = TextAlign.Center)
+      Text(
+        "YOUR RIDE. YOUR GUIDE.",
+        fontFamily = SpaceGroteskFontFamily,
+        color = Color(0xFF9AA6AD),
+        fontSize = 10.sp,
+        letterSpacing = 2.8.sp,
+      )
+      Spacer(Modifier.height(30.dp))
+      Box(Modifier.size(280.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+          val c = Offset(size.width * .5f, size.height * .5f)
+          val r = size.minDimension * .43f
+          drawCircle(Color(0xFF14232C), r * 1.16f, c)
+          drawCircle(Color(0xFF243743).copy(alpha = .7f), r * 1.08f, c, style = Stroke(2.dp.toPx()))
+          drawCircle(Color(0xFF05090D), r, c)
+          drawArc(
+            Color.White.copy(alpha = .10f), 135f, 270f, false,
+            Offset(c.x-r, c.y-r), Size(r*2, r*2),
+            style = Stroke(width = 13.dp.toPx(), cap = StrokeCap.Round)
+          )
+          drawArc(
+            Brush.sweepGradient(listOf(Color(0xFF1C7280), Color(0xFF63E8F2), Color(0xFFB6FBFF))),
+            135f, 270f * progress.value, false,
+            Offset(c.x-r, c.y-r), Size(r*2, r*2),
+            style = Stroke(width = 13.dp.toPx(), cap = StrokeCap.Round)
+          )
+          for (i in 0..20) {
+            val a = Math.toRadians(135.0 + i * 13.5)
+            val outer = r * .84f
+            val inner = if (i % 5 == 0) r * .70f else r * .76f
+            val p1 = Offset(c.x + cos(a).toFloat()*inner, c.y + sin(a).toFloat()*inner)
+            val p2 = Offset(c.x + cos(a).toFloat()*outer, c.y + sin(a).toFloat()*outer)
+            drawLine(
+              Color(0xFFB7D6DC).copy(alpha = if (i % 5 == 0) .95f else .48f),
+              p1, p2, if (i % 5 == 0) 2.2.dp.toPx() else 1.dp.toPx(), StrokeCap.Round
+            )
+          }
+          val needleAngle = Math.toRadians(135.0 + 270.0 * progress.value)
+          val needleEnd = Offset(c.x + cos(needleAngle).toFloat()*r*.66f, c.y + sin(needleAngle).toFloat()*r*.66f)
+          drawLine(Color(0xFF5DE4F0).copy(alpha = .22f), c + Offset(0f, 3.dp.toPx()), needleEnd + Offset(0f, 3.dp.toPx()), 8.dp.toPx(), StrokeCap.Round)
+          drawLine(Color(0xFFE8FCFF), c, needleEnd, 4.dp.toPx(), StrokeCap.Round)
+          drawCircle(Color(0xFF5DE4F0), 8.dp.toPx(), c)
+          drawCircle(Color(0xFF14252D), 3.dp.toPx(), c)
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+          Text(
+            progress.value.times(100).roundToInt().toString(),
+            fontFamily = SpaceGroteskFontFamily,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFFF4FDFF),
+            fontSize = 42.sp,
+          )
+          Text(
+            "KM/H",
+            fontFamily = SpaceGroteskFontFamily,
+            color = Color(0xFF63E8F2),
+            fontSize = 10.sp,
+            letterSpacing = 3.sp,
+          )
+        }
+      }
+      Spacer(Modifier.height(24.dp))
+      Text(
+        if (progress.value >= 1f) "READY TO RIDE" else "ENGINE STARTING",
+        fontFamily = SpaceGroteskFontFamily,
+        color = Color(0xFF84949D),
+        fontSize = 9.sp,
+        letterSpacing = 2.2.sp,
+        textAlign = TextAlign.Center,
+      )
     }
   }
 }
