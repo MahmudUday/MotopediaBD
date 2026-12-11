@@ -209,6 +209,13 @@ class MotopediaViewModel(private val repository: MotopediaRepository) : ViewMode
   fun computeBudgetRecommendations(budgetBdt: Int, usage: UsageStyle): List<BudgetRecommendation> =
     repository.recommendByBudget(allMotorcycles.value, budgetBdt, usage)
 
+  suspend fun uploadBikeImage(
+    modelId: String,
+    pin: String,
+    imageBytes: ByteArray,
+    mimeType: String,
+  ): String = repository.uploadBikeImage(modelId, pin, imageBytes, mimeType)
+
   suspend fun submitCorrection(
     modelId: String,
     variantId: String?,
