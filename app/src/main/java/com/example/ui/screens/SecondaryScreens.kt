@@ -271,11 +271,27 @@ fun ShowroomsScreen(
   val context = LocalContext.current
   var query by remember { mutableStateOf("") }
   var selectedDivision by remember { mutableStateOf<String?>(null) }
+  var selectedDistrict by remember { mutableStateOf<String?>(null) }
   val divisions = remember(showrooms) { showrooms.map { it.division }.distinct().sorted() }
+  val districts = remember {
+    listOf(
+      "Bagerhat", "Bandarban", "Barguna", "Barishal", "Bhola", "Bogura", "Brahmanbaria",
+      "Chandpur", "Chattogram", "Chuadanga", "Cox's Bazar", "Cumilla", "Dhaka", "Dinajpur",
+      "Faridpur", "Feni", "Gaibandha", "Gazipur", "Gopalganj", "Habiganj", "Jamalpur",
+      "Jashore", "Jhalokati", "Jhenaidah", "Joypurhat", "Khagrachhari", "Khulna",
+      "Kishoreganj", "Kurigram", "Kushtia", "Lakshmipur", "Lalmonirhat", "Madaripur",
+      "Magura", "Manikganj", "Meherpur", "Moulvibazar", "Munshiganj", "Mymensingh",
+      "Naogaon", "Narail", "Narayanganj", "Narsingdi", "Natore", "Netrokona", "Nilphamari",
+      "Noakhali", "Pabna", "Panchagarh", "Patuakhali", "Pirojpur", "Rajbari", "Rajshahi",
+      "Rangamati", "Rangpur", "Satkhira", "Shariatpur", "Sherpur", "Sirajganj", "Sunamganj",
+      "Sylhet", "Tangail", "Thakurgaon"
+    )
+  }
 
   val filtered =
     showrooms.filter { s ->
       (selectedDivision == null || s.division == selectedDivision) &&
+        (selectedDistrict == null || s.district.equals(selectedDistrict, ignoreCase = true)) &&
         (query.isBlank() ||
           s.name.contains(query, ignoreCase = true) ||
           s.brandName.contains(query, ignoreCase = true) ||
@@ -314,8 +330,69 @@ fun ShowroomsScreen(
             )
           }
         }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+          text = if (language == AppLanguage.BN) "জেলা নির্বাচন" else "Choose district",
+          style = MaterialTheme.typography.labelMedium,
+          color = SilverSecondary,
+        )
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          item {
+            FilterChip(
+              selected = selectedDistrict == null,
+              onClick = { selectedDistrict = null },
+              label = { Text(if (language == AppLanguage.BN) "সব জেলা" else "All districts") },
+            )
+          }
+          items(districts) { district ->
+            FilterChip(
+              selected = selectedDistrict == district,
+              onClick = { selectedDistrict = if (selectedDistrict == district) null else district },
+              label = { Text(district) },
+            )
+          }
+        }
       }
 
+      if (filtered.isEmpty()) {
+        item {
+          Card(
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+            border = BorderStroke(1.dp, GraphiteBorder),
+          ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+              Text(
+                text = if (language == AppLanguage.BN) "এই জেলায় তালিকাভুক্ত শোরুম পাওয়া যায়নি" else "No showroom is currently listed for this district",
+                color = PureWhite,
+                style = MaterialTheme.typography.titleMedium,
+              )
+              Text(
+                text = if (language == AppLanguage.BN) "তালিকা হালনাগাদ হতে পারে। ব্র্যান্ডের অফিসিয়াল লোকেটরে যাচাই করো।" else "Dealer lists can change. Verify directly with the brand's official locator.",
+                color = SilverSecondary,
+                style = MaterialTheme.typography.bodySmall,
+              )
+              val officialLocators = listOf(
+                "Bajaj" to "https://www.bajajauto.com/en-bd/store-locator",
+                "Honda" to "https://www.bdhonda.com/dealer-locator",
+                "Hero" to "https://dealers-bd.heromotocorp.com/",
+                "Suzuki" to "https://suzuki.com.bd/dealer",
+                "TVS" to "https://bangladesh.tvsmotor.com/bn/dealers-location",
+              )
+              officialLocators.forEach { (brand, url) ->
+                Text(
+                  text = "$brand • Official dealer locator",
+                  color = IceAccent,
+                  modifier = Modifier.clickable {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                  }.padding(vertical = 3.dp),
+                  style = MaterialTheme.typography.labelMedium,
+                )
+              }
+            }
+          }
+        }
+      }
       items(filtered, key = { it.id }) { sr ->
         Card(
           shape = RoundedCornerShape(16.dp),
@@ -356,17 +433,28 @@ fun ShowroomsScreen(
                   Text(if (language == AppLanguage.BN) "কল করুন" else "Call")
                 }
               }
-              if (sr.latitude != null && sr.longitude != null) {
-                OutlinedButton(
-                  onClick = {
-                    val uri = Uri.parse("geo:${sr.latitude},${sr.longitude}?q=${Uri.encode(sr.name)}")
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
-                  }
-                ) {
-                  Icon(Icons.Filled.LocationOn, contentDescription = null, modifier = Modifier.size(16.dp))
-                  Spacer(modifier = Modifier.width(6.dp))
-                  Text(if (language == AppLanguage.BN) "ম্যাপ" else "Map")
+              OutlinedButton(
+                onClick = {
+                  val query = if (sr.latitude != null && sr.longitude != null)
+                    sr.latitude.toString() + "," + sr.longitude.toString() + "(" + sr.name + ")"
+                  else sr.name + ", " + sr.address
+                  val uri = Uri.parse("geo:0,0?q=" + Uri.encode(query))
+                  runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                 }
+              ) {
+                Icon(Icons.Filled.LocationOn, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(if (language == AppLanguage.BN) "ম্যাপ" else "Map")
+              }
+              if (!sr.sourceUrl.isNullOrBlank()) {
+                Text(
+                  text = if (language == AppLanguage.BN) "অফিসিয়াল তালিকা" else "Official listing",
+                  color = IceAccent,
+                  style = MaterialTheme.typography.labelSmall,
+                  modifier = Modifier.clickable {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(sr.sourceUrl))) }
+                  }.padding(top = 2.dp),
+                )
               }
             }
           }
