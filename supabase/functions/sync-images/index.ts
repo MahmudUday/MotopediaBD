@@ -6,7 +6,7 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const CRON_SECRET = Deno.env.get("PIPELINE_CRON_SECRET") ?? "";
 const BUCKET = "official-bike-images";
 const ALLOWED_LICENSES = new Set(["CC BY 3.0", "CC BY 4.0", "CC BY-SA 3.0", "CC BY-SA 4.0", "CC0 1.0"]);
-const MAX_BYTES = 8 * 1024 * 1024;
+const MAX_BYTES = 4.5 * 1024 * 1024;
 const BRAND_WORDS = new Set([
   "bajaj", "cfmoto", "hero", "honda", "kawasaki", "lifan",
   "royal", "enfield", "runner", "suzuki", "tvs", "walton", "yamaha",
@@ -40,7 +40,7 @@ async function discoverCommonsImage(model: { id: string; name: string }) {
   endpoint.searchParams.set("gsrlimit", "12");
   endpoint.searchParams.set("prop", "imageinfo");
   endpoint.searchParams.set("iiprop", "url|extmetadata|size");
-  endpoint.searchParams.set("iiurlwidth", "1600");
+  endpoint.searchParams.set("iiurlwidth", "1280");
   endpoint.searchParams.set("maxlag", "5");
 
   let response: Response | null = null;
@@ -72,7 +72,7 @@ async function discoverCommonsImage(model: { id: string; name: string }) {
     const imageUrl = String(info.thumburl ?? info.url ?? "");
     if (!ALLOWED_LICENSES.has(license) ||
         !licenseUrl.startsWith("https://creativecommons.org/licenses/") ||
-        !imageUrl.startsWith("https://upload.wikimedia.org/") ||
+        !/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(imageUrl) ||
         Number(info.width ?? 0) < 900 || Number(info.height ?? 0) < 600) return [];
     return [{
       title: String(page.title),
@@ -176,7 +176,7 @@ Deno.serve(async (req) => {
         continue;
       }
       const source = new URL(row.original_image_url);
-      if (source.protocol !== "https:" || source.hostname !== "upload.wikimedia.org") {
+      if (source.protocol !== "https:" || !["upload.wikimedia.org", "thumb.wikimedia.org"].includes(source.hostname)) {
         skipped++;
         continue;
       }
