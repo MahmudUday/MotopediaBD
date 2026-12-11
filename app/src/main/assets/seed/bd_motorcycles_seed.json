@@ -3459,7 +3459,7 @@
         "PGM-FI"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "honda-sp160-standard",
@@ -3556,7 +3556,7 @@
         "Fuel indicator"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "honda-livo-110-standard",
@@ -3778,7 +3778,7 @@
         "Automatic twist-and-go transmission"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "suzuki-v-strom-sx-250-standard",
@@ -3816,7 +3816,7 @@
       "instrument_cluster": "Full LCD digital console",
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "suzuki-gixxer-250-standard",
@@ -3854,7 +3854,7 @@
       "instrument_cluster": "Digital instrument cluster",
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "suzuki-gixxer-sf-250-standard",
@@ -3892,7 +3892,7 @@
       "instrument_cluster": "Digital speedometer",
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "suzuki-gixxer-monotone-standard",
@@ -3930,7 +3930,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "suzuki-gixxer-classic-matt-standard",
@@ -3968,7 +3968,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "suzuki-access-125-standard",
@@ -4013,7 +4013,7 @@
         "Tubeless tyres"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "suzuki-hayate-ep-standard",
@@ -4280,7 +4280,7 @@
         "LED headlamp"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "yamaha-fazer-fi-v2-standard",
@@ -4589,7 +4589,7 @@
       "instrument_cluster": "Inverted LCD console",
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:35:29.033783+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "hero-karizma-xmr-210-standard",
@@ -4627,7 +4627,7 @@
       "instrument_cluster": "LCD instrument cluster with turn-by-turn navigation",
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "hero-xoom-125r-fi-standard",
@@ -4676,7 +4676,7 @@
         "Large under-seat storage"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "hero-xtreme-160r-4v-standard",
@@ -4768,7 +4768,7 @@
         "Tubeless tyres"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "tvs-ntorq-125-re-standard",
@@ -4945,7 +4945,7 @@
         "Telescopic front hydraulic suspension"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "bajaj-pulsar-n250-standard",
@@ -5300,7 +5300,7 @@
         "ECO and SPORT riding modes"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:35:29.033783+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "cfmoto-300sr-standard",
@@ -5348,7 +5348,7 @@
         "Bluetooth connectivity"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:35:29.033783+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "lifan-kp165-standard",
@@ -6008,7 +6008,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:52:24.644801+00:00",
       "created_at": "2026-12-11T05:49:54.153992+00:00",
-      "updated_at": "2026-12-11T14:35:29.033783+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "cfmoto-cf-lite-230-dual-standard",
@@ -6142,7 +6142,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:54:44.175322+00:00",
       "created_at": "2026-12-11T05:45:09.610044+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "hero-pleasure-refresh",
@@ -6187,7 +6187,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:52:57.964821+00:00",
       "created_at": "2026-12-11T05:45:09.610044+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "hero-xoom-110-disc-self-cast",
@@ -6231,7 +6231,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T09:31:46.361404+00:00",
       "created_at": "2026-12-11T05:45:09.610044+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "hero-xtreme-250r-standard",
@@ -6278,7 +6278,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:53:00.076737+00:00",
       "created_at": "2026-12-11T05:47:50.312712+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "yamaha-fz25-standard",
@@ -6459,7 +6459,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T14:02:09.790075+00:00",
       "created_at": "2026-12-11T05:47:14.616159+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "yamaha-ray-zr-125-fi-standard",
@@ -6506,7 +6506,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T14:02:07.752492+00:00",
       "created_at": "2026-12-11T05:47:14.616159+00:00",
-      "updated_at": "2026-12-11T14:36:05.329551+00:00"
+      "updated_at": "2026-12-11T14:42:00.000Z"
     },
     {
       "id": "yamaha-saluto-125-ubs-standard",
