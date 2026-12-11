@@ -404,6 +404,7 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             onOpenGuides = { navController.navigate(GuidesRoute) },
             onOpenEncyclopedia = { navController.navigate(EncyclopediaRoute) },
             onOpenNotifications = { navController.navigate(NotificationsRoute) },
+            onOpenBikeImageManager = { navController.navigate(BikeImageManagerRoute) },
             onToggleLanguage = { viewModel.toggleLanguage() },
             onToggleNotifications = { viewModel.setNotificationsEnabled(it) },
             onSyncNow = { viewModel.syncNow() },
