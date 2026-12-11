@@ -10,6 +10,7 @@ import com.example.R
 import com.example.data.local.AppLanguage
 
 private val DisplayFontFamily = FontFamily(Font(R.font.space_grotesk, FontWeight.Normal))
+val SpaceGroteskFontFamily = DisplayFontFamily
 private val SectionFontFamily = FontFamily(Font(R.font.plus_jakarta_sans, FontWeight.Normal))
 private val BodyFontFamily = FontFamily(Font(R.font.sora, FontWeight.Normal))
 val JetBrainsMonoFontFamily = FontFamily(Font(R.font.jetbrains_mono, FontWeight.Normal))
