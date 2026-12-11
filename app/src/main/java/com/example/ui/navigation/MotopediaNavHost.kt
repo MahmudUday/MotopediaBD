@@ -35,6 +35,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -303,19 +304,70 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
       if (showImagePinDialog) {
         AlertDialog(
           onDismissRequest = { if (!pinChecking) { showImagePinDialog = false; imageManagerPin = ""; pinError = "" } },
-          title = { Text("Enter Image Manager PIN") },
+          shape = RoundedCornerShape(24.dp),
+          containerColor = GraphiteBase,
+          titleContentColor = PureWhite,
+          textContentColor = SilverSecondary,
+          title = {
+            Text("Secure Image Manager", style = MaterialTheme.typography.headlineSmall, color = PureWhite)
+          },
           text = {
             androidx.compose.foundation.layout.Column {
+              Text(
+                "Enter your private PIN to manage bike photos.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = SilverSecondary,
+              )
+              androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 10.dp))
               OutlinedTextField(
                 value = imageManagerPin,
-                onValueChange = { imageManagerPin = it; pinError = "" },
-                label = { Text("PIN") },
+                onValueChange = { imageManagerPin = it.take(64); pinError = "" },
+                modifier = Modifier.fillMaxWidth().testTag("image_manager_pin_input"),
+                enabled = !pinChecking,
+                label = { Text("Access PIN") },
+                placeholder = { Text("At least 8 characters") },
                 singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                textStyle = MaterialTheme.typography.titleMedium.copy(letterSpacing = 2.sp),
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                colors = OutlinedTextFieldDefaults.colors(
+                  focusedBorderColor = IceAccent,
+                  unfocusedBorderColor = GraphiteBorder,
+                  focusedLabelColor = IceAccent,
+                  unfocusedLabelColor = SilverSecondary,
+                  cursorColor = IceAccent,
+                  focusedTextColor = PureWhite,
+                  unfocusedTextColor = PureWhite,
+                  disabledTextColor = SilverSecondary,
+                ),
               )
-              if (pinError.isNotBlank()) Text(pinError, color = androidx.compose.ui.graphics.Color(0xFFFF8A80))
-              if (pinChecking) androidx.compose.material3.CircularProgressIndicator()
+              if (pinError.isNotBlank()) {
+                Text(
+                  pinError,
+                  modifier = Modifier.padding(top = 8.dp),
+                  color = androidx.compose.ui.graphics.Color(0xFFFF8A80),
+                  style = MaterialTheme.typography.bodySmall,
+                )
+              }
+              if (pinChecking) {
+                androidx.compose.foundation.layout.Row(
+                  modifier = Modifier.padding(top = 12.dp),
+                  verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                  androidx.compose.material3.CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
+                    color = IceAccent,
+                  )
+                  Text(
+                    "Verifying securely…",
+                    modifier = Modifier.padding(start = 10.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = IceAccent,
+                  )
+                }
+              }
             }
           },
           confirmButton = {
@@ -331,9 +383,14 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
                 } catch (e: Exception) { pinError = e.message ?: "Invalid PIN" }
                 finally { pinChecking = false }
               }
-            }) { Text("Unlock") }
+            }) { Text("Unlock", style = MaterialTheme.typography.labelLarge, color = IceAccent) }
           },
-          dismissButton = { TextButton(onClick = { showImagePinDialog = false; imageManagerPin = ""; pinError = "" }) { Text("Cancel") } },
+          dismissButton = {
+            TextButton(
+              onClick = { showImagePinDialog = false; imageManagerPin = ""; pinError = "" },
+              enabled = !pinChecking,
+            ) { Text("Cancel", color = SilverSecondary) }
+          },
         )
       }
       NavHost(
