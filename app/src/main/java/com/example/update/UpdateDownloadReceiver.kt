@@ -23,16 +23,15 @@ class UpdateDownloadReceiver : BroadcastReceiver() {
 
     val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
     val cursor = manager.query(DownloadManager.Query().setFilterById(completedId))
-    val status: Int
-    val reason: Int
-    val apkUri: android.net.Uri?
-    cursor.use {
-      if (it == null || !it.moveToFirst()) return
-      status = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
-      reason = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
-      apkUri = manager.getUriForDownloadedFile(completedId)
+    val downloadResult = cursor.use { result ->
+      if (!result.moveToFirst()) return
+      Triple(
+        result.getInt(result.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)),
+        result.getInt(result.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON)),
+        manager.getUriForDownloadedFile(completedId),
+      )
     }
-    val success = status == DownloadManager.STATUS_SUCCESSFUL && apkUri != null
+    val success = downloadResult.first == DownloadManager.STATUS_SUCCESSFUL && downloadResult.third != null
     val launchIntent = Intent(context, MainActivity::class.java).apply {
       if (success) putExtra(MainActivity.EXTRA_INSTALL_UPDATE_ID, completedId)
       addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -46,7 +45,7 @@ class UpdateDownloadReceiver : BroadcastReceiver() {
 
     val title = if (success) "MotopediaBD update ready" else "MotopediaBD download failed"
     val message = if (success) "Tap to install version ${prefs.getString("latest_download_version", "")}."
-      else "Download failed (code $reason). Check your connection and try again."
+      else "Download failed (code ${downloadResult.second}). Check your connection and try again."
     val notification = NotificationCompat.Builder(context, MainActivity.UPDATE_CHANNEL_ID)
       .setSmallIcon(R.mipmap.ic_launcher)
       .setContentTitle(title)
