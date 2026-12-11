@@ -73,7 +73,7 @@ object StringsProvider {
 
   private val EnglishStrings =
     AppStrings(
-      appTitle = "MOTOPEDIA BD",
+      appTitle = "MotopediaBD",
       tagline = "Bangladesh Motorcycle Encyclopedia",
       navHome = "Home",
       navExplore = "Explore",
@@ -136,7 +136,7 @@ object StringsProvider {
 
   private val BanglaStrings =
     AppStrings(
-      appTitle = "মোটোপিডিয়া বিডি",
+      appTitle = "MotopediaBD",
       tagline = "বাংলাদেশ মোটরসাইকেল এনসাইক্লোপিডিয়া",
       navHome = "হোম",
       navExplore = "খুঁজুন",
