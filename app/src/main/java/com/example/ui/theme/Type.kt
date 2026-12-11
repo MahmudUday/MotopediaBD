@@ -45,7 +45,7 @@ fun buildMotopediaTypography(language: AppLanguage): Typography {
       ),
     titleMedium =
       TextStyle(
-        fontFamily = bodyFamily,
+        fontFamily = displayFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 15.sp,
         lineHeight = 20.sp,
