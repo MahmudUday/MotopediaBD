@@ -104,7 +104,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable object MoreRoute
 
-@Serializable data class BikeImageManagerRoute(val pin: String)
+@Serializable object BikeImageManagerRoute
 
 @Serializable data class ModelDetailRoute(val modelId: String)
 
@@ -141,6 +141,7 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
   var imageUploadUnlocked by remember { mutableStateOf(false) }
   var showImagePinDialog by remember { mutableStateOf(false) }
   var imageManagerPin by remember { mutableStateOf("") }
+  var verifiedImagePin by remember { mutableStateOf("") }
   var pinError by remember { mutableStateOf("") }
   var pinChecking by remember { mutableStateOf(false) }
   val snackbarHostState = remember { SnackbarHostState() }
@@ -324,7 +325,8 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
                 try {
                   viewModel.verifyImageUploadPin(imageManagerPin)
                   showImagePinDialog = false
-                  navController.navigate(BikeImageManagerRoute(imageManagerPin))
+                  verifiedImagePin = imageManagerPin
+                  navController.navigate(BikeImageManagerRoute)
                   imageManagerPin = ""
                 } catch (e: Exception) { pinError = e.message ?: "Invalid PIN" }
                 finally { pinChecking = false }
@@ -453,13 +455,15 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
           )
         }
 
-        composable<BikeImageManagerRoute> { entry ->
-          val route = entry.toRoute<BikeImageManagerRoute>()
+        composable<BikeImageManagerRoute> {
           BikeImageManagerScreen(
             bikes = allBikes,
             language = settings.language,
-            initialPin = route.pin,
-            onBack = { navController.popBackStack() },
+            initialPin = verifiedImagePin,
+            onBack = {
+              verifiedImagePin = ""
+              navController.popBackStack()
+            },
             onUpload = { modelId, pin, bytes, mimeType ->
               viewModel.uploadBikeImage(modelId, pin, bytes, mimeType)
             },
