@@ -122,7 +122,7 @@ jobs:
             exit 1
           fi
           "$APKSIGNER" verify --verbose --print-certs "$APK_PATH"
-          cp "$APK_PATH" "app/build/outputs/apk/release/MOTOPEDIA-BD-v1.0.12-release.apk"
+          cp "$APK_PATH" "app/build/outputs/apk/release/MOTOPEDIA-BD-v1.0.13-release.apk"
 
       - name: Clean Up Decoded Keystore
         if: ${{ always() && github.event_name != 'pull_request' }}
@@ -132,8 +132,8 @@ jobs:
         if: ${{ github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@v4
         with:
-          name: motopedia-bd-v1.0.12-release-apk
-          path: app/build/outputs/apk/release/MOTOPEDIA-BD-v1.0.12-release.apk
+          name: motopedia-bd-v1.0.13-release-apk
+          path: app/build/outputs/apk/release/MOTOPEDIA-BD-v1.0.13-release.apk
           if-no-files-found: error
           retention-days: 30
 
