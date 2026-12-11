@@ -260,6 +260,7 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
               label = { Text(strings.navMore, maxLines = 1) },
               modifier = Modifier.testTag("nav_more"),
               colors = navItemColors(),
+            )
               }
             }
           }
