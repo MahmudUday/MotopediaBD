@@ -409,6 +409,7 @@ fun ShowroomsScreen(
                 "Yamaha" to "https://acimotors-bd.com/find-us",
                 "Royal Enfield" to "https://www.royalenfield.com/bd/en/locate-us/",
                 "Runner" to "https://motorcycles.runnerautomobiles.com/site/contact-us",
+                "CFMoto" to "https://cfmotobd.com/contact-us",
               )
               officialLocators.forEach { (brand, url) ->
                 Text(
@@ -487,7 +488,7 @@ fun ShowroomsScreen(
               }
               if (!sr.sourceUrl.isNullOrBlank()) {
                 Text(
-                  text = if (language == AppLanguage.BN) "অফিসিয়াল তালিকা" else "Official listing",
+                  text = if (sr.isAuthorized) { if (language == AppLanguage.BN) "অফিসিয়াল তালিকা" else "Official source" } else { if (language == AppLanguage.BN) "তথ্যসূত্র যাচাই করুন" else "Source • verify" },
                   color = IceAccent,
                   style = MaterialTheme.typography.labelSmall,
                   modifier = Modifier.clickable {
