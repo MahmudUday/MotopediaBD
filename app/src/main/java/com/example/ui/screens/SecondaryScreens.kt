@@ -272,6 +272,8 @@ fun ShowroomsScreen(
   var query by remember { mutableStateOf("") }
   var selectedDivision by remember { mutableStateOf<String?>(null) }
   var selectedDistrict by remember { mutableStateOf<String?>(null) }
+  var selectedBrand by remember { mutableStateOf<String?>(null) }
+  val brands = remember(showrooms) { showrooms.map { it.brandName }.distinct().sorted() }
   val divisions = remember(showrooms) { showrooms.map { it.division }.distinct().sorted() }
   val districts = remember {
     listOf(
@@ -292,6 +294,7 @@ fun ShowroomsScreen(
     showrooms.filter { s ->
       (selectedDivision == null || s.division == selectedDivision) &&
         (selectedDistrict == null || s.district.equals(selectedDistrict, ignoreCase = true)) &&
+        (selectedBrand == null || s.brandName.equals(selectedBrand, ignoreCase = true)) &&
         (query.isBlank() ||
           s.name.contains(query, ignoreCase = true) ||
           s.brandName.contains(query, ignoreCase = true) ||
@@ -314,6 +317,28 @@ fun ShowroomsScreen(
           singleLine = true,
         )
         Spacer(modifier = Modifier.height(10.dp))
+        Text(
+          text = if (language == AppLanguage.BN) "ব্র্যান্ড অনুযায়ী" else "Filter by brand",
+          style = MaterialTheme.typography.labelMedium,
+          color = SilverSecondary,
+        )
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          item {
+            FilterChip(
+              selected = selectedBrand == null,
+              onClick = { selectedBrand = null },
+              label = { Text(if (language == AppLanguage.BN) "সব ব্র্যান্ড" else "All brands") },
+            )
+          }
+          items(brands) { brand ->
+            FilterChip(
+              selected = selectedBrand == brand,
+              onClick = { selectedBrand = if (selectedBrand == brand) null else brand },
+              label = { Text(brand) },
+            )
+          }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           item {
             FilterChip(
@@ -378,6 +403,9 @@ fun ShowroomsScreen(
                 "Hero" to "https://dealers-bd.heromotocorp.com/",
                 "Suzuki" to "https://suzuki.com.bd/dealer",
                 "TVS" to "https://bangladesh.tvsmotor.com/bn/dealers-location",
+                "Yamaha" to "https://acimotors-bd.com/find-us",
+                "Royal Enfield" to "https://www.royalenfield.com/bd/en/locate-us/",
+                "Runner" to "https://motorcycles.runnerautomobiles.com/site/contact-us",
               )
               officialLocators.forEach { (brand, url) ->
                 Text(
@@ -392,6 +420,13 @@ fun ShowroomsScreen(
             }
           }
         }
+      }
+      item {
+        Text(
+          text = if (language == AppLanguage.BN) "মোট ${filtered.size}টি তালিকাভুক্ত শোরুম • যাওয়ার আগে ফোন/অফিসিয়াল সোর্সে যাচাই করুন" else "${filtered.size} listed outlets • Confirm availability before visiting",
+          style = MaterialTheme.typography.labelSmall,
+          color = SilverMuted,
+        )
       }
       items(filtered, key = { it.id }) { sr ->
         Card(
