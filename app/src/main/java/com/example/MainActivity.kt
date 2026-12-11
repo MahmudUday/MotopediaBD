@@ -1,6 +1,14 @@
 package com.example
 
+import android.app.DownloadManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -25,6 +33,8 @@ import com.example.ui.viewmodel.MotopediaViewModel
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    createUpdateNotificationChannel()
+    handleUpdateInstallIntent(intent)
     enableEdgeToEdge(
       statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
       navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
@@ -35,6 +45,50 @@ class MainActivity : ComponentActivity() {
       ViewModelProvider(this, MotopediaViewModel.factory(app.repository))[MotopediaViewModel::class.java]
 
     setContent { MotopediaLaunch(viewModel = viewModel) }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    handleUpdateInstallIntent(intent)
+  }
+
+  private fun createUpdateNotificationChannel() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      val channel = NotificationChannel(
+        UPDATE_CHANNEL_ID,
+        "App updates",
+        NotificationManager.IMPORTANCE_HIGH,
+      )
+      getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+    }
+  }
+
+  private fun handleUpdateInstallIntent(source: Intent?) {
+    val downloadId = source?.getLongExtra(EXTRA_INSTALL_UPDATE_ID, -1L) ?: -1L
+    if (downloadId <= 0L) return
+    val downloadManager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+    val apkUri: Uri = downloadManager.getUriForDownloadedFile(downloadId) ?: run {
+      Toast.makeText(this, "Update download is not ready yet.", Toast.LENGTH_LONG).show()
+      return
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+      startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + packageName)))
+      Toast.makeText(this, "Allow app installs, then tap the update notification again.", Toast.LENGTH_LONG).show()
+      return
+    }
+    val installIntent = Intent(Intent.ACTION_VIEW).apply {
+      setDataAndType(apkUri, "application/vnd.android.package-archive")
+      addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    runCatching { startActivity(installIntent) }
+      .onFailure { Toast.makeText(this, "Could not open Android installer: " + it.message, Toast.LENGTH_LONG).show() }
+  }
+
+  companion object {
+    const val EXTRA_INSTALL_UPDATE_ID = "com.example.extra.INSTALL_UPDATE_ID"
+    const val UPDATE_CHANNEL_ID = "motopedia_app_updates"
+    const val UPDATE_NOTIFICATION_ID = 8016
   }
 }
 
