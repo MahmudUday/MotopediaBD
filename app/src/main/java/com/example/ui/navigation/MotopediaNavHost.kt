@@ -13,12 +13,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material.icons.filled.DirectionsBike
-import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.outlined.DirectionsBike
-import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Newspaper
@@ -67,7 +65,6 @@ import com.example.ui.screens.BudgetFinderScreen
 import com.example.ui.screens.CompareScreen
 import com.example.ui.screens.EncyclopediaScreen
 import com.example.ui.screens.FavoritesScreen
-import com.example.ui.screens.ExploreScreen
 import com.example.ui.screens.GuidesScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ModelDetailScreen
@@ -91,8 +88,6 @@ import kotlinx.serialization.Serializable
 @Serializable object HomeRoute
 
 @Serializable object AllBikesRoute
-
-@Serializable object ExploreRoute
 
 @Serializable object CompareRoute
 
@@ -122,9 +117,6 @@ import kotlinx.serialization.Serializable
 fun MotopediaApp(viewModel: MotopediaViewModel) {
   val settings by viewModel.settings.collectAsStateWithLifecycle()
   val allBikes by viewModel.allMotorcycles.collectAsStateWithLifecycle()
-  val filteredBikes by viewModel.filteredBikes.collectAsStateWithLifecycle()
-  val brands by viewModel.brands.collectAsStateWithLifecycle()
-  val filterState by viewModel.filterState.collectAsStateWithLifecycle()
   val favoriteIds by viewModel.favoriteIds.collectAsStateWithLifecycle()
   val compareIds by viewModel.compareIds.collectAsStateWithLifecycle()
   val news by viewModel.news.collectAsStateWithLifecycle()
@@ -359,7 +351,7 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             onToggleLanguage = { viewModel.toggleLanguage() },
             onOpenNotifications = { navController.navigate(NotificationsRoute) },
             onOpenSearch = {
-              navController.navigate(ExploreRoute) {
+              navController.navigate(AllBikesRoute) {
                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                 launchSingleTop = true
                 restoreState = true
@@ -383,25 +375,6 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             compareIds = compareIds,
             language = settings.language,
             strings = strings,
-            onOpenModel = { id -> navController.navigate(ModelDetailRoute(id)) },
-            onToggleFavorite = { viewModel.toggleFavorite(it) },
-            onToggleCompare = handleToggleCompare,
-          )
-        }
-
-        composable<ExploreRoute> {
-          ExploreScreen(
-            filteredBikes = filteredBikes,
-            brands = brands,
-            filterState = filterState,
-            favoriteIds = favoriteIds,
-            compareIds = compareIds,
-            language = settings.language,
-            strings = strings,
-            onQueryChange = { viewModel.updateQuery(it) },
-            onUpdateFilter = { viewModel.updateFilter(it) },
-            onResetFilters = { viewModel.resetFilters() },
-            onLoadMore = { viewModel.loadMoreExploreItems() },
             onOpenModel = { id -> navController.navigate(ModelDetailRoute(id)) },
             onToggleFavorite = { viewModel.toggleFavorite(it) },
             onToggleCompare = handleToggleCompare,
