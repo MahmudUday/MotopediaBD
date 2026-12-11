@@ -65,6 +65,7 @@ import com.example.ui.screens.BudgetFinderScreen
 import com.example.ui.screens.CompareScreen
 import com.example.ui.screens.EncyclopediaScreen
 import com.example.ui.screens.FavoritesScreen
+import com.example.ui.screens.ExploreScreen
 import com.example.ui.screens.GuidesScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ModelDetailScreen
@@ -99,7 +100,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable object MoreRoute
 
-@Serializable object BikeImageManagerRoute
+@Serializable data class BikeImageManagerRoute(val pin: String)
 
 @Serializable data class ModelDetailRoute(val modelId: String)
 
@@ -326,7 +327,7 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
                 try {
                   viewModel.verifyImageUploadPin(imageManagerPin)
                   showImagePinDialog = false
-                  navController.navigate(BikeImageManagerRoute)
+                  navController.navigate(BikeImageManagerRoute(imageManagerPin))
                   imageManagerPin = ""
                 } catch (e: Exception) { pinError = e.message ?: "Invalid PIN" }
                 finally { pinChecking = false }
@@ -453,10 +454,12 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
           )
         }
 
-        composable<BikeImageManagerRoute> {
+        composable<BikeImageManagerRoute> { entry ->
+          val route = entry.toRoute<BikeImageManagerRoute>()
           BikeImageManagerScreen(
             bikes = allBikes,
             language = settings.language,
+            initialPin = route.pin,
             onBack = { navController.popBackStack() },
             onUpload = { modelId, pin, bytes, mimeType ->
               viewModel.uploadBikeImage(modelId, pin, bytes, mimeType)
