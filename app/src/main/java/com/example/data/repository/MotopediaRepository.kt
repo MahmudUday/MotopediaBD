@@ -299,6 +299,15 @@ class MotopediaRepository(
 
   suspend fun markAllNotificationsRead() = withContext(Dispatchers.IO) { dao.markAllNotificationsRead() }
 
+  suspend fun verifyBikeImagePin(pin: String) = withContext(Dispatchers.IO) {
+    val api = apiServiceProvider() ?: throw IOException("Cloud backend is not configured.")
+    val response = api.verifyBikeImagePin(pin, body = ByteArray(0).toRequestBody("application/json".toMediaType()))
+    if (!response.isSuccessful) {
+      val detail = response.errorBody()?.string()?.take(300)
+      throw IOException(detail ?: "Invalid PIN (HTTP ${response.code()}).")
+    }
+  }
+
   suspend fun uploadBikeImage(
     modelId: String,
     pin: String,
