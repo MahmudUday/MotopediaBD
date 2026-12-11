@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Favorite
@@ -53,7 +55,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -89,12 +90,13 @@ fun MoreHubScreen(
   onOpenGuides: () -> Unit,
   onOpenEncyclopedia: () -> Unit,
   onOpenNotifications: () -> Unit,
+  showImageUploadEntry: Boolean,
+  onOpenImageUpload: () -> Unit,
   onToggleLanguage: () -> Unit,
   onToggleNotifications: (Boolean) -> Unit,
   onSyncNow: () -> Unit,
 ) {
   val context = LocalContext.current
-  val uriHandler = LocalUriHandler.current
   val isBn = settings.language == AppLanguage.BN
   var permissionDeniedNote by remember { mutableStateOf(false) }
 
@@ -171,6 +173,17 @@ fun MoreHubScreen(
         onClick = onOpenNotifications,
         modifier = Modifier.testTag("more_notifications"),
       )
+    }
+    item {
+      AnimatedVisibility(visible = showImageUploadEntry) {
+        MoreMenuCard(
+          icon = Icons.Filled.AddPhotoAlternate,
+          title = if (isBn) "বাইকের ছবি যোগ করুন" else "Add Bike Image",
+          subtitle = if (isBn) "গোপন Image Manager • PIN প্রয়োজন" else "Hidden image manager • PIN required",
+          onClick = onOpenImageUpload,
+          modifier = Modifier.testTag("more_hidden_image_upload"),
+        )
+      }
     }
 
     // Settings Card (Language + Notifications)
@@ -342,15 +355,9 @@ fun MoreHubScreen(
             color = SilverSecondary,
           )
           Text(
-            text = "Mahmud Uday",
-            style = MaterialTheme.typography.titleLarge,
+            text = "ORION",
+            style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = 4.dp.value.sp),
             color = PureWhite,
-          )
-          Text(
-            text = "https://itsuday.vercel.app",
-            modifier = Modifier.clickable { uriHandler.openUri("https://itsuday.vercel.app") },
-            style = MaterialTheme.typography.bodyMedium,
-            color = IceAccent,
           )
           Spacer(modifier = Modifier.height(4.dp))
           Text(
