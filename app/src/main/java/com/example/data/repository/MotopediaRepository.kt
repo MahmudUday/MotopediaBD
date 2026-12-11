@@ -158,11 +158,25 @@ class MotopediaRepository(
         val remoteGuides = api.getGuides()
         val remoteEncyclopedia = api.getEncyclopedia()
 
+        // Sync parent rows before children. Some cloud child rows can refer to
+        // provisional/hidden models that are not present in the public models feed.
+        // Never insert a Room child unless its required local parent exists.
         if (remoteBrands.isNotEmpty()) dao.upsertBrands(remoteBrands.map { it.toEntity() })
         if (remoteModels.isNotEmpty()) dao.upsertModels(remoteModels.map { it.toEntity() })
-        if (remoteVariants.isNotEmpty()) dao.upsertVariants(remoteVariants.map { it.toEntity() })
-        if (remoteImages.isNotEmpty()) dao.upsertImages(remoteImages.map { it.toEntity() })
-        if (remoteHistory.isNotEmpty()) dao.upsertPriceHistory(remoteHistory.map { it.toEntity() })
+
+        val availableModelIds = dao.getAllMotorcyclesSnapshot().map { it.model.id }.toSet()
+        val safeVariants = remoteVariants.filter { it.modelId in availableModelIds }
+        if (safeVariants.isNotEmpty()) dao.upsertVariants(safeVariants.map { it.toEntity() })
+
+        val availableVariantIds =
+          dao.getAllMotorcyclesSnapshot().flatMap { it.variants }.map { it.id }.toSet()
+        val safeImages = remoteImages.filter { it.modelId in availableModelIds }
+        val safeHistory =
+          remoteHistory.filter {
+            it.modelId in availableModelIds && it.variantId in availableVariantIds
+          }
+        if (safeImages.isNotEmpty()) dao.upsertImages(safeImages.map { it.toEntity() })
+        if (safeHistory.isNotEmpty()) dao.upsertPriceHistory(safeHistory.map { it.toEntity() })
         if (remoteNews.isNotEmpty()) dao.upsertNews(remoteNews.map { it.toEntity() })
         if (remoteShowrooms.isNotEmpty()) dao.upsertShowrooms(remoteShowrooms.map { it.toEntity() })
         if (remoteGuides.isNotEmpty()) dao.upsertGuides(remoteGuides.map { it.toEntity(moshi) })
@@ -231,7 +245,7 @@ class MotopediaRepository(
           priceChangesCount = priceChangesCount,
           newNewsCount = newNewsCount,
           imageUrlsFetchedCount =
-            remoteImages.count { !it.imageUrl.isNullOrBlank() || !it.originalImageUrl.isNullOrBlank() },
+            safeImages.count { !it.imageUrl.isNullOrBlank() || !it.originalImageUrl.isNullOrBlank() },
         )
       } catch (e: IOException) {
         SyncResult.Error("Network unavailable: ${e.message ?: "Check internet connection"}")
