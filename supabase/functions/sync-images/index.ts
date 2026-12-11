@@ -145,14 +145,17 @@ Deno.serve(async (req) => {
       const existingWithoutImage = existing.find((row) => !row.image_url);
       const write = existingWithoutImage
         ? await db.from("model_images").update(payload).eq("id", existingWithoutImage.id)
-        : await db.from("model_images").insert({ id: `commons_${model.id}`, ...payload });
+        : await db.from("model_images").upsert(
+            { id: `commons_${model.id}`, ...payload },
+            { onConflict: "id", ignoreDuplicates: true },
+          );
       if (write.error) throw write.error;
       discovered++;
     } catch (e) {
       errors++;
       await db.from("pipeline_errors").insert({
         run_id: run.id, source_name: "Wikimedia Commons discovery",
-        error_message: `${model.name}: ${e instanceof Error ? e.message : String(e)}`,
+        error_message: `${model.name}: ${e instanceof Error ? e.message : JSON.stringify(e)}`,
       });
     }
   }
@@ -189,7 +192,7 @@ Deno.serve(async (req) => {
       const ext = type === "image/jpeg" ? "jpg" : type === "image/png" ? "png" : type === "image/webp" ? "webp" : "";
       if (!ext) throw new Error(`Unsupported image type: ${type || "unknown"}`);
       const bytes = new Uint8Array(await response.arrayBuffer());
-      if (!bytes.byteLength || bytes.byteLength > MAX_BYTES) throw new Error("Image is empty or exceeds 8 MB");
+      if (!bytes.byteLength || bytes.byteLength > MAX_BYTES) throw new Error("Image is empty or exceeds 4.5 MB");
 
       const path = `${row.model_id}/${row.id}.${ext}`;
       const { error: uploadError } = await db.storage.from(BUCKET).upload(path, bytes, {
