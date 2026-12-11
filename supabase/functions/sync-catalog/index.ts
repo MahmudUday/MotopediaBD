@@ -291,47 +291,51 @@ Deno.serve(async (req) => {
       .not("source_url", "is", null)
       .limit(100);
 
-    for (const variant of specCandidates ?? []) {
-      try {
-        const safeUrl = validateSafeSourceUrl(variant.source_url, new URL(variant.source_url).hostname);
-        const pagePath = safeUrl.pathname.replace(/\/+$/, "");
-        if (!pagePath || pagePath === "/bike-price-in-bd" || pagePath === "/products") continue;
-        const page = await fetchWithRetry(safeUrl.toString(), null, 2);
-        if (!page.ok) continue;
-        const extracted = extractPublishedSpecs(await page.text());
-        const patch: Record<string, unknown> = {};
-        for (const field of ["max_power", "max_torque", "claimed_mileage_kmpl", "top_speed_kmph", "cooling_system", "fuel_system", "transmission", "clutch_type", "abs_type", "braking_front", "braking_rear", "front_suspension", "rear_suspension", "front_tire", "rear_tire", "lighting", "instrument_cluster"]) {
-          if (!variant[field] && extracted[field]) patch[field] = extracted[field];
-        }
-        const numericFields: Record<string, string> = {
-          kerb_weight_kg: "kerb_weight_kg_text",
-          fuel_capacity_l: "fuel_capacity_l_text",
-          seat_height_mm: "seat_height_mm_text",
-          ground_clearance_mm: "ground_clearance_mm_text",
-        };
-        for (const [field, sourceField] of Object.entries(numericFields)) {
-          if (!variant[field] && extracted[sourceField]) {
-            const rawValue = extracted[sourceField].match(/[0-9]+(?:\.[0-9]+)?/)?.[0];
-            const value = rawValue ? Number(rawValue) : NaN;
-            if (Number.isFinite(value) && value > 0) patch[field] = value;
+    const candidates = specCandidates ?? [];
+    for (let offset = 0; offset < candidates.length; offset += 10) {
+      const batch = candidates.slice(offset, offset + 10);
+      await Promise.all(batch.map(async (variant) => {
+        try {
+          const safeUrl = validateSafeSourceUrl(variant.source_url, new URL(variant.source_url).hostname);
+          const pagePath = safeUrl.pathname.replace(/\\/+$/, "");
+          if (!pagePath || pagePath === "/bike-price-in-bd" || pagePath === "/products") return;
+          const page = await fetchWithRetry(safeUrl.toString(), null, 1);
+          if (!page.ok) return;
+          const extracted = extractPublishedSpecs(await page.text());
+          const patch: Record<string, unknown> = {};
+          for (const field of ["max_power", "max_torque", "claimed_mileage_kmpl", "top_speed_kmph", "cooling_system", "fuel_system", "transmission", "clutch_type", "abs_type", "braking_front", "braking_rear", "front_suspension", "rear_suspension", "front_tire", "rear_tire", "lighting", "instrument_cluster"]) {
+            if (!variant[field] && extracted[field]) patch[field] = extracted[field];
           }
+          const numericFields: Record<string, string> = {
+            kerb_weight_kg: "kerb_weight_kg_text",
+            fuel_capacity_l: "fuel_capacity_l_text",
+            seat_height_mm: "seat_height_mm_text",
+            ground_clearance_mm: "ground_clearance_mm_text",
+          };
+          for (const [field, sourceField] of Object.entries(numericFields)) {
+            if (!variant[field] && extracted[sourceField]) {
+              const rawValue = extracted[sourceField].match(/[0-9]+(?:\\.[0-9]+)?/)?.[0];
+              const value = rawValue ? Number(rawValue) : NaN;
+              if (Number.isFinite(value) && value > 0) patch[field] = value;
+            }
+          }
+          if (!variant.displacement_cc && extracted.displacement_cc_text) {
+            const rawValue = extracted.displacement_cc_text.match(/[0-9]+(?:\\.[0-9]+)?/)?.[0];
+            const value = rawValue ? Number(rawValue) : NaN;
+            if (Number.isFinite(value) && value > 0 && value <= 2500) patch.displacement_cc = Math.round(value);
+          }
+          if (Object.keys(patch).length > 0) {
+            patch.updated_at = new Date().toISOString();
+            const { error } = await supabase.from("model_variants").update(patch).eq("id", variant.id);
+            if (error) throw error;
+            specsEnriched++;
+            modelsUpdated++;
+          }
+        } catch {
+          // Unsupported, blocked or missing source pages are skipped; no values are guessed.
+          return;
         }
-        if (!variant.displacement_cc && extracted.displacement_cc_text) {
-          const rawValue = extracted.displacement_cc_text.match(/[0-9]+(?:\.[0-9]+)?/)?.[0];
-          const value = rawValue ? Number(rawValue) : NaN;
-          if (Number.isFinite(value) && value > 0 && value <= 2500) patch.displacement_cc = Math.round(value);
-        }
-        if (Object.keys(patch).length > 0) {
-          patch.updated_at = new Date().toISOString();
-          const { error } = await supabase.from("model_variants").update(patch).eq("id", variant.id);
-          if (error) throw error;
-          specsEnriched++;
-          modelsUpdated++;
-        }
-      } catch {
-        // Unsupported, blocked or missing source pages are skipped; no values are guessed.
-        continue;
-      }
+      }));
     }
     const finalStatus = errorsCount > 0 ? "partial" : "success";
     await supabase
