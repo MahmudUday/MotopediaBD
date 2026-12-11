@@ -42,7 +42,11 @@ function exactModelKey(name: string): string {
 
 async function discoverCommonsImage(model: { id: string; name: string }) {
   const key = exactModelKey(model.name);
-  if (key.length < 4) return null;
+  if (key.length < 3) return null;
+  const coreTokens = model.name.toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((token) => token.length > 1 && !BRAND_WORDS.has(token) &&
+      !["fi", "abs", "disc", "edition", "standard", "single", "double", "v1", "v2", "v3", "v4", "4v"].includes(token));
 
   const endpoint = new URL("https://commons.wikimedia.org/w/api.php");
   endpoint.searchParams.set("action", "query");
@@ -138,7 +142,7 @@ Deno.serve(async (req) => {
 
   // Discover only models without a working image. Exact title matching prevents wrong-model substitutions.
   for (const model of models ?? []) {
-    await new Promise((resolve) => setTimeout(resolve, 1250));
+    await new Promise((resolve) => setTimeout(resolve, 500));
     const existing = rowsByModel.get(model.id) ?? [];
     if (existing.some((row) => !!row.image_url)) continue;
     try {
