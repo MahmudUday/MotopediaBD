@@ -1,4 +1,4 @@
-name: Deploy Supabase Migrations, Functions & Seed
+name: Deploy Supabase Migrations, Functions & Seed # sync pipeline secret
 
 on:
   push:
