@@ -2156,7 +2156,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-28T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_r15m_silver",
@@ -2204,7 +2204,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-28T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_fzs_v3_abs",
@@ -2245,7 +2245,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-28T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_fzs_v3_deluxe",
@@ -2287,7 +2287,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-28T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_mt15_v2_std",
@@ -2332,7 +2332,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-25T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_classic350_single",
@@ -2373,7 +2373,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-01T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_classic350_dual",
@@ -2414,7 +2414,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-01T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_hunter350_retro",
@@ -2455,7 +2455,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-01T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_hunter350_metro",
@@ -2496,7 +2496,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-01T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_gixxer_sf_fi",
@@ -2537,7 +2537,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-20T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_gsxr150_abs",
@@ -2580,7 +2580,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-22T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_n160_single",
@@ -2621,7 +2621,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-29T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_n160_dual",
@@ -2662,7 +2662,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-29T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_pulsar150_sd",
@@ -2700,7 +2700,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-18T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_pulsar150_td",
@@ -2741,7 +2741,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-18T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_rtr160_4v_sd",
@@ -2779,7 +2779,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-24T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_rtr160_4v_abs",
@@ -2822,7 +2822,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-24T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_raider_125_std",
@@ -2862,7 +2862,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-20T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_hornet2_abs",
@@ -2905,7 +2905,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-22T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_cbr150r_abs",
@@ -2949,7 +2949,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-15T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_sp125_disc",
@@ -2989,7 +2989,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-12T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_thriller160_4v_pro",
@@ -3031,7 +3031,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-19T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_kpr165_fi",
@@ -3072,7 +3072,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-10T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_bolt165_std",
@@ -3112,7 +3112,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-05T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_takyon100_std",
@@ -3152,7 +3152,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-08T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_cfmoto_300nk_std",
@@ -3197,7 +3197,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-30T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_apache_rtr310_std",
@@ -3243,7 +3243,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-26T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_hornet160r_disc",
@@ -3281,7 +3281,7 @@
       "verification_status": "verified",
       "verified_at": "2026-10-15T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_discover135_std",
@@ -3319,7 +3319,7 @@
       "verification_status": "verified",
       "verified_at": "2026-10-10T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_cb150r_exmotion_grey",
@@ -3366,7 +3366,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:57:19.746246+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_klx150bf_grey",
@@ -3412,7 +3412,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:57:29.507918+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-nx200-standard",
@@ -3459,7 +3459,7 @@
         "PGM-FI"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-sp160-standard",
@@ -3507,7 +3507,7 @@
         "Hazard switch"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-xblade-160-standard",
@@ -3556,7 +3556,7 @@
         "Fuel indicator"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-livo-110-standard",
@@ -3601,7 +3601,7 @@
         "Long comfortable seat"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-dream-110-standard",
@@ -3645,7 +3645,7 @@
         "Self and kick start"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-shine-100-standard",
@@ -3689,7 +3689,7 @@
         "Self and kick start"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-shine-100-dx-standard",
@@ -3734,7 +3734,7 @@
         "Self and kick start"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-dio-standard",
@@ -3778,7 +3778,7 @@
         "Automatic twist-and-go transmission"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "suzuki-v-strom-sx-250-standard",
@@ -3816,7 +3816,7 @@
       "instrument_cluster": "Full LCD digital console",
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "suzuki-gixxer-250-standard",
@@ -3854,7 +3854,7 @@
       "instrument_cluster": "Digital instrument cluster",
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "suzuki-gixxer-sf-250-standard",
@@ -3892,7 +3892,7 @@
       "instrument_cluster": "Digital speedometer",
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "suzuki-gixxer-monotone-standard",
@@ -3930,7 +3930,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "suzuki-gixxer-classic-matt-standard",
@@ -3968,7 +3968,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "suzuki-access-125-standard",
@@ -4013,7 +4013,7 @@
         "Tubeless tyres"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "suzuki-hayate-ep-standard",
@@ -4058,7 +4058,7 @@
         "Maintenance-free battery"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:01:33.866085+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "suzuki-gsx-125-standard",
@@ -4096,7 +4096,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:34:31.336Z"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "yamaha-r15m-standard",
@@ -4143,7 +4143,7 @@
         "6-speed transmission"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "yamaha-fz-x-standard",
@@ -4189,7 +4189,7 @@
         "Wider dual-purpose tyres"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "yamaha-fzs-fi-v4-standard",
@@ -4234,7 +4234,7 @@
         "Single-channel ABS"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "yamaha-aerox-155-standard",
@@ -4280,7 +4280,7 @@
         "LED headlamp"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:00:46.887224+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "yamaha-fazer-fi-v2-standard",
@@ -4324,7 +4324,7 @@
         "5-speed constant-mesh transmission"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:00:49.008672+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "hero-xpulse-200-4v-standard",
@@ -4371,7 +4371,7 @@
         "LED lighting"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "hero-xtreme-125r-standard",
@@ -4416,7 +4416,7 @@
         "i3S start-stop system"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:03:13.420082+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "hero-glamour-x-125-standard",
@@ -4451,7 +4451,7 @@
       "claimed_mileage_kmpl": "65 km/l (Hero Bangladesh published figure)",
       "top_speed_kmph": null,
       "lighting": "LED headlamp and LED tail lamp",
-      "instrument_cluster": null,
+      "instrument_cluster": "• Bluetooth connectivity with call and message alerts",
       "features": [
         "Fuel injection",
         "LED headlamp",
@@ -4460,7 +4460,7 @@
         "Wet multi-plate clutch"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:35:45.793948+00:00"
     },
     {
       "id": "hero-splendor-plus-xtec-2-0-standard",
@@ -4508,7 +4508,7 @@
         "Side-stand indicator"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "hero-hf-deluxe-standard",
@@ -4551,7 +4551,7 @@
         "Alloy wheels"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:03:10.971324+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "hero-hunk-150r-standard",
@@ -4589,7 +4589,7 @@
       "instrument_cluster": "Inverted LCD console",
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "hero-karizma-xmr-210-standard",
@@ -4627,7 +4627,7 @@
       "instrument_cluster": "LCD instrument cluster with turn-by-turn navigation",
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "hero-xoom-125r-fi-standard",
@@ -4676,7 +4676,7 @@
         "Large under-seat storage"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "hero-xtreme-160r-4v-standard",
@@ -4723,7 +4723,7 @@
         "USB Type-C charger"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:03:15.885545+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "tvs-apache-rtr-160-2v-refresh-standard",
@@ -4768,7 +4768,7 @@
         "Tubeless tyres"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "tvs-ntorq-125-re-standard",
@@ -4815,7 +4815,7 @@
         "Automatic centrifugal clutch"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:01:40.635777+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "tvs-apache-rtr-200-4v-standard",
@@ -4853,7 +4853,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "tvs-stryker-125-standard",
@@ -4900,7 +4900,7 @@
         "Bike locator keys"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:01:42.719792+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "tvs-xl100-comfort-standard",
@@ -4945,7 +4945,7 @@
         "Telescopic front hydraulic suspension"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:02:11.906826+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "bajaj-pulsar-n250-standard",
@@ -4992,7 +4992,7 @@
         "LED tail lamp"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:00:33.972847+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "bajaj-pulsar-f250-standard",
@@ -5039,7 +5039,7 @@
         "LED tail lamp"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:00:32.017308+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "bajaj-pulsar-ns125-standard",
@@ -5084,7 +5084,7 @@
         "Perimeter frame"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:00:36.18244+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "bajaj-platina-100-es-standard",
@@ -5122,7 +5122,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "bajaj-discover-125-disc-standard",
@@ -5140,19 +5140,19 @@
       "max_power": "11 PS @ 7500 rpm",
       "max_torque": "11 Nm @ 5500 rpm",
       "cooling_system": "Air cooled",
-      "fuel_system": null,
-      "transmission": null,
+      "fuel_system": "Carburetor",
+      "transmission": "Manual",
       "clutch_type": "Wet multi-plate",
       "abs_type": "Combined Braking System (CBS) with anti-skid braking",
       "braking_front": "200 mm disc (Bajaj feature text also mentions 240 mm; see source)",
       "braking_rear": "110 mm drum",
       "front_suspension": "Telescopic fork, 140 mm travel",
       "rear_suspension": "Nitrox gas-filled suspension, 120 mm wheel travel",
-      "front_tire": null,
-      "rear_tire": null,
+      "front_tire": "2.75-17M/C 41P",
+      "rear_tire": "3.00-17×17, 50P",
       "kerb_weight_kg": 124.5,
       "fuel_capacity_l": 8,
-      "seat_height_mm": null,
+      "seat_height_mm": 805,
       "ground_clearance_mm": 165,
       "claimed_mileage_kmpl": "50 km/l (approx.)",
       "top_speed_kmph": "90 km/h (approx.)",
@@ -5168,7 +5168,7 @@
         "Tubeless tyres"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:00:27.121397+00:00"
+      "updated_at": "2026-12-11T14:35:55.575474+00:00"
     },
     {
       "id": "bajaj-freedom-125-ng04-standard",
@@ -5206,7 +5206,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "cfmoto-250sr-standard",
@@ -5253,7 +5253,7 @@
         "LCD instrument display"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "cfmoto-250nk-standard",
@@ -5300,7 +5300,7 @@
         "ECO and SPORT riding modes"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "cfmoto-300sr-standard",
@@ -5348,7 +5348,7 @@
         "Bluetooth connectivity"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "lifan-kp165-standard",
@@ -5386,7 +5386,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "lifan-kpt150-4v-standard",
@@ -5433,7 +5433,7 @@
         "LED lighting"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:01:10.641451+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "lifan-kpv-150-standard",
@@ -5477,7 +5477,7 @@
         "Fuel indicator"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T14:01:08.443685+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-cb150x-standard",
@@ -5524,7 +5524,7 @@
       "verification_status": "unverified",
       "verified_at": "2026-12-11T14:02:38.434657+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T14:02:38.434657+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-crf150l-standard",
@@ -5562,7 +5562,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:54:46.368662+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-vario-160-standard",
@@ -5608,7 +5608,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T14:02:42.971875+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T14:02:42.971875+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "bajaj-discover-110-disc-standard",
@@ -5653,7 +5653,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T14:00:24.856442+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T14:00:24.856442+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "bajaj-platina-110-h-gear-standard",
@@ -5699,7 +5699,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T14:00:29.509531+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T14:00:29.509531+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "bajaj-avenger-160-abs-standard",
@@ -5737,7 +5737,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:54:37.56513+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "hero-ignitor-xtec-125-standard",
@@ -5784,7 +5784,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T14:00:51.151568+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T14:00:51.151568+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "tvs-max-125-standard",
@@ -5829,7 +5829,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T14:01:36.051107+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T14:01:36.051107+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "tvs-metro-plus-standard",
@@ -5867,7 +5867,7 @@
       "verification_status": "unverified",
       "verified_at": "2026-12-11T13:54:26.946744+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "cfmoto-150-aura-standard",
@@ -5913,7 +5913,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:53:02.480777+00:00",
       "created_at": "2026-12-11T05:49:54.153992+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "cfmoto-150sc-standard",
@@ -5962,7 +5962,7 @@
       "verification_status": "unverified",
       "verified_at": "2026-12-11T13:52:22.532081+00:00",
       "created_at": "2026-12-11T05:49:54.153992+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "cfmoto-250cl-c-standard",
@@ -6008,7 +6008,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:52:24.644801+00:00",
       "created_at": "2026-12-11T05:49:54.153992+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "cfmoto-cf-lite-230-dual-standard",
@@ -6053,7 +6053,7 @@
       "verification_status": "unverified",
       "verified_at": "2026-12-11T13:53:04.762338+00:00",
       "created_at": "2026-12-11T05:49:54.153992+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "cfmoto-cf-lite-250-dual-standard",
@@ -6098,7 +6098,7 @@
       "verification_status": "unverified",
       "verified_at": "2026-12-11T13:53:07.079023+00:00",
       "created_at": "2026-12-11T05:43:48.285991+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:35:29.033783+00:00"
     },
     {
       "id": "hero-maestro-edge-xtec-standard",
@@ -6142,7 +6142,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:54:44.175322+00:00",
       "created_at": "2026-12-11T05:45:09.610044+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "hero-pleasure-refresh",
@@ -6187,7 +6187,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:52:57.964821+00:00",
       "created_at": "2026-12-11T05:45:09.610044+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "hero-xoom-110-disc-self-cast",
@@ -6231,7 +6231,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T09:31:46.361404+00:00",
       "created_at": "2026-12-11T05:45:09.610044+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "hero-xtreme-250r-standard",
@@ -6278,7 +6278,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:53:00.076737+00:00",
       "created_at": "2026-12-11T05:47:50.312712+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "yamaha-fz25-standard",
@@ -6323,7 +6323,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:53:33.188724+00:00",
       "created_at": "2026-12-11T05:47:14.616159+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "yamaha-fzs-fi-hybrid-standard",
@@ -6368,7 +6368,7 @@
       "verification_status": "unverified",
       "verified_at": "2026-12-11T13:53:37.489805+00:00",
       "created_at": "2026-12-11T05:44:01.020476+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "yamaha-fzs-v2-standard",
@@ -6411,7 +6411,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:54:33.527283+00:00",
       "created_at": "2026-12-11T05:47:14.616159+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "yamaha-ray-zr-113-standard",
@@ -6459,7 +6459,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T14:02:09.790075+00:00",
       "created_at": "2026-12-11T05:47:14.616159+00:00",
-      "updated_at": "2026-12-11T14:02:09.790075+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "yamaha-ray-zr-125-fi-standard",
@@ -6506,7 +6506,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T14:02:07.752492+00:00",
       "created_at": "2026-12-11T05:47:14.616159+00:00",
-      "updated_at": "2026-12-11T14:02:07.752492+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "yamaha-saluto-125-ubs-standard",
@@ -6548,7 +6548,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T05:47:14.616159+00:00",
       "created_at": "2026-12-11T05:47:14.616159+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "var_pulsar_n160_single_seat",
@@ -6592,7 +6592,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T05:44:01.020476+00:00",
       "created_at": "2026-12-11T05:44:01.020476+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-pcx-150-standard",
@@ -6641,7 +6641,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T14:02:40.69393+00:00",
       "created_at": "2026-12-11T06:07:45.77111+00:00",
-      "updated_at": "2026-12-11T14:02:40.69393+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-adv-150-standard",
@@ -6679,7 +6679,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:54:15.706805+00:00",
       "created_at": "2026-12-11T06:07:45.77111+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-super-cub-c125-standard",
@@ -6724,7 +6724,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T14:01:06.425108+00:00",
       "created_at": "2026-12-11T06:07:45.77111+00:00",
-      "updated_at": "2026-12-11T14:01:06.425108+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-cb150r-streetfire-standard",
@@ -6762,7 +6762,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T09:30:24.914099+00:00",
       "created_at": "2026-12-11T06:07:45.77111+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     },
     {
       "id": "honda-activa-125-standard",
@@ -6800,7 +6800,7 @@
       "verification_status": "unverified",
       "verified_at": "2026-12-11T13:54:13.251946+00:00",
       "created_at": "2026-12-11T06:07:45.77111+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:36:05.329551+00:00"
     }
   ],
   "images": [
