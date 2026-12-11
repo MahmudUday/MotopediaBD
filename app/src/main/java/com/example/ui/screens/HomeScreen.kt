@@ -80,6 +80,7 @@ fun HomeScreen(
   onOpenNotifications: () -> Unit,
   onOpenSearch: () -> Unit,
   onOpenModel: (String) -> Unit,
+  onAppTitleTap: () -> Unit,
   onToggleFavorite: (String) -> Unit,
   onToggleCompare: (String) -> Unit,
   onOpenBudgetFinder: () -> Unit,
@@ -146,6 +147,7 @@ fun HomeScreen(
                 text = strings.appTitle,
                 style = MaterialTheme.typography.headlineMedium,
                 color = PureWhite,
+                modifier = Modifier.clickable(onClick = onAppTitleTap),
               )
               Text(
                 text = strings.tagline,
