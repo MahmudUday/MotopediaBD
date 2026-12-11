@@ -76,15 +76,14 @@ android {
 val downloadRacingSansOneFont by tasks.registering {
   val target = layout.projectDirectory.file("src/main/res/font/racing_sans_one.ttf")
   outputs.file(target)
+  outputs.upToDateWhen { target.asFile.isFile && target.asFile.length() > 10000L }
   doLast {
-    val fontFile = target.asFile
-    if (!fontFile.exists() || fontFile.length() < 10000L) {
-      fontFile.parentFile.mkdirs()
-      URL("https://raw.githubusercontent.com/google/fonts/main/ofl/racingsansone/RacingSansOne-Regular.ttf")
-        .openStream().use { input ->
-          fontFile.outputStream().use { output -> input.copyTo(output) }
-        }
-    }
+    val fontFile: java.io.File = target.asFile
+    fontFile.parentFile.mkdirs()
+    URL("https://raw.githubusercontent.com/google/fonts/main/ofl/racingsansone/RacingSansOne-Regular.ttf")
+      .openStream().use { input ->
+        fontFile.outputStream().use { output -> input.copyTo(output) }
+      }
   }
 }
 tasks.named("preBuild").configure { dependsOn(downloadRacingSansOneFont) }
