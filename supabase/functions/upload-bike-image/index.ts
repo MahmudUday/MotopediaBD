@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-bike-image-pin",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-bike-image-pin, x-validate-only",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
