@@ -24,12 +24,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.SoraFontFamily
 
 @Composable
 fun MotopediaSplashScreen(onFinished: () -> Unit) {
@@ -57,6 +59,7 @@ fun MotopediaSplashScreen(onFinished: () -> Unit) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
           text = "MOTOPEDIA",
+          fontFamily = SoraFontFamily,
           color = Color(0xFFF4F6F8),
           fontSize = 27.sp,
           fontWeight = FontWeight.ExtraBold,
@@ -65,6 +68,7 @@ fun MotopediaSplashScreen(onFinished: () -> Unit) {
         Spacer(Modifier.width(7.dp))
         Text(
           text = "BD",
+          fontFamily = SoraFontFamily,
           color = Color(0xFF58D7E8),
           fontSize = 27.sp,
           fontWeight = FontWeight.ExtraBold,
@@ -74,6 +78,7 @@ fun MotopediaSplashScreen(onFinished: () -> Unit) {
       Spacer(Modifier.height(8.dp))
       Text(
         text = "YOUR RIDE. YOUR GUIDE.",
+        fontFamily = SoraFontFamily,
         color = Color(0xFF89939C),
         fontSize = 10.sp,
         letterSpacing = 3.sp,
@@ -165,6 +170,7 @@ fun MotopediaSplashScreen(onFinished: () -> Unit) {
       Spacer(Modifier.height(16.dp))
       Text(
         text = "GETTING THINGS READY",
+        fontFamily = SoraFontFamily,
         color = Color(0xFF89939C),
         fontSize = 9.sp,
         letterSpacing = 2.2.sp,
