@@ -106,7 +106,7 @@ fun BikeImageBox(
         contentDescription = contentDescription,
         placeholder = painterResource(id = R.drawable.img_bike_placeholder),
         error = painterResource(id = R.drawable.img_bike_placeholder),
-        contentScale = ContentScale.Crop,
+        contentScale = ContentScale.Fit,
         modifier = Modifier.fillMaxSize(),
       )
     } else {
@@ -201,7 +201,7 @@ fun MotorcycleCard(
         modifier =
           Modifier
             .fillMaxWidth()
-            .height(144.dp)
+            .height(184.dp)
             .clip(RoundedCornerShape(14.dp))
       ) {
         BikeImageBox(
