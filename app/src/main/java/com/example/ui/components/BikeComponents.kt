@@ -193,8 +193,8 @@ fun MotorcycleCard(
         .testTag("bike_card_${bike.model.slug}")
         .clickable(onClick = onClick),
     shape = RoundedCornerShape(18.dp),
-    colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-    border = BorderStroke(1.dp, GraphiteBorder),
+    colors = CardDefaults.cardColors(containerColor = GraphiteCard.copy(alpha = 0.80f)),
+    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
   ) {
     Column(modifier = Modifier.padding(12.dp)) {
       Box(
