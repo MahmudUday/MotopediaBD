@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Newspaper
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -28,11 +29,16 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -40,6 +46,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -55,7 +64,6 @@ import com.example.ui.screens.BikeImageManagerScreen
 import com.example.ui.screens.BudgetFinderScreen
 import com.example.ui.screens.CompareScreen
 import com.example.ui.screens.EncyclopediaScreen
-import com.example.ui.screens.ExploreScreen
 import com.example.ui.screens.FavoritesScreen
 import com.example.ui.screens.GuidesScreen
 import com.example.ui.screens.HomeScreen
@@ -126,6 +134,12 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
 
   val strings = StringsProvider.get(settings.language)
   val navController = rememberNavController()
+  var titleTapCount by remember { mutableIntStateOf(0) }
+  var showImageUploadPrompt by remember { mutableStateOf(false) }
+  var showImagePinDialog by remember { mutableStateOf(false) }
+  var imageManagerPin by remember { mutableStateOf("") }
+  var pinError by remember { mutableStateOf("") }
+  var pinChecking by remember { mutableStateOf(false) }
   val snackbarHostState = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
 
@@ -136,7 +150,6 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
     currentDest?.takeIf {
       it.hasRoute<HomeRoute>() ||
         it.hasRoute<AllBikesRoute>() ||
-        it.hasRoute<ExploreRoute>() ||
         it.hasRoute<CompareRoute>() ||
         it.hasRoute<NewsRoute>() ||
         it.hasRoute<MoreRoute>()
@@ -179,6 +192,7 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
               NavigationBar(
                 containerColor = Color.Transparent,
                 tonalElevation = 0.dp,
+                windowInsets = WindowInsets(0, 0, 0, 0),
               ) {
             val navigateTab: (Any) -> Unit = { route ->
               navController.navigate(route) {
@@ -215,21 +229,6 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
               },
               label = { Text(if (settings.language == AppLanguage.BN) "বাইক" else "All Bikes", maxLines = 1) },
               modifier = Modifier.testTag("nav_all_bikes"),
-              colors = navItemColors(),
-            )
-
-            NavigationBarItem(
-              selected = topLevelDest.hasRoute<ExploreRoute>(),
-              onClick = { navigateTab(ExploreRoute) },
-              icon = {
-                Icon(
-                  if (topLevelDest.hasRoute<ExploreRoute>()) Icons.Filled.Explore
-                  else Icons.Outlined.Explore,
-                  contentDescription = strings.navExplore,
-                )
-              },
-              label = { Text(strings.navExplore, maxLines = 1) },
-              modifier = Modifier.testTag("nav_explore"),
               colors = navItemColors(),
             )
 
@@ -293,6 +292,50 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
         }
       },
     ) { innerPadding ->
+      if (showImageUploadPrompt) {
+        AlertDialog(
+          onDismissRequest = { showImageUploadPrompt = false },
+          title = { Text(if (settings.language == AppLanguage.BN) "Image Upload" else "Image Upload") },
+          text = { Text(if (settings.language == AppLanguage.BN) "গোপন Image Manager খুলতে এগিয়ে যাও।" else "Continue to the protected image manager.") },
+          confirmButton = { TextButton(onClick = { showImageUploadPrompt = false; showImagePinDialog = true }) { Text(if (settings.language == AppLanguage.BN) "চালু করো" else "Continue") } },
+          dismissButton = { TextButton(onClick = { showImageUploadPrompt = false }) { Text(if (settings.language == AppLanguage.BN) "বাতিল" else "Cancel") } },
+        )
+      }
+      if (showImagePinDialog) {
+        AlertDialog(
+          onDismissRequest = { if (!pinChecking) { showImagePinDialog = false; imageManagerPin = ""; pinError = "" } },
+          title = { Text("Enter Image Manager PIN") },
+          text = {
+            androidx.compose.foundation.layout.Column {
+              OutlinedTextField(
+                value = imageManagerPin,
+                onValueChange = { imageManagerPin = it; pinError = "" },
+                label = { Text("PIN") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+              )
+              if (pinError.isNotBlank()) Text(pinError, color = androidx.compose.ui.graphics.Color(0xFFFF8A80))
+              if (pinChecking) androidx.compose.material3.CircularProgressIndicator()
+            }
+          },
+          confirmButton = {
+            TextButton(enabled = !pinChecking && imageManagerPin.length >= 8, onClick = {
+              scope.launch {
+                pinChecking = true
+                try {
+                  viewModel.verifyImageUploadPin(imageManagerPin)
+                  showImagePinDialog = false
+                  navController.navigate(BikeImageManagerRoute)
+                  imageManagerPin = ""
+                } catch (e: Exception) { pinError = e.message ?: "Invalid PIN" }
+                finally { pinChecking = false }
+              }
+            }) { Text("Unlock") }
+          },
+          dismissButton = { TextButton(onClick = { showImagePinDialog = false; imageManagerPin = ""; pinError = "" }) { Text("Cancel") } },
+        )
+      }
       NavHost(
         navController = navController,
         startDestination = HomeRoute,
@@ -316,6 +359,7 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
               }
             },
             onOpenModel = { id -> navController.navigate(ModelDetailRoute(id)) },
+            onAppTitleTap = { titleTapCount++; if (titleTapCount >= 5) { titleTapCount = 0; showImageUploadPrompt = true } },
             onToggleFavorite = { viewModel.toggleFavorite(it) },
             onToggleCompare = handleToggleCompare,
             onOpenBudgetFinder = { navController.navigate(BudgetFinderRoute) },
@@ -403,7 +447,6 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             onOpenGuides = { navController.navigate(GuidesRoute) },
             onOpenEncyclopedia = { navController.navigate(EncyclopediaRoute) },
             onOpenNotifications = { navController.navigate(NotificationsRoute) },
-            onOpenBikeImageManager = { navController.navigate(BikeImageManagerRoute) },
             onToggleLanguage = { viewModel.toggleLanguage() },
             onToggleNotifications = { viewModel.setNotificationsEnabled(it) },
             onSyncNow = { viewModel.syncNow() },
