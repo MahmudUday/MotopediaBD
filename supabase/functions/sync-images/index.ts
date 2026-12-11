@@ -5,8 +5,8 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const CRON_SECRET = Deno.env.get("PIPELINE_CRON_SECRET") ?? "";
 const BUCKET = "official-bike-images";
-const ALLOWED_LICENSES = new Set(["CC BY 3.0", "CC BY 4.0", "CC BY-SA 3.0", "CC BY-SA 4.0", "CC0 1.0"]);
-const MAX_BYTES = 3.2 * 1024 * 1024;
+const ALLOWED_LICENSES = new Set(["CC BY 1.0", "CC BY 2.0", "CC BY 2.5", "CC BY 3.0", "CC BY 4.0", "CC BY-SA 1.0", "CC BY-SA 2.0", "CC BY-SA 2.5", "CC BY-SA 3.0", "CC BY-SA 4.0", "CC0 1.0"]);
+const MAX_BYTES = 4.5 * 1024 * 1024;
 const BRAND_WORDS = new Set([
   "bajaj", "cfmoto", "hero", "honda", "kawasaki", "lifan",
   "royal", "enfield", "runner", "suzuki", "tvs", "walton", "yamaha",
@@ -48,9 +48,9 @@ async function discoverCommonsImage(model: { id: string; name: string }) {
   endpoint.searchParams.set("action", "query");
   endpoint.searchParams.set("format", "json");
   endpoint.searchParams.set("generator", "search");
-  endpoint.searchParams.set("gsrsearch", `filetype:bitmap "${model.name}"`);
+  endpoint.searchParams.set("gsrsearch", `filetype:bitmap "${model.name}" OR ${coreTokens.join(" ")}`);
   endpoint.searchParams.set("gsrnamespace", "6");
-  endpoint.searchParams.set("gsrlimit", "12");
+  endpoint.searchParams.set("gsrlimit", "30");
   endpoint.searchParams.set("prop", "imageinfo");
   endpoint.searchParams.set("iiprop", "url|extmetadata|size");
   endpoint.searchParams.set("iiurlwidth", "900");
@@ -76,10 +76,14 @@ async function discoverCommonsImage(model: { id: string; name: string }) {
   const candidates = pages.flatMap((page) => {
     const info = page.imageinfo?.[0];
     if (!info) return [];
-    const titleKey = compact(String(page.title ?? "").replace(/^File:/i, ""));
-    // Only accept file titles that identify the exact model code/name; no generic or merely same-brand images.
-    if (!titleKey.includes(key)) return [];
+    const title = String(page.title ?? "").replace(/^File:/i, "");
+    const titleKey = compact(title);
     const metadata = info.extmetadata ?? {};
+    const description = plain(metadata.ImageDescription?.value || metadata.ObjectName?.value || "");
+    const searchable = compact(title + " " + description);
+    // Require the distinctive model-family tokens, not merely the same manufacturer.
+    // This accepts harmless punctuation/spacing differences while rejecting generic brand photos.
+    if (!titleKey.includes(key) && !coreTokens.every((token) => searchable.includes(compact(token)))) return [];
     const license = plain(metadata.LicenseShortName?.value);
     const licenseUrl = plain(metadata.LicenseUrl?.value);
     const imageUrl = String(info.thumburl ?? info.url ?? "");
