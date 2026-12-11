@@ -122,7 +122,7 @@ jobs:
             exit 1
           fi
           "$APKSIGNER" verify --verbose --print-certs "$APK_PATH"
-          cp "$APK_PATH" "app/build/outputs/apk/release/MOTOPEDIA-BD-v1.0.15-release.apk"
+          cp "$APK_PATH" "app/build/outputs/apk/release/MOTOPEDIA-BD-v1.0.16-release.apk"
 
       - name: Clean Up Decoded Keystore
         if: ${{ always() && github.event_name != 'pull_request' }}
@@ -132,10 +132,23 @@ jobs:
         if: ${{ github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@v4
         with:
-          name: motopedia-bd-v1.0.15-release-apk
-          path: app/build/outputs/apk/release/MOTOPEDIA-BD-v1.0.15-release.apk
+          name: motopedia-bd-v1.0.16-release-apk
+          path: app/build/outputs/apk/release/MOTOPEDIA-BD-v1.0.16-release.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release for in-app updates
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.16
+          name: MotopediaBD v1.0.16
+          body: |
+            Signed Android release for MotopediaBD.
+            Download the APK asset and install it to update the app.
+          files: app/build/outputs/apk/release/MOTOPEDIA-BD-v1.0.16-release.apk
+          make_latest: true
+          overwrite_files: true
 
       - name: Upload Test & Build Reports on Failure
         if: ${{ failure() }}
