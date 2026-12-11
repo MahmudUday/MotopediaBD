@@ -6,7 +6,7 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const CRON_SECRET = Deno.env.get("PIPELINE_CRON_SECRET") ?? "";
 const BUCKET = "official-bike-images";
 const ALLOWED_LICENSES = new Set(["CC BY 3.0", "CC BY 4.0", "CC BY-SA 3.0", "CC BY-SA 4.0", "CC0 1.0"]);
-const MAX_BYTES = 4.5 * 1024 * 1024;
+const MAX_BYTES = 3.2 * 1024 * 1024;
 const BRAND_WORDS = new Set([
   "bajaj", "cfmoto", "hero", "honda", "kawasaki", "lifan",
   "royal", "enfield", "runner", "suzuki", "tvs", "walton", "yamaha",
@@ -15,6 +15,19 @@ const BRAND_WORDS = new Set([
 function plain(value: string | undefined): string {
   return (value ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ")
     .replace(/&#160;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+}
+
+function describeError(value: unknown): string {
+  if (value instanceof Error) return value.message;
+  if (typeof value === "string") return value;
+  if (value && typeof value === "object") {
+    const item = value as Record<string, unknown>;
+    const parts = ["message", "error", "statusCode", "code", "details", "hint"]
+      .map((key) => item[key] == null ? "" : String(item[key]))
+      .filter(Boolean);
+    return parts.length ? parts.join(" | ") : JSON.stringify(value);
+  }
+  return String(value);
 }
 
 function compact(value: string): string {
@@ -40,7 +53,7 @@ async function discoverCommonsImage(model: { id: string; name: string }) {
   endpoint.searchParams.set("gsrlimit", "12");
   endpoint.searchParams.set("prop", "imageinfo");
   endpoint.searchParams.set("iiprop", "url|extmetadata|size");
-  endpoint.searchParams.set("iiurlwidth", "1280");
+  endpoint.searchParams.set("iiurlwidth", "900");
   endpoint.searchParams.set("maxlag", "5");
 
   let response: Response | null = null;
@@ -155,7 +168,7 @@ Deno.serve(async (req) => {
       errors++;
       await db.from("pipeline_errors").insert({
         run_id: run.id, source_name: "Wikimedia Commons discovery",
-        error_message: `${model.name}: ${e instanceof Error ? e.message : JSON.stringify(e)}`,
+        error_message: `${model.name}: ${describeError(e)}`,
       });
     }
   }
@@ -210,7 +223,7 @@ Deno.serve(async (req) => {
       errors++;
       await db.from("pipeline_errors").insert({
         run_id: run.id, source_name: "Wikimedia Commons",
-        error_message: e instanceof Error ? e.message : JSON.stringify(e),
+        error_message: describeError(e),
       });
     }
   }
