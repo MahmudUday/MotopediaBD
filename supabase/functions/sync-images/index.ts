@@ -1,7 +1,7 @@
 // MOTOPEDIA BD — Mirror permission-approved Wikimedia images into public Supabase Storage.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
-const URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const CRON_SECRET = Deno.env.get("PIPELINE_CRON_SECRET") ?? "";
 const BUCKET = "official-bike-images";
@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const db = createClient(URL, SERVICE_KEY);
+  const db = createClient(SUPABASE_URL, SERVICE_KEY);
   const { data: run, error: runError } = await db.from("pipeline_runs")
     .insert({ job_name: "sync-images", status: "running" }).select("id").single();
   if (runError || !run) return Response.json({ error: "Could not start image pipeline" }, { status: 500 });
