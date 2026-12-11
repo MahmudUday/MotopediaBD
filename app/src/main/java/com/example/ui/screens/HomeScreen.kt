@@ -287,15 +287,13 @@ fun HomeScreen(
             icon = Icons.Filled.Calculate,
             onClick = onOpenBudgetFinder,
             modifier = Modifier.weight(1f).testTag("tool_budget_finder"),
-          
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),)
+          )
           QuickToolCard(
             title = strings.showroomDirectory,
             icon = Icons.Filled.Storefront,
             onClick = onOpenShowrooms,
             modifier = Modifier.weight(1f).testTag("tool_showrooms"),
-          
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),)
+          )
         }
         Spacer(modifier = Modifier.height(10.dp))
         Row(
@@ -307,15 +305,13 @@ fun HomeScreen(
             icon = Icons.Outlined.Build,
             onClick = onOpenGuides,
             modifier = Modifier.weight(1f).testTag("tool_guides"),
-          
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),)
+          )
           QuickToolCard(
             title = strings.techEncyclopedia,
             icon = Icons.AutoMirrored.Filled.MenuBook,
             onClick = onOpenEncyclopedia,
             modifier = Modifier.weight(1f).testTag("tool_encyclopedia"),
-          
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),)
+          )
         }
       }
     }
@@ -340,8 +336,7 @@ fun HomeScreen(
               onToggleFavorite = { onToggleFavorite(bike.model.id) },
               onToggleCompare = { onToggleCompare(bike.model.id) },
               modifier = Modifier.width(268.dp),
-            
-              elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),)
+            )
           }
         }
       }
@@ -386,8 +381,7 @@ fun HomeScreen(
             onClick = { onOpenModel(bike.model.id) },
             onToggleFavorite = { onToggleFavorite(bike.model.id) },
             onToggleCompare = { onToggleCompare(bike.model.id) },
-          
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),)
+          )
         }
       }
     }
@@ -420,8 +414,7 @@ private fun QuickToolCard(
   icon: ImageVector,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
-
-  elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
+) {
   Card(
     modifier = modifier.clickable(onClick = onClick),
     shape = RoundedCornerShape(16.dp),
