@@ -17,8 +17,8 @@ android {
     applicationId = "com.aistudio.motopediabd.krmxvp"
     minSdk = 24
     targetSdk = 36
-    versionCode = 4
-    versionName = "1.0.3"
+    versionCode = 5
+    versionName = "1.0.4"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -68,6 +68,28 @@ android {
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
+  }
+}
+
+// Download the open-license Racing Sans One display font before Android resource processing.
+val downloadRacingSansOneFont by tasks.registering {
+  val target = layout.projectDirectory.file("src/main/res/font/racing_sans_one.ttf")
+  outputs.file(target)
+  doLast {
+    val fontFile = target.asFile
+    if (!fontFile.exists() || fontFile.length() < 10000L) {
+      fontFile.parentFile.mkdirs()
+      java.net.URL("https://raw.githubusercontent.com/google/fonts/main/ofl/racingsansone/RacingSansOne-Regular.ttf")
+        .openStream().use { input ->
+          fontFile.outputStream().use { output -> input.copyTo(output) }
+        }
+    }
+  }
+}
+tasks.named("preBuild").configure { dependsOn(downloadRacingSansOneFont) }
+tasks.configureEach {
+  if (name == "processDebugResources" || name == "processReleaseResources") {
+    dependsOn(downloadRacingSansOneFont)
   }
 }
 
