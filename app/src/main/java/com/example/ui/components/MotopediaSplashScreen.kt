@@ -23,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -83,39 +85,69 @@ fun MotopediaSplashScreen(onFinished: () -> Unit) {
         val wheelRadius = 12.dp.toPx()
         val travelWidth = size.width + 220.dp.toPx()
         val x = -110.dp.toPx() + travelWidth * rideProgressValue
-        val centerY = size.height * 0.62f
+        val centerY = size.height * 0.68f
         fun point(dx: Float, dy: Float) = Offset(x + dx.dp.toPx(), centerY + dy.dp.toPx())
-        val white = Color(0xFFE9F0F4)
+        val metal = Color(0xFFE9F0F4)
         val accent = Color(0xFF58D7E8)
-        val rear = point(20f, 0f)
-        val front = point(82f, 0f)
-        val seat = point(39f, -25f)
-        val crank = point(49f, -1f)
-        val steering = point(68f, -24f)
+        val darkMetal = Color(0xFF89939C)
+        val rear = point(22f, 0f)
+        val front = point(94f, 0f)
+        val seatFront = point(48f, -31f)
+        val seatRear = point(30f, -31f)
+        val steering = point(77f, -29f)
+        val engine = point(59f, -9f)
 
-        drawLine(accent.copy(alpha = 0.18f), point(-28f, -4f), point(-7f, -4f), 2.dp.toPx())
-        drawLine(accent.copy(alpha = 0.10f), point(-48f, -4f), point(-34f, -4f), 2.dp.toPx())
+        // Soft motion trail
+        drawLine(accent.copy(alpha = 0.18f), point(-25f, -5f), point(-7f, -5f), 2.dp.toPx(), StrokeCap.Round)
+        drawLine(accent.copy(alpha = 0.10f), point(-45f, -5f), point(-32f, -5f), 2.dp.toPx(), StrokeCap.Round)
 
-        drawCircle(white, wheelRadius, rear, style = Stroke(width = 3.dp.toPx()))
-        drawCircle(white, wheelRadius, front, style = Stroke(width = 3.dp.toPx()))
-        drawCircle(accent, 2.dp.toPx(), rear)
-        drawCircle(accent, 2.dp.toPx(), front)
+        // Wheels and hubs
+        drawCircle(metal, wheelRadius, rear, style = Stroke(width = 3.dp.toPx()))
+        drawCircle(metal, wheelRadius, front, style = Stroke(width = 3.dp.toPx()))
+        drawCircle(accent, 2.5.dp.toPx(), rear)
+        drawCircle(accent, 2.5.dp.toPx(), front)
 
-        drawLine(white, rear, seat, 3.dp.toPx())
-        drawLine(white, seat, crank, 3.dp.toPx())
-        drawLine(accent, crank, rear, 3.dp.toPx())
-        drawLine(white, crank, steering, 3.dp.toPx())
-        drawLine(white, steering, front, 3.dp.toPx())
-        drawLine(accent, seat, steering, 3.dp.toPx())
-        drawLine(white, point(35f, -28f), point(49f, -28f), 3.dp.toPx())
-        drawLine(white, steering, point(74f, -34f), 2.5.dp.toPx())
-        drawLine(white, point(74f, -34f), point(80f, -33f), 2.5.dp.toPx())
-        drawLine(white, point(63f, -22f), point(68f, -8f), 2.dp.toPx())
-        drawLine(accent, point(43f, -1f), point(55f, -1f), 3.dp.toPx())
-        drawCircle(accent.copy(alpha = 0.9f), 3.dp.toPx(), point(49f, -1f))
+        // Rear swingarm, chassis and front fork
+        drawLine(darkMetal, rear, point(48f, -5f), 3.dp.toPx(), StrokeCap.Round)
+        drawLine(metal, rear, seatRear, 3.dp.toPx(), StrokeCap.Round)
+        drawLine(metal, seatRear, engine, 3.dp.toPx(), StrokeCap.Round)
+        drawLine(accent, engine, point(72f, -7f), 3.dp.toPx(), StrokeCap.Round)
+        drawLine(metal, point(72f, -7f), steering, 3.dp.toPx(), StrokeCap.Round)
+        drawLine(metal, steering, front, 3.dp.toPx(), StrokeCap.Round)
+        drawLine(darkMetal, point(39f, -25f), point(31f, -5f), 2.dp.toPx(), StrokeCap.Round)
+
+        // Seat
+        drawLine(metal, seatRear, seatFront, 4.dp.toPx(), StrokeCap.Round)
+        drawLine(darkMetal, point(27f, -34f), point(50f, -34f), 2.dp.toPx(), StrokeCap.Round)
+
+        // Fuel tank — unmistakable motorcycle silhouette
+        val tank = Path().apply {
+          moveTo(point(49f, -32f).x, point(49f, -32f).y)
+          quadraticTo(point(56f, -44f).x, point(56f, -44f).y, point(69f, -37f).x, point(69f, -37f).y)
+          lineTo(point(80f, -29f).x, point(80f, -29f).y)
+          lineTo(point(74f, -19f).x, point(74f, -19f).y)
+          lineTo(point(57f, -19f).x, point(57f, -19f).y)
+          close()
+        }
+        drawPath(tank, accent)
+
+        // Engine block, exhaust and rear suspension
+        drawRoundRect(
+          color = darkMetal,
+          topLeft = Offset(engine.x - 8.dp.toPx(), engine.y - 2.dp.toPx()),
+          size = Size(19.dp.toPx(), 15.dp.toPx()),
+          cornerRadius = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()),
+        )
+        drawLine(metal, point(45f, -2f), point(77f, 5f), 2.5.dp.toPx(), StrokeCap.Round)
+        drawLine(accent, point(35f, -27f), point(28f, -7f), 2.dp.toPx(), StrokeCap.Round)
+
+        // Handlebar, headlight and front mudguard
+        drawLine(metal, steering, point(83f, -39f), 2.5.dp.toPx(), StrokeCap.Round)
+        drawLine(metal, point(83f, -39f), point(91f, -38f), 2.5.dp.toPx(), StrokeCap.Round)
+        drawCircle(accent, 4.dp.toPx(), point(87f, -25f))
+        drawLine(darkMetal, point(84f, -9f), point(104f, -9f), 2.dp.toPx(), StrokeCap.Round)
       }
-
-      Spacer(Modifier.height(24.dp))
+      Spacer(Modifier.height(6.dp))
       Canvas(modifier = Modifier.fillMaxWidth(0.58f).height(2.dp)) {
         drawLine(
           color = Color(0xFF26343A),
