@@ -1,12 +1,84 @@
-// MOTOPEDIA BD — Mirror permission-approved Wikimedia images into public Supabase Storage.
+// MOTOPEDIA BD — Discover exact-model, permission-approved Wikimedia images and mirror them to Storage.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const CRON_SECRET = Deno.env.get("PIPELINE_CRON_SECRET") ?? "";
 const BUCKET = "official-bike-images";
-const ALLOWED_LICENSES = new Set(["CC BY-SA 3.0", "CC BY-SA 4.0", "CC0 1.0", "Public Domain"]);
+const ALLOWED_LICENSES = new Set(["CC BY-SA 3.0", "CC BY-SA 4.0", "CC0 1.0"]);
 const MAX_BYTES = 8 * 1024 * 1024;
+const BRAND_WORDS = new Set([
+  "bajaj", "cfmoto", "hero", "honda", "kawasaki", "lifan",
+  "royal", "enfield", "runner", "suzuki", "tvs", "walton", "yamaha",
+]);
+
+function plain(value: string | undefined): string {
+  return (value ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ")
+    .replace(/&#160;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+}
+
+function compact(value: string): string {
+  return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function exactModelKey(name: string): string {
+  return name.split(/\s+/).filter((word) => !BRAND_WORDS.has(word.toLowerCase()))
+    .join(" ").replace(/[^a-z0-9]/gi, "").toLowerCase();
+}
+
+async function discoverCommonsImage(model: { id: string; name: string }) {
+  const key = exactModelKey(model.name);
+  if (key.length < 4) return null;
+
+  const endpoint = new URL("https://commons.wikimedia.org/w/api.php");
+  endpoint.searchParams.set("action", "query");
+  endpoint.searchParams.set("format", "json");
+  endpoint.searchParams.set("generator", "search");
+  endpoint.searchParams.set("gsrsearch", `filetype:bitmap "${model.name}"`);
+  endpoint.searchParams.set("gsrnamespace", "6");
+  endpoint.searchParams.set("gsrlimit", "12");
+  endpoint.searchParams.set("prop", "imageinfo");
+  endpoint.searchParams.set("iiprop", "url|extmetadata|size");
+  endpoint.searchParams.set("iiurlwidth", "1600");
+
+  const response = await fetch(endpoint, {
+    headers: { "User-Agent": "MotopediaBD/1.0 (motorcycle image attribution and license verification)" },
+    signal: AbortSignal.timeout(18000),
+  });
+  if (!response.ok) throw new Error(`Wikimedia search HTTP ${response.status}`);
+  const payload = await response.json();
+  const pages = Object.values(payload.query?.pages ?? []) as Array<Record<string, any>>;
+
+  const candidates = pages.flatMap((page) => {
+    const info = page.imageinfo?.[0];
+    if (!info) return [];
+    const titleKey = compact(String(page.title ?? "").replace(/^File:/i, ""));
+    // Only accept file titles that identify the exact model code/name; no generic or merely same-brand images.
+    if (!titleKey.includes(key)) return [];
+    const metadata = info.extmetadata ?? {};
+    const license = plain(metadata.LicenseShortName?.value);
+    const licenseUrl = plain(metadata.LicenseUrl?.value);
+    const imageUrl = String(info.thumburl ?? info.url ?? "");
+    if (!ALLOWED_LICENSES.has(license) ||
+        !licenseUrl.startsWith("https://creativecommons.org/licenses/") ||
+        !imageUrl.startsWith("https://upload.wikimedia.org/") ||
+        Number(info.width ?? 0) < 900 || Number(info.height ?? 0) < 600) return [];
+    return [{
+      title: String(page.title),
+      imageUrl,
+      sourceUrl: `https://commons.wikimedia.org/wiki/${encodeURIComponent(String(page.title).replace(/ /g, "_"))}`,
+      license,
+      licenseUrl,
+      credit: plain(metadata.Artist?.value || metadata.Credit?.value || metadata.Attribution?.value) || "Wikimedia Commons contributor",
+      width: Number(info.width ?? 0),
+      height: Number(info.height ?? 0),
+    }];
+  });
+
+  candidates.sort((a, b) => (b.width * b.height) - (a.width * a.height));
+  return candidates[0] ?? null;
+}
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
@@ -21,21 +93,73 @@ Deno.serve(async (req) => {
     .insert({ job_name: "sync-images", status: "running" }).select("id").single();
   if (runError || !run) return Response.json({ error: "Could not start image pipeline" }, { status: 500 });
 
-  let checked = 0, uploaded = 0, skipped = 0, errors = 0;
+  let checked = 0, discovered = 0, uploaded = 0, skipped = 0, errors = 0;
+  const { data: models, error: modelsError } = await db.from("models").select("id,name").order("name").limit(100);
+  const { data: imageRows, error: imagesError } = await db.from("model_images")
+    .select("id,model_id,image_url,original_image_url").limit(500);
+  if (modelsError || imagesError) {
+    await db.from("pipeline_runs").update({ status: "failed", errors_count: 1, finished_at: new Date().toISOString() }).eq("id", run.id);
+    return Response.json({ error: modelsError?.message ?? imagesError?.message }, { status: 500 });
+  }
+
+  const rowsByModel = new Map<string, Array<{ id: string; model_id: string; image_url: string | null; original_image_url: string | null }>>();
+  for (const row of imageRows ?? []) {
+    const list = rowsByModel.get(row.model_id) ?? [];
+    list.push(row);
+    rowsByModel.set(row.model_id, list);
+  }
+
+  // Discover only models without a working image. Exact title matching prevents wrong-model substitutions.
+  for (const model of models ?? []) {
+    const existing = rowsByModel.get(model.id) ?? [];
+    if (existing.some((row) => !!row.image_url)) continue;
+    try {
+      const candidate = await discoverCommonsImage({ id: model.id, name: model.name });
+      if (!candidate) { skipped++; continue; }
+      const payload = {
+        model_id: model.id,
+        source_name: "Wikimedia Commons",
+        source_url: candidate.sourceUrl,
+        original_image_url: candidate.imageUrl,
+        content_license: candidate.license,
+        permission_url: candidate.licenseUrl,
+        credit_name: candidate.credit,
+        permission_status: "verified",
+        verification_status: "verified",
+        reuse_allowed: true,
+        discovered_at: new Date().toISOString(),
+        verified_at: new Date().toISOString(),
+        sort_order: 0,
+      };
+      const existingWithoutImage = existing.find((row) => !row.image_url);
+      const write = existingWithoutImage
+        ? await db.from("model_images").update(payload).eq("id", existingWithoutImage.id)
+        : await db.from("model_images").insert({ id: `commons_${model.id}`, ...payload });
+      if (write.error) throw write.error;
+      discovered++;
+    } catch (e) {
+      errors++;
+      await db.from("pipeline_errors").insert({
+        run_id: run.id, source_name: "Wikimedia Commons discovery",
+        error_message: `${model.name}: ${e instanceof Error ? e.message : String(e)}`,
+      });
+    }
+  }
+
   const { data: rows, error } = await db.from("model_images")
     .select("id,model_id,original_image_url,content_license,permission_url,reuse_allowed,credit_name,permission_status")
-    .is("image_url", null).not("original_image_url", "is", null).eq("reuse_allowed", true).limit(100);
+    .is("image_url", null).not("original_image_url", "is", null).eq("reuse_allowed", true).limit(150);
 
   if (error) {
-    await db.from("pipeline_runs").update({ status: "failed", errors_count: 1, finished_at: new Date().toISOString() }).eq("id", run.id);
-    return Response.json({ error: error.message }, { status: 500 });
+    await db.from("pipeline_runs").update({ status: "failed", errors_count: errors + 1, finished_at: new Date().toISOString() }).eq("id", run.id);
+    return Response.json({ error: error.message, discovered }, { status: 500 });
   }
 
   for (const row of rows ?? []) {
     checked++;
     try {
       if (!ALLOWED_LICENSES.has((row.content_license ?? "").trim()) ||
-          !(row.permission_url ?? "").startsWith("https://creativecommons.org/") ||
+          !(row.permission_url ?? "").startsWith("https://creativecommons.org/licenses/") ||
           !["verified", "editorial_permitted"].includes(row.permission_status ?? "")) {
         skipped++;
         continue;
@@ -81,5 +205,5 @@ Deno.serve(async (req) => {
   await db.from("pipeline_runs").update({
     status, errors_count: errors, finished_at: new Date().toISOString(),
   }).eq("id", run.id);
-  return Response.json({ status, checked, uploaded, skipped, errors });
+  return Response.json({ status, modelsChecked: models?.length ?? 0, discovered, checked, uploaded, skipped, errors });
 });
