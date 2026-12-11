@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.animation.core.Animatable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,6 +40,8 @@ fun MotopediaSplashScreen(onFinished: () -> Unit) {
     )
     onFinished()
   }
+
+  val rideProgressValue = rideProgress.value
 
   Box(
     modifier = Modifier.fillMaxSize().background(Color(0xFF050607)),
@@ -81,7 +82,7 @@ fun MotopediaSplashScreen(onFinished: () -> Unit) {
       Canvas(modifier = Modifier.fillMaxWidth().height(112.dp)) {
         val wheelRadius = 12.dp.toPx()
         val travelWidth = size.width + 220.dp.toPx()
-        val x = -110.dp.toPx() + travelWidth * rideProgress
+        val x = -110.dp.toPx() + travelWidth * rideProgressValue
         val centerY = size.height * 0.62f
         fun point(dx: Float, dy: Float) = Offset(x + dx.dp.toPx(), centerY + dy.dp.toPx())
         val white = Color(0xFFE9F0F4)
@@ -125,7 +126,7 @@ fun MotopediaSplashScreen(onFinished: () -> Unit) {
         drawLine(
           color = Color(0xFF58D7E8),
           start = Offset.Zero,
-          end = Offset(size.width * rideProgress, 0f),
+          end = Offset(size.width * rideProgressValue, 0f),
           strokeWidth = size.height,
         )
       }
