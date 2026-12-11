@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CloudSync
@@ -89,6 +90,7 @@ fun MoreHubScreen(
   onOpenGuides: () -> Unit,
   onOpenEncyclopedia: () -> Unit,
   onOpenNotifications: () -> Unit,
+  onOpenBikeImageManager: () -> Unit,
   onToggleLanguage: () -> Unit,
   onToggleNotifications: (Boolean) -> Unit,
   onSyncNow: () -> Unit,
@@ -170,6 +172,16 @@ fun MoreHubScreen(
         subtitle = if (isBn) "${unreadNotifications}টি অপঠিত অ্যালার্ট" else "$unreadNotifications unread price & launch alerts",
         onClick = onOpenNotifications,
         modifier = Modifier.testTag("more_notifications"),
+      )
+    }
+
+    item {
+      MoreMenuCard(
+        icon = Icons.Filled.AddPhotoAlternate,
+        title = if (isBn) "বাইকের ছবি যোগ করুন" else "Add Bike Image",
+        subtitle = if (isBn) "গ্যালারি থেকে ছবি দিয়ে Cloud Database আপডেট করো" else "Upload a missing bike photo to the shared cloud catalogue",
+        onClick = onOpenBikeImageManager,
+        modifier = Modifier.testTag("more_add_bike_image"),
       )
     }
 
