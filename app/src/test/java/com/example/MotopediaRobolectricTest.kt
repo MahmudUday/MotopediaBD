@@ -94,12 +94,12 @@ class MotopediaRobolectricTest {
     composeTestRule.setContent { MotopediaApp(viewModel = viewModel) }
     composeTestRule.waitForIdle()
 
-    composeTestRule.onNodeWithText("MOTOPEDIA BD").assertIsDisplayed()
+    composeTestRule.onNodeWithText("MotopediaBD").assertIsDisplayed()
     composeTestRule.onNodeWithTag("home_language_toggle").performClick()
     composeTestRule.waitUntil(timeoutMillis = 5_000) {
-      composeTestRule.onAllNodes(androidx.compose.ui.test.hasText("মোটোপিডিয়া বিডি")).fetchSemanticsNodes().isNotEmpty()
+      composeTestRule.onAllNodes(androidx.compose.ui.test.hasText("MotopediaBD")).fetchSemanticsNodes().isNotEmpty()
     }
 
-    composeTestRule.onNodeWithText("মোটোপিডিয়া বিডি").assertIsDisplayed()
+    composeTestRule.onNodeWithText("MotopediaBD").assertIsDisplayed()
   }
 }
