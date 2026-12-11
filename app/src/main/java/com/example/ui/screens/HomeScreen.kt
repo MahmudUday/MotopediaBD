@@ -211,16 +211,12 @@ fun HomeScreen(
           Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
               StatPill(
-                label =
-                  if (language == AppLanguage.BN)
-                    "${formatSimpleNumber(bikes.size, language)} মডেল"
-                  else "${bikes.size} Models",
+                label = if (language == AppLanguage.BN) "মোট " + formatSimpleNumber(bikes.size, language) + "টি বাইক" else "TOTAL " + bikes.size + " BIKES",
+                modifier = Modifier.weight(1f),
               )
               StatPill(
-                label =
-                  if (language == AppLanguage.BN)
-                    "${formatSimpleNumber(bikes.sumOf { it.variants.size }, language)} ভ্যারিয়েন্ট"
-                  else "${bikes.sumOf { it.variants.size }} Variants",
+                label = if (language == AppLanguage.BN) "মোট " + formatSimpleNumber(bikes.sumOf { it.variants.size }, language) + "টি ভ্যারিয়েন্ট" else "TOTAL " + bikes.sumOf { it.variants.size } + " VARIANTS",
+                modifier = Modifier.weight(1f),
               )
             }
 
@@ -378,18 +374,22 @@ fun HomeScreen(
 }
 
 @Composable
-private fun StatPill(label: String) {
+private fun StatPill(label: String, modifier: Modifier = Modifier) {
   Surface(
-    shape = RoundedCornerShape(50),
-    color = GraphiteElevated.copy(alpha = 0.85f),
-    border = BorderStroke(0.5.dp, GraphiteBorder),
+    modifier = modifier.height(42.dp),
+    shape = RoundedCornerShape(12.dp),
+    color = GraphiteElevated.copy(alpha = 0.92f),
+    border = BorderStroke(0.8.dp, GraphiteBorder),
   ) {
-    Text(
-      text = label,
-      style = MaterialTheme.typography.labelSmall,
-      color = IceAccent,
-      modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-    )
+    Box(contentAlignment = Alignment.Center) {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+        color = IceAccent,
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+        maxLines = 1,
+      )
+    }
   }
 }
 
