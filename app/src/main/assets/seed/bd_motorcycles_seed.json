@@ -2156,7 +2156,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-28T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_r15m_silver",
@@ -2204,7 +2204,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-28T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_fzs_v3_abs",
@@ -2245,7 +2245,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-28T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_fzs_v3_deluxe",
@@ -2287,7 +2287,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-28T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_mt15_v2_std",
@@ -2332,7 +2332,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-25T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_classic350_single",
@@ -2373,7 +2373,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-01T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_classic350_dual",
@@ -2414,7 +2414,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-01T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_hunter350_retro",
@@ -2455,7 +2455,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-01T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_hunter350_metro",
@@ -2496,7 +2496,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-01T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_gixxer_sf_fi",
@@ -2537,7 +2537,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-20T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_gsxr150_abs",
@@ -2580,7 +2580,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-22T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_n160_single",
@@ -2621,7 +2621,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-29T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_n160_dual",
@@ -2662,7 +2662,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-29T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_pulsar150_sd",
@@ -2700,7 +2700,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-18T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_pulsar150_td",
@@ -2741,7 +2741,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-18T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_rtr160_4v_sd",
@@ -2779,7 +2779,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-24T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_rtr160_4v_abs",
@@ -2822,7 +2822,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-24T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_raider_125_std",
@@ -2862,7 +2862,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-20T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_hornet2_abs",
@@ -2905,7 +2905,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-22T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_cbr150r_abs",
@@ -2949,7 +2949,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-15T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_sp125_disc",
@@ -2989,7 +2989,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-12T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_thriller160_4v_pro",
@@ -3031,7 +3031,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-19T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_kpr165_fi",
@@ -3072,7 +3072,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-10T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_bolt165_std",
@@ -3112,7 +3112,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-05T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_takyon100_std",
@@ -3152,7 +3152,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-08T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_cfmoto_300nk_std",
@@ -3197,7 +3197,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-30T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_apache_rtr310_std",
@@ -3243,7 +3243,7 @@
       "verification_status": "verified",
       "verified_at": "2026-11-26T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_hornet160r_disc",
@@ -3281,7 +3281,7 @@
       "verification_status": "verified",
       "verified_at": "2026-10-15T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_discover135_std",
@@ -3319,7 +3319,7 @@
       "verification_status": "verified",
       "verified_at": "2026-10-10T00:00:00+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_cb150r_exmotion_grey",
@@ -3366,7 +3366,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:57:19.746246+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:19.746246+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_klx150bf_grey",
@@ -3412,7 +3412,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:57:29.507918+00:00",
       "created_at": "2026-12-10T09:31:04.294812+00:00",
-      "updated_at": "2026-12-11T13:57:29.507918+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "honda-nx200-standard",
@@ -3459,7 +3459,7 @@
         "PGM-FI"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "honda-sp160-standard",
@@ -3507,7 +3507,7 @@
         "Hazard switch"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "honda-xblade-160-standard",
@@ -3556,7 +3556,7 @@
         "Fuel indicator"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "honda-livo-110-standard",
@@ -3601,7 +3601,7 @@
         "Long comfortable seat"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "honda-dream-110-standard",
@@ -3645,7 +3645,7 @@
         "Self and kick start"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "honda-shine-100-standard",
@@ -3689,7 +3689,7 @@
         "Self and kick start"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "honda-shine-100-dx-standard",
@@ -3734,7 +3734,7 @@
         "Self and kick start"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "honda-dio-standard",
@@ -3778,7 +3778,7 @@
         "Automatic twist-and-go transmission"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "suzuki-v-strom-sx-250-standard",
@@ -3816,7 +3816,7 @@
       "instrument_cluster": "Full LCD digital console",
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "suzuki-gixxer-250-standard",
@@ -3854,7 +3854,7 @@
       "instrument_cluster": "Digital instrument cluster",
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "suzuki-gixxer-sf-250-standard",
@@ -3892,7 +3892,7 @@
       "instrument_cluster": "Digital speedometer",
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "suzuki-gixxer-monotone-standard",
@@ -3930,7 +3930,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "suzuki-gixxer-classic-matt-standard",
@@ -3968,7 +3968,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "suzuki-access-125-standard",
@@ -4013,7 +4013,7 @@
         "Tubeless tyres"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "suzuki-hayate-ep-standard",
@@ -4023,35 +4023,42 @@
       "is_default": true,
       "price_bdt": 121950,
       "availability_status": "current",
-      "displacement_cc": 110,
+      "displacement_cc": 113,
       "source_url": "https://images.autox.com/uploads/bikes/brochure/2017/05/2017-Suzuki-Hayate-EP-brochure.pdf",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:24.752035+00:00",
-      "engine_type": "4-stroke, 1-cylinder, air-cooled, SOHC, 2-valve",
+      "verified_at": "2026-12-11T14:01:33.866085+00:00",
+      "engine_type": "4-stroke, single-cylinder, SOHC, 2-valve",
       "max_power": "8.7 PS @ 7500 rpm",
       "max_torque": "9.3 Nm @ 5000 rpm",
       "cooling_system": "Air cooled",
       "fuel_system": "Carburetor",
-      "transmission": null,
+      "transmission": "4-speed manual",
       "clutch_type": "Wet multi-plate",
-      "abs_type": "No ABS listed by manufacturer",
+      "abs_type": "No ABS",
       "braking_front": "Drum",
       "braking_rear": "Drum",
-      "front_suspension": null,
-      "rear_suspension": null,
-      "front_tire": null,
-      "rear_tire": null,
-      "kerb_weight_kg": null,
-      "fuel_capacity_l": null,
-      "seat_height_mm": null,
-      "ground_clearance_mm": null,
-      "claimed_mileage_kmpl": "85 km/L (manufacturer claim)",
-      "top_speed_kmph": null,
-      "lighting": null,
-      "instrument_cluster": null,
-      "features": [],
+      "front_suspension": "Telescopic fork",
+      "rear_suspension": "Dual 5-step adjustable shock absorbers",
+      "front_tire": "70/100-17 tubeless",
+      "rear_tire": "80/100-17 tubeless",
+      "kerb_weight_kg": 107,
+      "fuel_capacity_l": 10,
+      "seat_height_mm": 795,
+      "ground_clearance_mm": 165,
+      "claimed_mileage_kmpl": "50–55 km/l (BikeBD estimate; varies by riding)",
+      "top_speed_kmph": "80 km/h (BikeBD listing)",
+      "lighting": "12V 35/35W halogen headlamp",
+      "instrument_cluster": "Analogue speedometer and odometer",
+      "features": [
+        "Super Sleek piston",
+        "Low-friction piston rings",
+        "Tubeless tyres",
+        "Long comfortable seat",
+        "5-step adjustable rear suspension",
+        "Maintenance-free battery"
+      ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:01:33.866085+00:00"
     },
     {
       "id": "suzuki-gsx-125-standard",
@@ -4089,7 +4096,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "yamaha-r15m-standard",
@@ -4136,7 +4143,7 @@
         "6-speed transmission"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "yamaha-fz-x-standard",
@@ -4182,7 +4189,7 @@
         "Wider dual-purpose tyres"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "yamaha-fzs-fi-v4-standard",
@@ -4227,7 +4234,7 @@
         "Single-channel ABS"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "yamaha-aerox-155-standard",
@@ -4240,21 +4247,21 @@
       "displacement_cc": 155,
       "source_url": "https://www.yamahabd.com/products/yamaha-aerox-155/",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:31.45314+00:00",
+      "verified_at": "2026-12-11T14:00:46.887224+00:00",
       "engine_type": "Liquid-cooled, 4-stroke, SOHC, 4-valve",
-      "max_power": "11.0 kW (15.0 PS) @ 8000 rpm",
+      "max_power": "15.0 PS @ 8000 rpm",
       "max_torque": "13.9 Nm @ 6500 rpm",
       "cooling_system": "Liquid cooled",
       "fuel_system": "Fuel injection",
       "transmission": "V-belt automatic",
-      "clutch_type": "Automatic centrifugal clutch",
-      "abs_type": "ABS",
-      "braking_front": null,
-      "braking_rear": null,
-      "front_suspension": null,
-      "rear_suspension": null,
-      "front_tire": null,
-      "rear_tire": null,
+      "clutch_type": "Dry centrifugal automatic clutch",
+      "abs_type": "Single-channel ABS",
+      "braking_front": "230 mm disc with ABS",
+      "braking_rear": "Drum brake",
+      "front_suspension": "Telescopic fork",
+      "rear_suspension": "Unit swing",
+      "front_tire": "110/80-14",
+      "rear_tire": "140/70-14",
       "kerb_weight_kg": null,
       "fuel_capacity_l": null,
       "seat_height_mm": null,
@@ -4262,10 +4269,18 @@
       "claimed_mileage_kmpl": null,
       "top_speed_kmph": null,
       "lighting": "LED headlamp",
-      "instrument_cluster": null,
-      "features": [],
+      "instrument_cluster": "Digital instrument panel with Y-Connect",
+      "features": [
+        "Liquid-cooled 4-valve Blue Core engine",
+        "Fuel injection with ABS",
+        "Automatic Stop & Start System",
+        "Smart Motor Generator (SMG)",
+        "Bluetooth connectivity with Y-Connect",
+        "24.5 L under-seat storage",
+        "LED headlamp"
+      ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:00:46.887224+00:00"
     },
     {
       "id": "yamaha-fazer-fi-v2-standard",
@@ -4276,16 +4291,16 @@
       "price_bdt": 280000,
       "availability_status": "current",
       "displacement_cc": 149,
-      "source_url": "https://www.yamahabd.com/news/bike-price-in-bangladesh/",
+      "source_url": "https://www.yamahabd.com/products/yamaha-fazer-fi-v2/",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:33.527283+00:00",
+      "verified_at": "2026-12-11T14:00:49.008672+00:00",
       "engine_type": "Air-cooled, 4-stroke, SOHC, 2-valve",
-      "max_power": "9.7 kW (13.2 PS) @ 8000 rpm",
+      "max_power": "13.2 PS @ 8000 rpm",
       "max_torque": "12.8 Nm @ 6000 rpm",
       "cooling_system": "Air cooled",
       "fuel_system": "Fuel injection",
       "transmission": "5-speed constant mesh",
-      "clutch_type": "Wet, multiple-disc",
+      "clutch_type": "Wet multiple-disc",
       "abs_type": "No ABS listed by manufacturer",
       "braking_front": null,
       "braking_rear": null,
@@ -4299,11 +4314,17 @@
       "ground_clearance_mm": null,
       "claimed_mileage_kmpl": "45+ km/l (Yamaha BD guide)",
       "top_speed_kmph": null,
-      "lighting": "12V 35/35W headlamp",
+      "lighting": "12V 35W/35W halogen headlamp",
       "instrument_cluster": null,
-      "features": [],
+      "features": [
+        "Fuel-injection engine",
+        "Blue Core technology",
+        "Comfortable split seat",
+        "13-litre fuel tank",
+        "5-speed constant-mesh transmission"
+      ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:00:49.008672+00:00"
     },
     {
       "id": "hero-xpulse-200-4v-standard",
@@ -4350,7 +4371,7 @@
         "LED lighting"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "hero-xtreme-125r-standard",
@@ -4361,9 +4382,9 @@
       "price_bdt": 175000,
       "availability_status": "current",
       "displacement_cc": 125,
-      "source_url": "https://www.heromotocorp.com/en-bd/products/executive/xtreme-125r.html",
+      "source_url": "https://www.heromotocorp.com/en-in/products/motorcycles/xtreme-125r",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:50:49.775845+00:00",
+      "verified_at": "2026-12-11T14:03:13.420082+00:00",
       "engine_type": "Air-cooled, 4-stroke, single-cylinder",
       "max_power": "11.4 BHP @ 8250 rpm",
       "max_torque": "10.5 Nm @ 6500 rpm",
@@ -4382,7 +4403,7 @@
       "fuel_capacity_l": 10,
       "seat_height_mm": 794,
       "ground_clearance_mm": 180,
-      "claimed_mileage_kmpl": "66 km/l (WMTC, BS-VI)",
+      "claimed_mileage_kmpl": "63 km/l (WMTC-BS VI, Hero published)",
       "top_speed_kmph": null,
       "lighting": "All-LED lighting",
       "instrument_cluster": null,
@@ -4395,7 +4416,7 @@
         "i3S start-stop system"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:03:13.420082+00:00"
     },
     {
       "id": "hero-glamour-x-125-standard",
@@ -4439,7 +4460,7 @@
         "Wet multi-plate clutch"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "hero-splendor-plus-xtec-2-0-standard",
@@ -4487,7 +4508,7 @@
         "Side-stand indicator"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "hero-hf-deluxe-standard",
@@ -4500,7 +4521,7 @@
       "displacement_cc": 97,
       "source_url": "https://www.heromotocorp.com/en-bd/products/commuter/hf-deluxe-new.html",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:44.175322+00:00",
+      "verified_at": "2026-12-11T14:03:10.971324+00:00",
       "engine_type": "Air-cooled, 4-stroke single-cylinder OHC",
       "max_power": "6.15 kW (8.36 PS) @ 8000 rpm",
       "max_torque": "8.05 Nm @ 5000 rpm",
@@ -4519,7 +4540,7 @@
       "fuel_capacity_l": 9.5,
       "seat_height_mm": 805,
       "ground_clearance_mm": 165,
-      "claimed_mileage_kmpl": null,
+      "claimed_mileage_kmpl": "68 km/l (ARAI-tested, Hero published)",
       "top_speed_kmph": null,
       "lighting": "12V 35W/35W halogen headlamp",
       "instrument_cluster": "Digital speedometer",
@@ -4530,7 +4551,7 @@
         "Alloy wheels"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:03:10.971324+00:00"
     },
     {
       "id": "hero-hunk-150r-standard",
@@ -4568,7 +4589,7 @@
       "instrument_cluster": "Inverted LCD console",
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "hero-karizma-xmr-210-standard",
@@ -4606,7 +4627,7 @@
       "instrument_cluster": "LCD instrument cluster with turn-by-turn navigation",
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "hero-xoom-125r-fi-standard",
@@ -4655,7 +4676,7 @@
         "Large under-seat storage"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "hero-xtreme-160r-4v-standard",
@@ -4668,32 +4689,41 @@
       "displacement_cc": 163,
       "source_url": "https://www.heromotocorp.com/en-bd/products/premium/xtreme-160r-4v.html",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T09:26:55.090026+00:00",
-      "engine_type": "4-stroke, air-oil-cooled, 4-valve single-cylinder",
-      "max_power": "16.9 PS (12.4 kW) @ 8500 rpm",
+      "verified_at": "2026-12-11T14:03:15.885545+00:00",
+      "engine_type": "4-stroke, 4-valve, single-cylinder air-oil cooled",
+      "max_power": "16.9 PS @ 8500 rpm",
       "max_torque": "14.6 Nm @ 6500 rpm",
       "cooling_system": "Air-oil cooled",
       "fuel_system": "Fuel injection",
       "transmission": "5-speed constant mesh",
-      "clutch_type": "Multi-plate wet clutch",
+      "clutch_type": "Wet multi-plate",
       "abs_type": "Dual-channel ABS",
       "braking_front": "276 mm petal disc",
       "braking_rear": "220 mm petal disc",
-      "front_suspension": "37 mm KYB USD fork",
+      "front_suspension": "37 mm KYB upside-down fork",
       "rear_suspension": "7-step adjustable monoshock",
       "front_tire": "100/80-17 tubeless",
-      "rear_tire": "130/70 R17 tubeless",
-      "kerb_weight_kg": 146,
+      "rear_tire": "130/70-R17 tubeless",
+      "kerb_weight_kg": 149,
       "fuel_capacity_l": 12,
-      "seat_height_mm": 795,
+      "seat_height_mm": 805,
       "ground_clearance_mm": 165,
-      "claimed_mileage_kmpl": null,
+      "claimed_mileage_kmpl": "40–48 km/l (reported range in Hero Bangladesh blog; varies with use)",
       "top_speed_kmph": null,
-      "lighting": "LED headlamp, position lamp, tail lamp and winkers",
-      "instrument_cluster": "Full digital LCD with Bluetooth and turn-by-turn navigation",
-      "features": [],
+      "lighting": "LED headlamp, position lamps, tail lamp and winkers",
+      "instrument_cluster": "Multi-colour LCD instrument cluster",
+      "features": [
+        "Oil-cooled 4-valve engine",
+        "37 mm KYB USD front fork",
+        "7-step adjustable rear monoshock",
+        "Dual-channel ABS",
+        "3 riding modes",
+        "Multi-colour LCD meter",
+        "LED lighting",
+        "USB Type-C charger"
+      ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:03:15.885545+00:00"
     },
     {
       "id": "tvs-apache-rtr-160-2v-refresh-standard",
@@ -4738,7 +4768,7 @@
         "Tubeless tyres"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "tvs-ntorq-125-re-standard",
@@ -4751,15 +4781,15 @@
       "displacement_cc": 125,
       "source_url": "https://bangladesh.tvsmotor.com/en/p/our-products/ntorq-125-re-bd",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:29.120104+00:00",
-      "engine_type": "Single-cylinder, 4-stroke, SI, air-cooled, 3-valve",
-      "max_power": "6.9 kW @ 7500 rpm",
+      "verified_at": "2026-12-11T14:01:40.635777+00:00",
+      "engine_type": "Single-cylinder, 4-stroke, SI, air-cooled, fuel-injected 3-valve",
+      "max_power": "6.9 kW @ 7000 rpm",
       "max_torque": "10.5 Nm @ 5500 rpm",
       "cooling_system": "Air cooled",
-      "fuel_system": null,
+      "fuel_system": "Fuel injection",
       "transmission": "CVT automatic",
       "clutch_type": "Automatic centrifugal clutch",
-      "abs_type": "No ABS listed by manufacturer",
+      "abs_type": "Synchronized Braking Technology (SBT)",
       "braking_front": "220 mm disc with SBT",
       "braking_rear": "130 mm drum",
       "front_suspension": "Telescopic suspension with hydraulic dampers",
@@ -4770,13 +4800,22 @@
       "fuel_capacity_l": 5,
       "seat_height_mm": null,
       "ground_clearance_mm": 155,
-      "claimed_mileage_kmpl": null,
-      "top_speed_kmph": null,
-      "lighting": "LED headlamp",
-      "instrument_cluster": "Fully digital console with SmartXconnect",
-      "features": [],
+      "claimed_mileage_kmpl": "50 km/l (Motorcycle.com.bd listing)",
+      "top_speed_kmph": "95 km/h (TVS Race Edition brochure)",
+      "lighting": "LED headlamp and signature LED tail lamp",
+      "instrument_cluster": "Fully digital SmartXonnect console with 60+ connected features",
+      "features": [
+        "3-valve fuel-injected engine",
+        "SmartXonnect Bluetooth connectivity",
+        "60+ connected features",
+        "Race-inspired decals",
+        "LED headlamp",
+        "Signature T-shaped rear lamp",
+        "220 mm front disc with SBT",
+        "Automatic centrifugal clutch"
+      ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:01:40.635777+00:00"
     },
     {
       "id": "tvs-apache-rtr-200-4v-standard",
@@ -4814,7 +4853,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "tvs-stryker-125-standard",
@@ -4825,34 +4864,43 @@
       "price_bdt": 144999,
       "availability_status": "current",
       "displacement_cc": 125,
-      "source_url": "https://www.tvsmotor.com/api/ib/DownloadPDF/Stryker-125?ItemId=98f0042d-56eb-4925-9da0-6efbaa09e9a8",
+      "source_url": "https://tvssalespoint.com/stryker-125-cc/",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:26.946744+00:00",
-      "engine_type": "Single-cylinder, 4-stroke, air-cooled, SOHC, SI",
-      "max_power": "8.1 kW (11.01 PS) @ 8000 rpm",
-      "max_torque": "10.8 Nm @ 5500 rpm",
+      "verified_at": "2026-12-11T14:01:42.719792+00:00",
+      "engine_type": "Single-cylinder, 4-stroke, air-cooled SOHC SI engine",
+      "max_power": "11.01 PS @ 8000 rpm",
+      "max_torque": "10.8 Nm @ 6000 rpm",
       "cooling_system": "Air cooled",
       "fuel_system": null,
       "transmission": "4-speed constant mesh",
-      "clutch_type": "Wet multi-plate clutch",
+      "clutch_type": "Wet multi-plate",
       "abs_type": "No ABS listed by manufacturer",
-      "braking_front": "240 mm disc",
+      "braking_front": "240 mm petal disc",
       "braking_rear": "130 mm drum",
-      "front_suspension": "Telescopic oil-damped",
+      "front_suspension": "Telescopic oil-damped fork",
       "rear_suspension": "Dual spring suspension",
       "front_tire": "2.75 x 17 tubeless",
       "rear_tire": "90/90-17 tubeless",
       "kerb_weight_kg": 117,
-      "fuel_capacity_l": 10,
+      "fuel_capacity_l": 14.5,
       "seat_height_mm": null,
       "ground_clearance_mm": null,
-      "claimed_mileage_kmpl": null,
-      "top_speed_kmph": null,
-      "lighting": null,
-      "instrument_cluster": null,
-      "features": [],
+      "claimed_mileage_kmpl": "67 km/l (simulated testing claim, TVS Sales Point)",
+      "top_speed_kmph": "100 km/h (TVS Sales Point listing)",
+      "lighting": "DC headlamp; LED tail lamp",
+      "instrument_cluster": "Fully digital backlit speedometer with LED indicators",
+      "features": [
+        "Ecothrust engine",
+        "USB charging port",
+        "Comfortable series-spring suspension",
+        "240 mm roto-petal front disc",
+        "Tubeless tyres",
+        "LED tail lamp",
+        "Digital backlit speedometer",
+        "Bike locator keys"
+      ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:01:42.719792+00:00"
     },
     {
       "id": "tvs-xl100-comfort-standard",
@@ -4865,32 +4913,39 @@
       "displacement_cc": 100,
       "source_url": "https://www.tvsmotor.com/en/np/our-products/tvs-xl-100-comfort",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:29.120104+00:00",
-      "engine_type": "4-stroke, single-cylinder",
-      "max_power": "3.2 kW @ 6000 rpm",
+      "verified_at": "2026-12-11T14:02:11.906826+00:00",
+      "engine_type": "4-stroke, single-cylinder, air-cooled SI engine",
+      "max_power": "3.2 kW (4.4 PS) @ 6000 rpm",
       "max_torque": "6.5 Nm @ 3500 rpm",
-      "cooling_system": null,
-      "fuel_system": null,
-      "transmission": null,
-      "clutch_type": "Automatic centrifugal clutch",
-      "abs_type": "No ABS listed by manufacturer",
+      "cooling_system": "Air cooled",
+      "fuel_system": "Carburetor",
+      "transmission": "Single-speed gearbox",
+      "clutch_type": "Centrifugal wet type",
+      "abs_type": "Synchronized Braking Technology (SBT)",
       "braking_front": "80 mm drum",
       "braking_rear": "110 mm drum",
       "front_suspension": "Telescopic spring-type hydraulic",
-      "rear_suspension": "Swingarm with hydraulic shocks",
+      "rear_suspension": "Swing arm with hydraulic shocks",
       "front_tire": "2.50 x 16 - 6PR",
       "rear_tire": "2.50 x 16 - 6PR",
-      "kerb_weight_kg": null,
+      "kerb_weight_kg": 89,
       "fuel_capacity_l": 4,
       "seat_height_mm": null,
       "ground_clearance_mm": 145,
       "claimed_mileage_kmpl": null,
-      "top_speed_kmph": null,
-      "lighting": null,
-      "instrument_cluster": null,
-      "features": [],
+      "top_speed_kmph": "62 km/h (TVS owner manual specification)",
+      "lighting": "35W/35W headlamp",
+      "instrument_cluster": "Analogue speedometer",
+      "features": [
+        "i-Touch Start",
+        "Next-generation Ecothrust engine",
+        "Mobile charging port",
+        "Cushioned backrest",
+        "Synchronized braking technology",
+        "Telescopic front hydraulic suspension"
+      ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:02:11.906826+00:00"
     },
     {
       "id": "bajaj-pulsar-n250-standard",
@@ -4903,15 +4958,62 @@
       "displacement_cc": 249,
       "source_url": "https://www.bajajauto.com/en-bd/bikes/pulsar-n250",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:51:25.139432+00:00",
-      "engine_type": "2-valve, single-cylinder, oil-cooled",
+      "verified_at": "2026-12-11T14:00:33.972847+00:00",
+      "engine_type": "2-valve, single-cylinder, oil-cooled engine",
       "max_power": "24.5 PS @ 8750 rpm",
       "max_torque": "21.5 Nm @ 6500 rpm",
       "cooling_system": "Oil cooled",
       "fuel_system": "Fuel injection",
       "transmission": "5-speed constant mesh",
       "clutch_type": "Assist & slipper clutch",
-      "abs_type": "Dual-channel ABS",
+      "abs_type": "Dual-channel ABS with 3 ride modes",
+      "braking_front": "300 mm disc with ABS",
+      "braking_rear": "230 mm disc with ABS",
+      "front_suspension": "37 mm telescopic fork",
+      "rear_suspension": "Monoshock",
+      "front_tire": "110/70-17 tubeless",
+      "rear_tire": "140/70-17 tubeless",
+      "kerb_weight_kg": 164,
+      "fuel_capacity_l": 14,
+      "seat_height_mm": null,
+      "ground_clearance_mm": 165,
+      "claimed_mileage_kmpl": null,
+      "top_speed_kmph": null,
+      "lighting": "LED projector headlamp with DRL; LED tail lamp",
+      "instrument_cluster": "Reverse LED full digital console with Bluetooth and turn-by-turn navigation",
+      "features": [
+        "Oil-cooled FI engine",
+        "Dual-channel ABS with 3 ride modes",
+        "Bluetooth digital console",
+        "Turn-by-turn navigation",
+        "37 mm telescopic front fork",
+        "300 mm front and 230 mm rear disc brakes",
+        "LED projector headlamp with DRL",
+        "LED tail lamp"
+      ],
+      "created_at": "2026-12-11T04:51:28.142917+00:00",
+      "updated_at": "2026-12-11T14:00:33.972847+00:00"
+    },
+    {
+      "id": "bajaj-pulsar-f250-standard",
+      "model_id": "bajaj-pulsar-f250",
+      "variant_name": "Standard",
+      "variant_name_bn": "স্ট্যান্ডার্ড",
+      "is_default": true,
+      "price_bdt": 345100,
+      "availability_status": "current",
+      "displacement_cc": 249,
+      "source_url": "https://www.bajajauto.com/en-bd/bikes/pulsar-f250",
+      "verification_status": "verified",
+      "verified_at": "2026-12-11T14:00:32.017308+00:00",
+      "engine_type": "2-valve, single-cylinder, oil-cooled engine",
+      "max_power": "24.5 PS @ 8750 rpm",
+      "max_torque": "21.5 Nm @ 6500 rpm",
+      "cooling_system": "Oil cooled",
+      "fuel_system": "Fuel injection",
+      "transmission": "5-speed constant mesh",
+      "clutch_type": "Wet multi-plate",
+      "abs_type": "Dual-channel ABS with 3 ride modes",
       "braking_front": "300 mm disc with ABS",
       "braking_rear": "230 mm disc with ABS",
       "front_suspension": "37 mm USD fork",
@@ -4925,68 +5027,19 @@
       "claimed_mileage_kmpl": null,
       "top_speed_kmph": null,
       "lighting": "LED projector headlamp with DRL; LED tail lamp",
-      "instrument_cluster": "Full digital console with Bluetooth and turn-by-turn navigation",
+      "instrument_cluster": "Reverse LED full digital console with Bluetooth and turn-by-turn navigation",
       "features": [
-        "Dual-channel ABS",
-        "3 ABS ride modes",
-        "Bluetooth-connected full digital console",
-        "Turn-by-turn navigation",
+        "Oil-cooled FI engine",
+        "Dual-channel ABS with 3 ride modes",
         "37 mm USD front fork",
+        "300 mm front and 230 mm rear disc brakes",
+        "Bluetooth full digital console",
+        "Turn-by-turn navigation",
         "LED projector headlamp with DRL",
-        "LED tail lamp",
-        "300 mm front disc",
-        "230 mm rear disc"
+        "LED tail lamp"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
-    },
-    {
-      "id": "bajaj-pulsar-f250-standard",
-      "model_id": "bajaj-pulsar-f250",
-      "variant_name": "Standard",
-      "variant_name_bn": "স্ট্যান্ডার্ড",
-      "is_default": true,
-      "price_bdt": 345100,
-      "availability_status": "current",
-      "displacement_cc": 249,
-      "source_url": "https://www.bajajauto.com/en-bd/bikes/pulsar-f250",
-      "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:41.933458+00:00",
-      "engine_type": "Single-cylinder, oil-cooled, 2-valve",
-      "max_power": "24.5 PS @ 8750 rpm",
-      "max_torque": "21.5 Nm @ 6500 rpm",
-      "cooling_system": "Oil cooled",
-      "fuel_system": "Fuel injection",
-      "transmission": "5-speed constant mesh",
-      "clutch_type": "Wet multi-plate",
-      "abs_type": "Dual-channel ABS",
-      "braking_front": "300 mm disc",
-      "braking_rear": "230 mm disc",
-      "front_suspension": "37 mm USD fork",
-      "rear_suspension": "Multi-step adjustable monoshock",
-      "front_tire": "110/70-17 tubeless",
-      "rear_tire": "140/70-17 tubeless",
-      "kerb_weight_kg": 164,
-      "fuel_capacity_l": 14,
-      "seat_height_mm": null,
-      "ground_clearance_mm": 165,
-      "claimed_mileage_kmpl": null,
-      "top_speed_kmph": null,
-      "lighting": "LED projector headlamp with DRL; LED tail lamp",
-      "instrument_cluster": "Full digital console with Bluetooth and turn-by-turn navigation",
-      "features": [
-        "Dual-channel ABS",
-        "ABS ride modes",
-        "Bluetooth-connected full digital console",
-        "Turn-by-turn navigation",
-        "37 mm USD front fork",
-        "LED projector headlamp with DRL",
-        "LED tail lamp",
-        "300 mm front disc",
-        "230 mm rear disc"
-      ],
-      "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:00:32.017308+00:00"
     },
     {
       "id": "bajaj-pulsar-ns125-standard",
@@ -4996,22 +5049,22 @@
       "is_default": true,
       "price_bdt": 169850,
       "availability_status": "current",
-      "displacement_cc": 125,
+      "displacement_cc": 124,
       "source_url": "https://www.bajajauto.com/en-bd/bikes/pulsar-ns125",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:41.933458+00:00",
-      "engine_type": "4-stroke, single-cylinder, air-cooled, 4-valve",
+      "verified_at": "2026-12-11T14:00:36.18244+00:00",
+      "engine_type": "4-stroke, single-cylinder, 4-valve air-cooled engine",
       "max_power": "12 PS @ 8500 rpm",
       "max_torque": "11 Nm @ 7000 rpm",
       "cooling_system": "Air cooled",
       "fuel_system": null,
       "transmission": "5-speed",
       "clutch_type": "Wet multi-plate",
-      "abs_type": "CBS (Combi Brake System)",
-      "braking_front": "240 mm disc",
+      "abs_type": "Combined Braking System (CBS)",
+      "braking_front": "240 mm petal disc",
       "braking_rear": "130 mm drum",
       "front_suspension": "Telescopic fork",
-      "rear_suspension": "Monoshock with Nitrox",
+      "rear_suspension": "5-step Nitrox monoshock",
       "front_tire": "80/100-17 tubeless",
       "rear_tire": "100/90-17 tubeless",
       "kerb_weight_kg": 141,
@@ -5020,11 +5073,18 @@
       "ground_clearance_mm": 178,
       "claimed_mileage_kmpl": null,
       "top_speed_kmph": null,
-      "lighting": null,
-      "instrument_cluster": null,
-      "features": [],
+      "lighting": "35W/35W headlamp; LED tail lamp",
+      "instrument_cluster": "Analogue-digital instrument cluster",
+      "features": [
+        "4-valve air-cooled engine",
+        "Combined Braking System (CBS)",
+        "240 mm front petal disc",
+        "5-step Nitrox monoshock",
+        "LED tail lamp",
+        "Perimeter frame"
+      ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:00:36.18244+00:00"
     },
     {
       "id": "bajaj-platina-100-es-standard",
@@ -5062,7 +5122,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "bajaj-discover-125-disc-standard",
@@ -5075,19 +5135,19 @@
       "displacement_cc": 125,
       "source_url": "https://www.bajajauto.com/en-bd/bikes/discover-125-disc",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:39.925016+00:00",
-      "engine_type": "4-stroke, single-cylinder, DTS-i with ExhausTEC",
+      "verified_at": "2026-12-11T14:00:27.121397+00:00",
+      "engine_type": "4-stroke, single-cylinder, Twin Spark DTS-i with ExhausTEC",
       "max_power": "11 PS @ 7500 rpm",
       "max_torque": "11 Nm @ 5500 rpm",
       "cooling_system": "Air cooled",
       "fuel_system": null,
       "transmission": null,
       "clutch_type": "Wet multi-plate",
-      "abs_type": "No ABS listed by manufacturer",
-      "braking_front": "200 mm disc",
-      "braking_rear": null,
+      "abs_type": "Combined Braking System (CBS) with anti-skid braking",
+      "braking_front": "200 mm disc (Bajaj feature text also mentions 240 mm; see source)",
+      "braking_rear": "110 mm drum",
       "front_suspension": "Telescopic fork, 140 mm travel",
-      "rear_suspension": "Nitrox suspension, 120 mm rear wheel travel",
+      "rear_suspension": "Nitrox gas-filled suspension, 120 mm wheel travel",
       "front_tire": null,
       "rear_tire": null,
       "kerb_weight_kg": 124.5,
@@ -5096,11 +5156,19 @@
       "ground_clearance_mm": 165,
       "claimed_mileage_kmpl": null,
       "top_speed_kmph": null,
-      "lighting": null,
-      "instrument_cluster": null,
-      "features": [],
+      "lighting": "12V 35W/35W HS-1 halogen headlamp",
+      "instrument_cluster": "Digital instrument cluster",
+      "features": [
+        "Twin-Spark DTS-i with ExhausTEC engine",
+        "Combined Braking System (CBS) with anti-skid",
+        "Quilted seat",
+        "Telescopic front forks",
+        "Nitrox rear suspension",
+        "Digital instrument cluster",
+        "Tubeless tyres"
+      ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:00:27.121397+00:00"
     },
     {
       "id": "bajaj-freedom-125-ng04-standard",
@@ -5138,7 +5206,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "cfmoto-250sr-standard",
@@ -5185,7 +5253,7 @@
         "LCD instrument display"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "cfmoto-250nk-standard",
@@ -5232,7 +5300,7 @@
         "ECO and SPORT riding modes"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "cfmoto-300sr-standard",
@@ -5280,7 +5348,7 @@
         "Bluetooth connectivity"
       ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "lifan-kp165-standard",
@@ -5318,7 +5386,7 @@
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "lifan-kpt150-4v-standard",
@@ -5331,8 +5399,8 @@
       "displacement_cc": 150,
       "source_url": "https://www.motorcycle.com.bd/specs/lifan-kpt-150-4v/",
       "verification_status": "unverified",
-      "verified_at": "2026-12-11T09:31:46.361404+00:00",
-      "engine_type": "Vertical single-cylinder, 4-stroke, liquid-cooled, 4-valve",
+      "verified_at": "2026-12-11T14:01:10.641451+00:00",
+      "engine_type": "Single-cylinder, 4-stroke, liquid-cooled",
       "max_power": "20.4 PS @ 9000 rpm",
       "max_torque": "17.5 Nm @ 7500 rpm",
       "cooling_system": "Liquid cooled",
@@ -5340,8 +5408,8 @@
       "transmission": "6-speed",
       "clutch_type": "Wet multi-plate",
       "abs_type": "Dual-channel ABS",
-      "braking_front": "300 mm disc",
-      "braking_rear": "220 mm disc",
+      "braking_front": "Disc with ABS",
+      "braking_rear": "Disc with ABS",
       "front_suspension": "Telescopic USD fork",
       "rear_suspension": "Monoshock",
       "front_tire": "100/80-17 tubeless",
@@ -5350,13 +5418,22 @@
       "fuel_capacity_l": 13,
       "seat_height_mm": 790,
       "ground_clearance_mm": 180,
-      "claimed_mileage_kmpl": null,
-      "top_speed_kmph": "120 km/h (reported)",
-      "lighting": null,
-      "instrument_cluster": null,
-      "features": [],
+      "claimed_mileage_kmpl": "45 km/l (Motorcycle.com.bd listing)",
+      "top_speed_kmph": "120 km/h (Motorcycle.com.bd listing)",
+      "lighting": "LED headlamp, turn lamps and tail light",
+      "instrument_cluster": "Digital speedometer",
+      "features": [
+        "Liquid-cooled 4-valve engine",
+        "Fuel injection",
+        "Dual-channel ABS",
+        "USD front fork",
+        "Monoshock rear suspension",
+        "6-speed gearbox",
+        "Digital speedometer",
+        "LED lighting"
+      ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:01:10.641451+00:00"
     },
     {
       "id": "lifan-kpv-150-standard",
@@ -5369,7 +5446,7 @@
       "displacement_cc": 149,
       "source_url": "https://www.motorcycle.com.bd/specs/lifan-kpv-150/",
       "verification_status": "unverified",
-      "verified_at": "2026-12-11T09:31:46.361404+00:00",
+      "verified_at": "2026-12-11T14:01:08.443685+00:00",
       "engine_type": "Single-cylinder, 4-stroke",
       "max_power": "12.1 PS @ 8500 rpm",
       "max_torque": "11.8 Nm @ 5500 rpm",
@@ -5382,19 +5459,25 @@
       "braking_rear": "Disc",
       "front_suspension": "Telescopic hydraulic fork",
       "rear_suspension": null,
-      "front_tire": "100/80-14 tubeless",
-      "rear_tire": "120/70-14 tubeless",
+      "front_tire": "100/80-14",
+      "rear_tire": "120/70-14",
       "kerb_weight_kg": 143,
       "fuel_capacity_l": null,
       "seat_height_mm": 760,
       "ground_clearance_mm": null,
-      "claimed_mileage_kmpl": null,
-      "top_speed_kmph": "100 km/h (reported)",
-      "lighting": null,
+      "claimed_mileage_kmpl": "45 km/l (Motorcycle.com.bd listing)",
+      "top_speed_kmph": "100 km/h (Motorcycle.com.bd listing)",
+      "lighting": "LED headlamp, turn lamps and tail light",
       "instrument_cluster": null,
-      "features": [],
+      "features": [
+        "Liquid-cooled 149.3cc engine",
+        "Front and rear disc brakes",
+        "Tubeless tyres",
+        "LED lighting",
+        "Fuel indicator"
+      ],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:01:08.443685+00:00"
     },
     {
       "id": "honda-cb150x-standard",
@@ -5410,9 +5493,9 @@
       "max_torque": "13.8 Nm @ 7000 rpm",
       "cooling_system": "Liquid cooled",
       "fuel_system": "PGM-FI",
-      "transmission": null,
-      "clutch_type": null,
-      "abs_type": null,
+      "transmission": "6-speed manual",
+      "clutch_type": "Wet multi-plate with coil spring",
+      "abs_type": "No ABS",
       "braking_front": "230 mm wavy disc",
       "braking_rear": "Disc",
       "front_suspension": "37 mm Showa inverted telescopic fork",
@@ -5425,14 +5508,23 @@
       "ground_clearance_mm": 181,
       "claimed_mileage_kmpl": "40–45 km/l",
       "top_speed_kmph": "120–130 km/h",
-      "lighting": null,
-      "instrument_cluster": null,
-      "features": [],
+      "lighting": "LED headlamp and LED tail lamp",
+      "instrument_cluster": "Fully digital multifunction meter",
+      "features": [
+        "149.16cc liquid-cooled DOHC 4-valve engine",
+        "PGM-FI",
+        "6-speed manual transmission",
+        "37 mm Showa USD front fork",
+        "Pro-Link rear suspension with 5-step adjustment",
+        "Dual petal disc brakes",
+        "LED lighting",
+        "Fully digital meter"
+      ],
       "source_url": "https://www.bikebd.com/price/honda-cb150x/specifications",
       "verification_status": "unverified",
-      "verified_at": "2026-12-11T09:31:46.361404+00:00",
+      "verified_at": "2026-12-11T14:02:38.434657+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:02:38.434657+00:00"
     },
     {
       "id": "honda-crf150l-standard",
@@ -5470,7 +5562,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:54:46.368662+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "honda-vario-160-standard",
@@ -5480,35 +5572,43 @@
       "is_default": true,
       "price_bdt": 445000,
       "availability_status": "grey_market",
-      "engine_type": "4-stroke, single-cylinder, liquid-cooled",
-      "displacement_cc": 160,
-      "max_power": "15.15 bhp @ 8500 rpm",
+      "engine_type": "4-stroke, 4-valve, eSP+",
+      "displacement_cc": 157,
+      "max_power": "11.3 kW (15.4 PS) @ 8500 rpm",
       "max_torque": "13.8 Nm @ 7000 rpm",
       "cooling_system": "Liquid cooled",
-      "fuel_system": "Fuel Injection",
-      "transmission": null,
-      "clutch_type": "Automatic centrifugal clutch",
-      "abs_type": "Dual-channel ABS",
-      "braking_front": "Single-channel ABS",
-      "braking_rear": null,
-      "front_suspension": null,
-      "rear_suspension": null,
-      "front_tire": null,
-      "rear_tire": null,
-      "kerb_weight_kg": 119,
-      "fuel_capacity_l": null,
+      "fuel_system": "PGM-FI",
+      "transmission": "Automatic V-Matic",
+      "clutch_type": "Automatic centrifugal dry clutch",
+      "abs_type": "Single-channel ABS (ABS trim)",
+      "braking_front": "220 mm hydraulic disc with ABS",
+      "braking_rear": "220 mm hydraulic disc (ABS trim)",
+      "front_suspension": "Telescopic fork",
+      "rear_suspension": "Swing arm with single rear suspension",
+      "front_tire": "100/80-14 M/C tubeless",
+      "rear_tire": "120/70-14 M/C tubeless",
+      "kerb_weight_kg": 117,
+      "fuel_capacity_l": 5.5,
       "seat_height_mm": 778,
-      "ground_clearance_mm": null,
+      "ground_clearance_mm": 140,
       "claimed_mileage_kmpl": "35–40 km/l",
       "top_speed_kmph": "120 km/h",
-      "lighting": null,
-      "instrument_cluster": null,
-      "features": [],
-      "source_url": "https://www.vr.org.vn/contents/notice/Lists/Notice/Attachments/2037/MAU%20SO%203-VARIO%20160%20ABS.pdf",
+      "lighting": "LED headlamp and LED tail lamp",
+      "instrument_cluster": "Digital instrument panel",
+      "features": [
+        "eSP+ 4-valve liquid-cooled engine",
+        "PGM-FI",
+        "V-Matic automatic transmission",
+        "Single-channel ABS on ABS trim",
+        "Enhanced Smart Architecture Frame (eSAF)",
+        "LED lighting",
+        "Digital meter"
+      ],
+      "source_url": "https://boonsiewhonda.com.my/product/vario160/",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:48.431707+00:00",
+      "verified_at": "2026-12-11T14:02:42.971875+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:02:42.971875+00:00"
     },
     {
       "id": "bajaj-discover-110-disc-standard",
@@ -5518,35 +5618,42 @@
       "is_default": true,
       "price_bdt": 149600,
       "availability_status": "current",
-      "engine_type": "4-stroke, single-cylinder, twin-spark DTS-i with ExhausTEC",
-      "displacement_cc": 110,
-      "max_power": "8.5 bhp @ 7000 rpm",
+      "engine_type": "4-stroke, single-cylinder, Twin Spark DTS-i with ExhausTEC",
+      "displacement_cc": 115,
+      "max_power": "8.6 PS @ 7000 rpm",
       "max_torque": "9.81 Nm @ 5000 rpm",
       "cooling_system": "Air cooled",
       "fuel_system": "Fuel Injection",
       "transmission": null,
       "clutch_type": "Wet multi-plate",
-      "abs_type": "No ABS listed by manufacturer",
-      "braking_front": "Drum",
-      "braking_rear": null,
-      "front_suspension": null,
-      "rear_suspension": null,
-      "front_tire": null,
-      "rear_tire": null,
-      "kerb_weight_kg": 120,
-      "fuel_capacity_l": null,
+      "abs_type": "Combined Braking System (CBS) with anti-skid braking",
+      "braking_front": "240 mm disc",
+      "braking_rear": "110 mm drum",
+      "front_suspension": "Telescopic fork, 140 mm travel",
+      "rear_suspension": "Nitrox gas-filled suspension, 120 mm wheel travel",
+      "front_tire": "100/80-17 tubeless",
+      "rear_tire": "100/90-17 tubeless",
+      "kerb_weight_kg": 119,
+      "fuel_capacity_l": 8,
       "seat_height_mm": 805,
-      "ground_clearance_mm": null,
+      "ground_clearance_mm": 165,
       "claimed_mileage_kmpl": "50–55 km/l",
       "top_speed_kmph": "90–100 km/h",
-      "lighting": null,
-      "instrument_cluster": null,
-      "features": [],
+      "lighting": "12V 35W/35W halogen headlamp",
+      "instrument_cluster": "Digital instrument cluster",
+      "features": [
+        "Twin-Spark DTS-i engine",
+        "Combined Braking System (CBS) with anti-skid",
+        "240 mm front disc",
+        "Nitrox gas-filled rear suspension",
+        "Digital instrument cluster",
+        "Tubeless tyres"
+      ],
       "source_url": "https://www.bajajauto.com/en-bd/bikes/discover-110-disc",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:39.925016+00:00",
+      "verified_at": "2026-12-11T14:00:24.856442+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:00:24.856442+00:00"
     },
     {
       "id": "bajaj-platina-110-h-gear-standard",
@@ -5557,34 +5664,42 @@
       "price_bdt": 140100,
       "availability_status": "current",
       "engine_type": "Single-cylinder, 4-stroke DTS-i air-cooled engine",
-      "displacement_cc": 110,
-      "max_power": "8.5 bhp @ 7000 rpm",
-      "max_torque": "9.81 Nm @ 5000 rpm",
+      "displacement_cc": 115,
+      "max_power": "8.6 PS",
+      "max_torque": "9.81 Nm",
       "cooling_system": "Air cooled",
       "fuel_system": "Fuel Injection",
-      "transmission": "5-speed",
+      "transmission": "5-speed H-Gear constant mesh",
       "clutch_type": "Wet multi-plate",
       "abs_type": "No ABS listed by manufacturer",
-      "braking_front": "Drum",
-      "braking_rear": null,
-      "front_suspension": null,
-      "rear_suspension": null,
-      "front_tire": null,
-      "rear_tire": null,
-      "kerb_weight_kg": 122,
-      "fuel_capacity_l": null,
+      "braking_front": "240 mm disc",
+      "braking_rear": "110 mm drum",
+      "front_suspension": "Hydraulic telescopic fork",
+      "rear_suspension": "SOS Nitrox rear suspension",
+      "front_tire": "80/100-17 tubeless",
+      "rear_tire": "80/100-17 tubeless",
+      "kerb_weight_kg": 119,
+      "fuel_capacity_l": 11.5,
       "seat_height_mm": 804,
-      "ground_clearance_mm": null,
+      "ground_clearance_mm": 200,
       "claimed_mileage_kmpl": "65–70 km/l",
       "top_speed_kmph": "90 km/h",
-      "lighting": null,
-      "instrument_cluster": null,
-      "features": [],
+      "lighting": "Halogen headlamp with LED DRL",
+      "instrument_cluster": "Digital speedometer",
+      "features": [
+        "DTS-i with ExhausTEC engine",
+        "5-speed H-Gear system",
+        "Digital speedometer",
+        "SOS Nitrox rear suspension",
+        "240 mm front disc brake",
+        "Tubeless tyres",
+        "Quilt-stitched long seat"
+      ],
       "source_url": "https://www.bajajauto.com/en-bd/bikes/platina-110-h",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:39.925016+00:00",
+      "verified_at": "2026-12-11T14:00:29.509531+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:00:29.509531+00:00"
     },
     {
       "id": "bajaj-avenger-160-abs-standard",
@@ -5622,7 +5737,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:54:37.56513+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "hero-ignitor-xtec-125-standard",
@@ -5632,35 +5747,44 @@
       "is_default": true,
       "price_bdt": 160000,
       "availability_status": "current",
-      "engine_type": "Air-cooled, 4-stroke, single-cylinder",
+      "engine_type": "Air-cooled, 4-stroke single-cylinder",
       "displacement_cc": 125,
       "max_power": "10.4 bhp @ 7750 rpm",
       "max_torque": "10.4 Nm @ 5500 rpm",
       "cooling_system": "Air cooled",
       "fuel_system": "Carburetor",
-      "transmission": null,
-      "clutch_type": null,
-      "abs_type": null,
-      "braking_front": "Double disc",
-      "braking_rear": null,
-      "front_suspension": null,
-      "rear_suspension": null,
-      "front_tire": null,
-      "rear_tire": null,
+      "transmission": "5-speed",
+      "clutch_type": "Wet multi-plate",
+      "abs_type": "Integrated Braking System (IBS)",
+      "braking_front": "240 mm disc",
+      "braking_rear": "130 mm drum",
+      "front_suspension": "Telescopic fork",
+      "rear_suspension": "5-step adjustable hydraulic shock absorbers",
+      "front_tire": "80/100-18 tubeless",
+      "rear_tire": "100/80-18 tubeless",
       "kerb_weight_kg": 115,
-      "fuel_capacity_l": null,
+      "fuel_capacity_l": 10,
       "seat_height_mm": 793,
-      "ground_clearance_mm": null,
+      "ground_clearance_mm": 180,
       "claimed_mileage_kmpl": "50–55 km/l",
       "top_speed_kmph": "110 km/h",
-      "lighting": null,
-      "instrument_cluster": null,
-      "features": [],
+      "lighting": "LED headlamp; AHO",
+      "instrument_cluster": "LCD meter console with Bluetooth call and SMS alerts",
+      "features": [
+        "LCD meter console",
+        "Bluetooth call and SMS alerts",
+        "LED headlamp",
+        "Integrated Braking System (IBS)",
+        "Tubeless tyres",
+        "USB charger",
+        "Always Headlamp On (AHO)",
+        "5-year warranty"
+      ],
       "source_url": "https://www.heromotocorp.com/content/hero-aem-website/bd/en-bd/products/executive/ignitor-xtec.html",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T09:30:24.914099+00:00",
+      "verified_at": "2026-12-11T14:00:51.151568+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:00:51.151568+00:00"
     },
     {
       "id": "tvs-max-125-standard",
@@ -5670,35 +5794,42 @@
       "is_default": true,
       "price_bdt": 144900,
       "availability_status": "current",
-      "engine_type": "4-stroke, single-cylinder, air-cooled SI engine",
+      "engine_type": "Single-cylinder, 4-stroke, air-cooled SOHC SI engine",
       "displacement_cc": 125,
-      "max_power": "10.86 bhp @ 10000 rpm",
-      "max_torque": "10.8 Nm @ 7500 rpm",
+      "max_power": "11 BHP @ 8000 rpm",
+      "max_torque": "10.8 Nm @ 5500 rpm",
       "cooling_system": "Air cooled",
-      "fuel_system": null,
-      "transmission": null,
+      "fuel_system": "Carburetor",
+      "transmission": "4-speed",
       "clutch_type": "Wet multi-plate",
       "abs_type": "No ABS listed by manufacturer",
-      "braking_front": "Single disc",
-      "braking_rear": null,
-      "front_suspension": null,
-      "rear_suspension": null,
-      "front_tire": null,
-      "rear_tire": null,
+      "braking_front": "240 mm disc",
+      "braking_rear": "130 mm drum",
+      "front_suspension": "Telescopic fork",
+      "rear_suspension": "Series spring suspension",
+      "front_tire": "70/100-19",
+      "rear_tire": "90/100-16",
       "kerb_weight_kg": 117,
-      "fuel_capacity_l": null,
+      "fuel_capacity_l": 15,
       "seat_height_mm": 780,
       "ground_clearance_mm": null,
-      "claimed_mileage_kmpl": "55–60 km/l",
-      "top_speed_kmph": "100 km/h",
-      "lighting": null,
-      "instrument_cluster": null,
-      "features": [],
-      "source_url": "https://www.tvsmotor.com/media/press-release/tvs-motor-company-launches-4-new-products-in-bangladesh",
+      "claimed_mileage_kmpl": "65 km/l (Motorcycle.com.bd listing)",
+      "top_speed_kmph": "100 km/h (Motorcycle.com.bd listing)",
+      "lighting": "35W/35W halogen headlamp",
+      "instrument_cluster": "Digital speedometer, odometer and clock",
+      "features": [
+        "Ecothrust engine",
+        "4-speed gearbox",
+        "240 mm front disc brake",
+        "Telescopic front fork",
+        "Series spring rear suspension",
+        "Digital instrument cluster"
+      ],
+      "source_url": "https://www.motorcycle.com.bd/specs/tvs-max",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:26.946744+00:00",
+      "verified_at": "2026-12-11T14:01:36.051107+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:01:36.051107+00:00"
     },
     {
       "id": "tvs-metro-plus-standard",
@@ -5736,7 +5867,7 @@
       "verification_status": "unverified",
       "verified_at": "2026-12-11T13:54:26.946744+00:00",
       "created_at": "2026-12-11T06:05:00.299458+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "cfmoto-150-aura-standard",
@@ -5782,7 +5913,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:53:02.480777+00:00",
       "created_at": "2026-12-11T05:49:54.153992+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "cfmoto-150sc-standard",
@@ -5831,7 +5962,7 @@
       "verification_status": "unverified",
       "verified_at": "2026-12-11T13:52:22.532081+00:00",
       "created_at": "2026-12-11T05:49:54.153992+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "cfmoto-250cl-c-standard",
@@ -5877,7 +6008,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:52:24.644801+00:00",
       "created_at": "2026-12-11T05:49:54.153992+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "cfmoto-cf-lite-230-dual-standard",
@@ -5922,7 +6053,7 @@
       "verification_status": "unverified",
       "verified_at": "2026-12-11T13:53:04.762338+00:00",
       "created_at": "2026-12-11T05:49:54.153992+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "cfmoto-cf-lite-250-dual-standard",
@@ -5967,7 +6098,7 @@
       "verification_status": "unverified",
       "verified_at": "2026-12-11T13:53:07.079023+00:00",
       "created_at": "2026-12-11T05:43:48.285991+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "hero-maestro-edge-xtec-standard",
@@ -6011,7 +6142,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:54:44.175322+00:00",
       "created_at": "2026-12-11T05:45:09.610044+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "hero-pleasure-refresh",
@@ -6056,7 +6187,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:52:57.964821+00:00",
       "created_at": "2026-12-11T05:45:09.610044+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "hero-xoom-110-disc-self-cast",
@@ -6100,7 +6231,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T09:31:46.361404+00:00",
       "created_at": "2026-12-11T05:45:09.610044+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "hero-xtreme-250r-standard",
@@ -6147,7 +6278,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:53:00.076737+00:00",
       "created_at": "2026-12-11T05:47:50.312712+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "yamaha-fz25-standard",
@@ -6192,7 +6323,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:53:33.188724+00:00",
       "created_at": "2026-12-11T05:47:14.616159+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "yamaha-fzs-fi-hybrid-standard",
@@ -6237,7 +6368,7 @@
       "verification_status": "unverified",
       "verified_at": "2026-12-11T13:53:37.489805+00:00",
       "created_at": "2026-12-11T05:44:01.020476+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "yamaha-fzs-v2-standard",
@@ -6280,7 +6411,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:54:33.527283+00:00",
       "created_at": "2026-12-11T05:47:14.616159+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "yamaha-ray-zr-113-standard",
@@ -6295,10 +6426,10 @@
       "max_power": "8.2 PS @ 6500 rpm",
       "max_torque": "9.7 Nm @ 5000 rpm",
       "cooling_system": "Air cooled",
-      "fuel_system": "Fuel Injection",
+      "fuel_system": "Fuel injection",
       "transmission": "V-belt automatic",
-      "clutch_type": "Dry centrifugal",
-      "abs_type": "No ABS listed by manufacturer",
+      "clutch_type": "Dry centrifugal automatic clutch",
+      "abs_type": "Unified Braking System (UBS)",
       "braking_front": "Drum",
       "braking_rear": "Drum",
       "front_suspension": "Telescopic hydraulic",
@@ -6311,19 +6442,24 @@
       "ground_clearance_mm": null,
       "claimed_mileage_kmpl": null,
       "top_speed_kmph": null,
-      "lighting": "Halogen",
-      "instrument_cluster": "Digital",
+      "lighting": "35W/35W headlamp",
+      "instrument_cluster": "Digital instrument panel",
       "features": [
-        "Blue Core",
+        "Blue Core engine",
+        "Fuel injection",
         "Stop & Start System",
-        "Smart Motor Generator",
+        "Smart Motor Generator (SMG)",
+        "Unified Braking System (UBS)",
+        "21L under-seat storage",
+        "Knuckle guards",
+        "Bold front visor",
         "Digital instrument panel"
       ],
       "source_url": "https://www.yamahabd.com/products/yamaha-ray-zr-street-rally/",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:35.598614+00:00",
+      "verified_at": "2026-12-11T14:02:09.790075+00:00",
       "created_at": "2026-12-11T05:47:14.616159+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:02:09.790075+00:00"
     },
     {
       "id": "yamaha-ray-zr-125-fi-standard",
@@ -6338,10 +6474,10 @@
       "max_power": "8.2 PS @ 6500 rpm",
       "max_torque": "9.7 Nm @ 5000 rpm",
       "cooling_system": "Air cooled",
-      "fuel_system": "Fuel Injection",
+      "fuel_system": "Fuel injection",
       "transmission": "V-belt automatic",
-      "clutch_type": "Dry centrifugal",
-      "abs_type": "No ABS listed by manufacturer",
+      "clutch_type": "Dry centrifugal automatic clutch",
+      "abs_type": "Unified Braking System (UBS)",
       "braking_front": "Drum",
       "braking_rear": "Drum",
       "front_suspension": "Telescopic hydraulic",
@@ -6354,19 +6490,23 @@
       "ground_clearance_mm": null,
       "claimed_mileage_kmpl": null,
       "top_speed_kmph": null,
-      "lighting": "Halogen",
+      "lighting": "35W/35W headlamp with Y-shaped LED position light",
       "instrument_cluster": "Digital",
       "features": [
+        "Blue Core engine",
+        "Fuel injection",
         "Stop & Start System",
-        "Smart Motor Generator",
-        "Unified Braking System",
-        "Under-seat storage"
+        "Smart Motor Generator (SMG)",
+        "Unified Braking System (UBS)",
+        "21L under-seat storage",
+        "Side-stand engine cut-off switch",
+        "Block-pattern tyres"
       ],
       "source_url": "https://www.yamahabd.com/products/yamaha-ray-zr-125/",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T13:54:35.598614+00:00",
+      "verified_at": "2026-12-11T14:02:07.752492+00:00",
       "created_at": "2026-12-11T05:47:14.616159+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:02:07.752492+00:00"
     },
     {
       "id": "yamaha-saluto-125-ubs-standard",
@@ -6408,7 +6548,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T05:47:14.616159+00:00",
       "created_at": "2026-12-11T05:47:14.616159+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "var_pulsar_n160_single_seat",
@@ -6452,7 +6592,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T05:44:01.020476+00:00",
       "created_at": "2026-12-11T05:44:01.020476+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "honda-pcx-150-standard",
@@ -6463,34 +6603,45 @@
       "price_bdt": 510000,
       "availability_status": "grey_market",
       "engine_type": "4-stroke, SOHC, PGM-FI, liquid-cooled, eSP",
-      "displacement_cc": 153,
+      "displacement_cc": 149,
       "max_power": "10.8 kW (14.7 PS) @ 8500 rpm",
       "max_torque": "13.2 Nm @ 6500 rpm",
       "cooling_system": "Liquid cooled",
       "fuel_system": "PGM-FI",
       "transmission": "Automatic V-Matic",
       "clutch_type": "Automatic centrifugal dry clutch",
-      "abs_type": "ABS",
-      "braking_front": null,
-      "braking_rear": null,
-      "front_suspension": null,
-      "rear_suspension": null,
+      "abs_type": "ABS (ABS trim)",
+      "braking_front": "220 mm hydraulic disc",
+      "braking_rear": "220 mm hydraulic disc with ABS",
+      "front_suspension": "31 mm telescopic fork",
+      "rear_suspension": "Twin rear shock absorbers",
       "front_tire": "100/80-14 M/C tubeless",
       "rear_tire": "120/70-14 M/C tubeless",
-      "kerb_weight_kg": 131,
+      "kerb_weight_kg": 132,
       "fuel_capacity_l": 8,
       "seat_height_mm": 764,
       "ground_clearance_mm": 137,
-      "claimed_mileage_kmpl": "35–40 km/l",
-      "top_speed_kmph": "70 km/h (listed)",
-      "lighting": null,
-      "instrument_cluster": null,
-      "features": [],
+      "claimed_mileage_kmpl": "45 km/l (Honda Indonesia ECE R40 method)",
+      "top_speed_kmph": "Not published by Honda",
+      "lighting": "LED headlamp and LED tail lamp",
+      "instrument_cluster": "Full digital meter",
+      "features": [
+        "eSP liquid-cooled engine",
+        "PGM-FI",
+        "Automatic V-Matic transmission",
+        "Automatic centrifugal dry clutch",
+        "ABS trim",
+        "Idling Stop System",
+        "ACG starter",
+        "Smart Key system",
+        "Full digital meter",
+        "LED lighting"
+      ],
       "source_url": "https://www.astra-honda.com/brochures/Brochure-PCX-150-2020.pdf",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T09:30:24.914099+00:00",
+      "verified_at": "2026-12-11T14:02:40.69393+00:00",
       "created_at": "2026-12-11T06:07:45.77111+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:02:40.69393+00:00"
     },
     {
       "id": "honda-adv-150-standard",
@@ -6528,7 +6679,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T13:54:15.706805+00:00",
       "created_at": "2026-12-11T06:07:45.77111+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "honda-super-cub-c125-standard",
@@ -6538,35 +6689,42 @@
       "is_default": true,
       "price_bdt": 450000,
       "availability_status": "grey_market",
-      "engine_type": "Air-cooled, 2-valve OHC, single-cylinder, 4-stroke",
-      "displacement_cc": 125,
+      "engine_type": "Air-cooled, 2-valve OHC single-cylinder",
+      "displacement_cc": 124,
       "max_power": "7.2 kW @ 7500 rpm",
       "max_torque": "10.4 Nm @ 6250 rpm",
       "cooling_system": "Air cooled",
-      "fuel_system": "PGM-FI",
-      "transmission": "4-speed semi-automatic",
-      "clutch_type": "Automatic centrifugal clutch",
+      "fuel_system": "PGM-FI electronic fuel injection",
+      "transmission": "4-speed rotary",
+      "clutch_type": "Wet multi-plate with automatic centrifugal clutch",
       "abs_type": "Single-channel ABS",
-      "braking_front": null,
-      "braking_rear": null,
-      "front_suspension": null,
-      "rear_suspension": null,
+      "braking_front": "220 mm disc",
+      "braking_rear": "110 mm drum",
+      "front_suspension": "Telescopic fork, 90 mm travel",
+      "rear_suspension": "Swingarm twin shock, 92 mm travel",
       "front_tire": null,
       "rear_tire": null,
-      "kerb_weight_kg": 109,
-      "fuel_capacity_l": null,
+      "kerb_weight_kg": 111,
+      "fuel_capacity_l": 3.7,
       "seat_height_mm": 780,
-      "ground_clearance_mm": null,
-      "claimed_mileage_kmpl": "45–50 km/l",
+      "ground_clearance_mm": 125,
+      "claimed_mileage_kmpl": "66.7 km/l equivalent (Honda UK fuel consumption 1.5 L/100 km)",
       "top_speed_kmph": "90 km/h",
-      "lighting": null,
-      "instrument_cluster": null,
-      "features": [],
+      "lighting": "LED headlamp and LED tail lamp",
+      "instrument_cluster": "Round LC display",
+      "features": [
+        "PGM-FI",
+        "Single-channel ABS",
+        "Wet multi-plate automatic centrifugal clutch",
+        "4-speed rotary gearbox",
+        "LED lighting",
+        "Round LC display"
+      ],
       "source_url": "https://www.honda.co.uk/motorcycles/range/125cc/super-cub-c125/specifications.html",
       "verification_status": "verified",
-      "verified_at": "2026-12-11T09:31:00.115973+00:00",
+      "verified_at": "2026-12-11T14:01:06.425108+00:00",
       "created_at": "2026-12-11T06:07:45.77111+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T14:01:06.425108+00:00"
     },
     {
       "id": "honda-cb150r-streetfire-standard",
@@ -6604,7 +6762,7 @@
       "verification_status": "verified",
       "verified_at": "2026-12-11T09:30:24.914099+00:00",
       "created_at": "2026-12-11T06:07:45.77111+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     },
     {
       "id": "honda-activa-125-standard",
@@ -6642,7 +6800,7 @@
       "verification_status": "unverified",
       "verified_at": "2026-12-11T13:54:13.251946+00:00",
       "created_at": "2026-12-11T06:07:45.77111+00:00",
-      "updated_at": "2026-12-11T13:57:13.902851+00:00"
+      "updated_at": "2026-12-11T13:58:53.368497+00:00"
     }
   ],
   "images": [
