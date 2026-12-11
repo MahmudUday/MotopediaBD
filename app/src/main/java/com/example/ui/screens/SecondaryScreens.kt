@@ -410,10 +410,13 @@ fun ShowroomsScreen(
                 "Royal Enfield" to "https://www.royalenfield.com/bd/en/locate-us/",
                 "Runner" to "https://motorcycles.runnerautomobiles.com/site/contact-us",
                 "CFMoto" to "https://cfmotobd.com/contact-us",
+                "Kawasaki" to "https://motoroadbd.com/showrooms?brand=kawasaki",
+                "Lifan" to "https://motoroadbd.com/showrooms?brand=lifan",
+                "Walton" to "https://motoroadbd.com/showrooms?brand=walton",
               )
               officialLocators.forEach { (brand, url) ->
                 Text(
-                  text = "$brand • Official dealer locator",
+                  text = "$brand • Dealer locator / directory",
                   color = IceAccent,
                   modifier = Modifier.clickable {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
