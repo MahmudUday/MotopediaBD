@@ -1,5 +1,10 @@
 package com.example.ui.navigation
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -36,6 +41,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -44,6 +50,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
+import android.os.SystemClock
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -130,7 +137,8 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
   val strings = StringsProvider.get(settings.language)
   val navController = rememberNavController()
   var titleTapCount by remember { mutableIntStateOf(0) }
-  var showImageUploadPrompt by remember { mutableStateOf(false) }
+  var lastTitleTapAt by remember { mutableLongStateOf(0L) }
+  var imageUploadUnlocked by remember { mutableStateOf(false) }
   var showImagePinDialog by remember { mutableStateOf(false) }
   var imageManagerPin by remember { mutableStateOf("") }
   var pinError by remember { mutableStateOf("") }
@@ -182,10 +190,10 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
                 RoundedCornerShape(28.dp),
               ),
               shape = RoundedCornerShape(28.dp),
-              color = GraphiteCard.copy(alpha = 0.82f),
+              color = Color.White.copy(alpha = 0.055f),
               contentColor = PureWhite,
               border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
-              shadowElevation = 18.dp,
+              shadowElevation = 8.dp,
               tonalElevation = 0.dp,
             ) {
               NavigationBar(
@@ -291,15 +299,6 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
         }
       },
     ) { innerPadding ->
-      if (showImageUploadPrompt) {
-        AlertDialog(
-          onDismissRequest = { showImageUploadPrompt = false },
-          title = { Text(if (settings.language == AppLanguage.BN) "Image Upload" else "Image Upload") },
-          text = { Text(if (settings.language == AppLanguage.BN) "গোপন Image Manager খুলতে এগিয়ে যাও।" else "Continue to the protected image manager.") },
-          confirmButton = { TextButton(onClick = { showImageUploadPrompt = false; showImagePinDialog = true }) { Text(if (settings.language == AppLanguage.BN) "চালু করো" else "Continue") } },
-          dismissButton = { TextButton(onClick = { showImageUploadPrompt = false }) { Text(if (settings.language == AppLanguage.BN) "বাতিল" else "Cancel") } },
-        )
-      }
       if (showImagePinDialog) {
         AlertDialog(
           onDismissRequest = { if (!pinChecking) { showImagePinDialog = false; imageManagerPin = ""; pinError = "" } },
@@ -339,6 +338,10 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
         navController = navController,
         startDestination = HomeRoute,
         modifier = Modifier.padding(innerPadding),
+        enterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 22 } },
+        exitTransition = { fadeOut(tween(150)) + slideOutHorizontally(tween(150)) { -it / 30 } },
+        popEnterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { -it / 22 } },
+        popExitTransition = { fadeOut(tween(150)) + slideOutHorizontally(tween(150)) { it / 30 } },
       ) {
         composable<HomeRoute> {
           HomeScreen(
@@ -358,7 +361,22 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
               }
             },
             onOpenModel = { id -> navController.navigate(ModelDetailRoute(id)) },
-            onAppTitleTap = { titleTapCount++; if (titleTapCount >= 5) { titleTapCount = 0; showImageUploadPrompt = true } },
+            onAppTitleTap = {
+              val now = SystemClock.elapsedRealtime()
+              titleTapCount = if (now - lastTitleTapAt > 1800L) 1 else titleTapCount + 1
+              lastTitleTapAt = now
+              if (titleTapCount >= 5) {
+                titleTapCount = 0
+                imageUploadUnlocked = true
+                scope.launch {
+                  snackbarHostState.showSnackbar(
+                    if (settings.language == AppLanguage.BN)
+                      "Image Upload আনলক হয়েছে। More থেকে খুলে PIN দাও।"
+                    else "Image Upload unlocked. Open it from More and enter your PIN."
+                  )
+                }
+              }
+            },
             onToggleFavorite = { viewModel.toggleFavorite(it) },
             onToggleCompare = handleToggleCompare,
             onOpenBudgetFinder = { navController.navigate(BudgetFinderRoute) },
@@ -427,6 +445,8 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             onOpenGuides = { navController.navigate(GuidesRoute) },
             onOpenEncyclopedia = { navController.navigate(EncyclopediaRoute) },
             onOpenNotifications = { navController.navigate(NotificationsRoute) },
+            showImageUploadEntry = imageUploadUnlocked,
+            onOpenImageUpload = { showImagePinDialog = true },
             onToggleLanguage = { viewModel.toggleLanguage() },
             onToggleNotifications = { viewModel.setNotificationsEnabled(it) },
             onSyncNow = { viewModel.syncNow() },
@@ -549,7 +569,7 @@ private fun navItemColors() =
   NavigationBarItemDefaults.colors(
     selectedIconColor = IceAccent,
     selectedTextColor = PureWhite,
-    indicatorColor = IceAccent.copy(alpha = 0.18f),
+    indicatorColor = Color.White.copy(alpha = 0.16f),
     unselectedIconColor = SilverSecondary,
     unselectedTextColor = SilverSecondary,
   )
