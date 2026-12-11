@@ -157,6 +157,7 @@ Deno.serve(async (req) => {
   let modelsUpdated = 0;
   let pricesUpdated = 0;
   let errorsCount = 0;
+  let specsEnriched = 0;
 
   try {
     const { data: sources } = await supabase
@@ -243,6 +244,44 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Fill only blank specification fields from exact, allowlisted manufacturer product pages.
+    // Generic homepages and catalogue/list pages are deliberately skipped.
+    const { data: specCandidates } = await supabase
+      .from("model_variants")
+      .select("id,source_url,max_power,max_torque,claimed_mileage_kmpl,top_speed_kmph,displacement_cc,cooling_system,fuel_system")
+      .or("max_power.is.null,max_torque.is.null,claimed_mileage_kmpl.is.null,top_speed_kmph.is.null,cooling_system.is.null,fuel_system.is.null")
+      .not("source_url", "is", null)
+      .limit(100);
+
+    for (const variant of specCandidates ?? []) {
+      try {
+        const safeUrl = validateSafeSourceUrl(variant.source_url, new URL(variant.source_url).hostname);
+        const pagePath = safeUrl.pathname.replace(/\\/+$/, "");
+        if (!pagePath || pagePath === "/bike-price-in-bd" || pagePath === "/products") continue;
+        const page = await fetchWithRetry(safeUrl.toString(), null, 2);
+        if (!page.ok) continue;
+        const extracted = extractPublishedSpecs(await page.text());
+        const patch: Record<string, unknown> = {};
+        for (const field of ["max_power", "max_torque", "claimed_mileage_kmpl", "top_speed_kmph", "cooling_system", "fuel_system"]) {
+          if (!variant[field] && extracted[field]) patch[field] = extracted[field];
+        }
+        if (!variant.displacement_cc && extracted.displacement_cc_text) {
+          const rawValue = extracted.displacement_cc_text.match(/[0-9]+(?:\\.[0-9]+)?/)?.[0];
+          const value = rawValue ? Number(rawValue) : NaN;
+          if (Number.isFinite(value) && value > 0 && value <= 2500) patch.displacement_cc = Math.round(value);
+        }
+        if (Object.keys(patch).length > 0) {
+          patch.updated_at = new Date().toISOString();
+          const { error } = await supabase.from("model_variants").update(patch).eq("id", variant.id);
+          if (error) throw error;
+          specsEnriched++;
+          modelsUpdated++;
+        }
+      } catch {
+        // Unsupported, blocked or missing source pages are skipped; no values are guessed.
+        continue;
+      }
+    }
     const finalStatus = errorsCount > 0 ? "partial" : "success";
     await supabase
       .from("pipeline_runs")
@@ -257,7 +296,7 @@ Deno.serve(async (req) => {
       .eq("id", runId);
 
     return new Response(
-      JSON.stringify({ runId, status: finalStatus, modelsChecked, modelsUpdated, pricesUpdated, errorsCount }),
+      JSON.stringify({ runId, status: finalStatus, modelsChecked, modelsUpdated, pricesUpdated, specsEnriched, errorsCount }),
       { status: 200, headers: { "Content-Type": "application/json" } },
     );
   } catch (err) {
