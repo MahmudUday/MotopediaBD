@@ -11,7 +11,11 @@ const ALLOWED_DOMAINS = new Set([
   "www.acimotors-bd.com",
   "www.yamahabd.com",
   "www.bdhonda.com",
+  "bdhonda.com",
   "www.suzuki.com.bd",
+  "suzuki.com.bd",
+  "www.suzukimotorcycle.co.in",
+  "www.honda.co.uk",
   "bangladesh.globalbajaj.com",
   "www.tvsabl.com",
   "www.heromotocorp.com",
@@ -91,10 +95,13 @@ function extractBdtPricesFromHtml(html: string): number[] {
 function htmlToPlainText(html: string): string {
   return html.replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<\/(?:td|th)>/gi, " | ")
+    .replace(/<\/tr>/gi, "\n")
+    .replace(/<br\s*\/?\s*>/gi, " | ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;|&#160;/gi, " ")
     .replace(/&amp;/gi, "&").replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'").replace(/\s+/g, " ").trim();
+    .replace(/&#39;|&apos;/gi, "'").replace(/[ \t]+/g, " ").trim();
 }
 
 function firstMatch(text: string, patterns: RegExp[]): string | null {
@@ -114,11 +121,41 @@ function extractPublishedSpecs(html: string): Record<string, string> {
   const mileage = firstMatch(text, [/(?:claimed\s+)?(?:mileage|fuel\s+economy)[^0-9]{0,45}([0-9]+(?:\.[0-9]+)?\s*(?:km\/?l|kmpl))/i]);
   const topSpeed = firstMatch(text, [/top\s+speed[^0-9]{0,35}([0-9]+(?:\.[0-9]+)?\s*km\/?h)/i]);
   const displacement = firstMatch(text, [/(?:engine\s+)?(?:displacement|capacity)[^0-9]{0,35}([0-9]+(?:\.[0-9]+)?\s*cc)/i]);
+  const transmission = firstMatch(text, [/(?:transmission(?: system| type)?|gearbox)\s*(?:[:|]\s*)?([^|\n]{2,70})/i]);
+  const clutch = firstMatch(text, [/(?:clutch type|clutch)\s*(?:[:|]\s*)?([^|\n]{2,70})/i]);
+  const abs = firstMatch(text, [/(?:ABS(?: type)?|anti[- ]lock braking system)\s*(?:[:|]\s*)?([^|\n]{2,70})/i]);
+  const frontBrake = firstMatch(text, [/(?:front brake(?: type)?|brake type & size \(front\))\s*(?:[:|]\s*)?([^|\n]{2,70})/i]);
+  const rearBrake = firstMatch(text, [/(?:rear brake(?: type)?|brake type & size \(rear\))\s*(?:[:|]\s*)?([^|\n]{2,70})/i]);
+  const frontSuspension = firstMatch(text, [/(?:front suspension(?: type)?|suspension front)\s*(?:[:|]\s*)?([^|\n]{2,90})/i]);
+  const rearSuspension = firstMatch(text, [/(?:rear suspension(?: type)?|suspension rear)\s*(?:[:|]\s*)?([^|\n]{2,90})/i]);
+  const frontTire = firstMatch(text, [/(?:front tyre size|front tire size|tyre size \(front\)|tire size \(front\))\s*(?:[:|]\s*)?([^|\n]{2,55})/i]);
+  const rearTire = firstMatch(text, [/(?:rear tyre size|rear tire size|tyre size \(rear\)|tire size \(rear\))\s*(?:[:|]\s*)?([^|\n]{2,55})/i]);
+  const weight = firstMatch(text, [/(?:kerb weight|curb weight|curb mass|kerb mass)\s*(?:[:|]\s*)?([0-9]+(?:\.[0-9]+)?\s*kg)/i]);
+  const tank = firstMatch(text, [/(?:fuel tank capacity|fuel capacity|fuel tank)\s*(?:[:|]\s*)?([0-9]+(?:\.[0-9]+)?\s*(?:l|litres?|liters?))/i]);
+  const seat = firstMatch(text, [/(?:seat height|saddle height)\s*(?:\(mm\))?\s*(?:[:|]\s*)?([0-9]+\s*mm?)/i]);
+  const clearance = firstMatch(text, [/(?:ground clearance|minimum ground clearance)\s*(?:\(mm\))?\s*(?:[:|]\s*)?([0-9]+\s*mm?)/i]);
+  const lighting = firstMatch(text, [/(?:head ?lamp|head ?light|headlight)\s*(?:[:|]\s*)?([^|\n]{2,65})/i]);
+  const cluster = firstMatch(text, [/(?:instrument cluster|instrumentation|speedometer)\s*(?:[:|]\s*)?([^|\n]{2,65})/i]);
   if (power) specs.max_power = power;
   if (torque) specs.max_torque = torque;
   if (mileage) specs.claimed_mileage_kmpl = mileage;
   if (topSpeed) specs.top_speed_kmph = topSpeed;
   if (displacement) specs.displacement_cc_text = displacement;
+  if (transmission) specs.transmission = transmission;
+  if (clutch) specs.clutch_type = clutch;
+  if (abs) specs.abs_type = abs;
+  if (frontBrake) specs.braking_front = frontBrake;
+  if (rearBrake) specs.braking_rear = rearBrake;
+  if (frontSuspension) specs.front_suspension = frontSuspension;
+  if (rearSuspension) specs.rear_suspension = rearSuspension;
+  if (frontTire) specs.front_tire = frontTire;
+  if (rearTire) specs.rear_tire = rearTire;
+  if (weight) specs.kerb_weight_kg_text = weight;
+  if (tank) specs.fuel_capacity_l_text = tank;
+  if (seat) specs.seat_height_mm_text = seat;
+  if (clearance) specs.ground_clearance_mm_text = clearance;
+  if (lighting) specs.lighting = lighting;
+  if (cluster) specs.instrument_cluster = cluster;
   if (/liquid[- ]cooled/i.test(text)) specs.cooling_system = "Liquid cooled";
   else if (/oil[- ]cooled/i.test(text)) specs.cooling_system = "Oil cooled";
   else if (/air[- ]cooled/i.test(text)) specs.cooling_system = "Air cooled";
@@ -249,8 +286,8 @@ Deno.serve(async (req) => {
     // Generic homepages and catalogue/list pages are deliberately skipped.
     const { data: specCandidates } = await supabase
       .from("model_variants")
-      .select("id,source_url,max_power,max_torque,claimed_mileage_kmpl,top_speed_kmph,displacement_cc,cooling_system,fuel_system")
-      .or("max_power.is.null,max_torque.is.null,claimed_mileage_kmpl.is.null,top_speed_kmph.is.null,cooling_system.is.null,fuel_system.is.null")
+      .select("id,source_url,max_power,max_torque,claimed_mileage_kmpl,top_speed_kmph,displacement_cc,cooling_system,fuel_system,transmission,clutch_type,abs_type,braking_front,braking_rear,front_suspension,rear_suspension,front_tire,rear_tire,kerb_weight_kg,fuel_capacity_l,seat_height_mm,ground_clearance_mm,lighting,instrument_cluster")
+      .or("max_power.is.null,max_torque.is.null,claimed_mileage_kmpl.is.null,top_speed_kmph.is.null,cooling_system.is.null,fuel_system.is.null,transmission.is.null,clutch_type.is.null,abs_type.is.null,braking_front.is.null,braking_rear.is.null,front_suspension.is.null,rear_suspension.is.null,front_tire.is.null,rear_tire.is.null,kerb_weight_kg.is.null,fuel_capacity_l.is.null,seat_height_mm.is.null,ground_clearance_mm.is.null,lighting.is.null,instrument_cluster.is.null")
       .not("source_url", "is", null)
       .limit(100);
 
@@ -263,8 +300,21 @@ Deno.serve(async (req) => {
         if (!page.ok) continue;
         const extracted = extractPublishedSpecs(await page.text());
         const patch: Record<string, unknown> = {};
-        for (const field of ["max_power", "max_torque", "claimed_mileage_kmpl", "top_speed_kmph", "cooling_system", "fuel_system"]) {
+        for (const field of ["max_power", "max_torque", "claimed_mileage_kmpl", "top_speed_kmph", "cooling_system", "fuel_system", "transmission", "clutch_type", "abs_type", "braking_front", "braking_rear", "front_suspension", "rear_suspension", "front_tire", "rear_tire", "lighting", "instrument_cluster"]) {
           if (!variant[field] && extracted[field]) patch[field] = extracted[field];
+        }
+        const numericFields: Record<string, string> = {
+          kerb_weight_kg: "kerb_weight_kg_text",
+          fuel_capacity_l: "fuel_capacity_l_text",
+          seat_height_mm: "seat_height_mm_text",
+          ground_clearance_mm: "ground_clearance_mm_text",
+        };
+        for (const [field, sourceField] of Object.entries(numericFields)) {
+          if (!variant[field] && extracted[sourceField]) {
+            const rawValue = extracted[sourceField].match(/[0-9]+(?:\.[0-9]+)?/)?.[0];
+            const value = rawValue ? Number(rawValue) : NaN;
+            if (Number.isFinite(value) && value > 0) patch[field] = value;
+          }
         }
         if (!variant.displacement_cc && extracted.displacement_cc_text) {
           const rawValue = extracted.displacement_cc_text.match(/[0-9]+(?:\.[0-9]+)?/)?.[0];
