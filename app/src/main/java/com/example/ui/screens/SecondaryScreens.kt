@@ -275,7 +275,7 @@ fun ShowroomsScreen(
   var selectedDivision by remember { mutableStateOf<String?>(null) }
   var selectedDistrict by remember { mutableStateOf<String?>(null) }
   var selectedBrand by remember { mutableStateOf<String?>(null) }
-  val brands = remember(showrooms) { showrooms.map { it.brandName }.distinct().sorted() }
+  val brands = remember(showrooms) { (showrooms.map { it.brandName } + listOf("Bajaj", "CFMoto", "Hero", "Honda", "Kawasaki", "Lifan", "Royal Enfield", "Runner", "Suzuki", "TVS", "Walton", "Yamaha")).distinct().sorted() }
   val divisions = remember(showrooms) { showrooms.map { it.division }.distinct().sorted() }
   val districts = remember {
     listOf(
