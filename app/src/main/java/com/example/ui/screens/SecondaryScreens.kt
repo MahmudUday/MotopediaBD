@@ -149,7 +149,8 @@ fun BudgetFinderScreen(
           shape = RoundedCornerShape(18.dp),
           colors = CardDefaults.cardColors(containerColor = GraphiteCard),
           border = BorderStroke(1.dp, GraphiteBorder),
-        ) {
+        
+          elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
           Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
               text = formatBdt(budgetInt, language),
@@ -225,7 +226,8 @@ fun BudgetFinderScreen(
           shape = RoundedCornerShape(16.dp),
           colors = CardDefaults.cardColors(containerColor = GraphiteCard),
           border = BorderStroke(1.dp, GraphiteBorder),
-        ) {
+        
+          elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
           Row(
             modifier = Modifier.padding(14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -385,7 +387,8 @@ fun ShowroomsScreen(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = GraphiteCard),
             border = BorderStroke(1.dp, GraphiteBorder),
-          ) {
+          
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
               Text(
                 text = if (language == AppLanguage.BN) "এই জেলায় তালিকাভুক্ত শোরুম পাওয়া যায়নি" else "No showroom is currently listed for this district",
@@ -433,7 +436,8 @@ fun ShowroomsScreen(
           shape = RoundedCornerShape(16.dp),
           colors = CardDefaults.cardColors(containerColor = GraphiteCard),
           border = BorderStroke(1.dp, GraphiteBorder),
-        ) {
+        
+          elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
           Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
               modifier = Modifier.fillMaxWidth(),
@@ -529,7 +533,8 @@ fun GuidesScreen(
           shape = RoundedCornerShape(16.dp),
           colors = CardDefaults.cardColors(containerColor = GraphiteCard),
           border = BorderStroke(1.dp, GraphiteBorder),
-        ) {
+        
+          elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
           Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
               modifier = Modifier.fillMaxWidth(),
@@ -611,7 +616,8 @@ fun EncyclopediaScreen(
           shape = RoundedCornerShape(16.dp),
           colors = CardDefaults.cardColors(containerColor = GraphiteCard),
           border = BorderStroke(1.dp, GraphiteBorder),
-        ) {
+        
+          elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
           Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
               modifier = Modifier.fillMaxWidth(),
@@ -692,7 +698,8 @@ fun FavoritesScreen(
             onClick = { onOpenModel(bike.model.id) },
             onToggleFavorite = { onToggleFavorite(bike.model.id) },
             onToggleCompare = { onToggleCompare(bike.model.id) },
-          )
+          
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),)
         }
       }
     }
@@ -745,7 +752,8 @@ fun NotificationsScreen(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = GraphiteCard),
             border = BorderStroke(1.dp, GraphiteBorder),
-          ) {
+          
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
               Text(
                 text = alert.type.uppercase(),
