@@ -37,7 +37,8 @@ interface SupabaseApiService {
   suspend fun getImages(
     @Query("select") select: String = "*",
     @Query("verification_status") status: String = "eq.verified",
-    @Query("limit") limit: Int = 500,
+    @Query("limit") limit: Int = 16,
+    @Query("offset") offset: Int = 0,
   ): List<ModelImageDto>
 
   @GET("rest/v1/price_history")
