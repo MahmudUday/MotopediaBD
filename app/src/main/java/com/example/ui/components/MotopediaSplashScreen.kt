@@ -1,269 +1,93 @@
 package com.example.ui.components
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.SpaceGroteskFontFamily
-import kotlin.math.cos
-import kotlin.math.roundToInt
-import kotlin.math.sin
+import kotlinx.coroutines.delay
+
+private val Ink = Color(0xFF090B0D)
+private val SoftWhite = Color(0xFFE9ECEE)
+private val Muted = Color(0xFF858D93)
+private val Accent = Color(0xFFB9DCE0)
 
 @Composable
 fun MotopediaSplashScreen(onFinished: () -> Unit) {
-  val progress = remember { Animatable(0f) }
-
   LaunchedEffect(Unit) {
-    progress.animateTo(1f, tween(3200, easing = FastOutSlowInEasing))
-    kotlinx.coroutines.delay(220)
+    delay(1550)
     onFinished()
   }
-
-  Box(
-    modifier = Modifier.fillMaxSize().background(
-      Brush.verticalGradient(
-        0f to Color(0xFF111B25),
-        .48f to Color(0xFF070D13),
-        1f to Color(0xFF020406),
-      )
-    ),
-    contentAlignment = Alignment.Center,
-  ) {
-    // Static ambient lighting gives depth without expensive blur effects.
+  Box(Modifier.fillMaxSize().background(Ink), contentAlignment = Alignment.Center) {
     Canvas(Modifier.fillMaxSize()) {
-      val c = Offset(size.width * .5f, size.height * .43f)
-      drawCircle(
-        brush = Brush.radialGradient(
-          listOf(Color(0xFF164B5A).copy(alpha = .24f), Color.Transparent),
-          center = c,
-          radius = size.minDimension * .62f,
-        ),
-        radius = size.minDimension * .62f,
-        center = c,
-      )
+      val line = Color(0xFF252B30)
+      drawLine(line.copy(alpha = .55f), Offset(0f, size.height * .23f), Offset(size.width, size.height * .23f), 1.dp.toPx())
+      drawLine(line.copy(alpha = .35f), Offset(0f, size.height * .78f), Offset(size.width, size.height * .78f), 1.dp.toPx())
+      drawCircle(Color(0xFF152126).copy(alpha = .45f), size.minDimension * .34f, Offset(size.width / 2f, size.height * .43f))
     }
-
     Column(
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.Center,
-      modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp),
+      modifier = Modifier.fillMaxSize().padding(horizontal = 30.dp),
     ) {
-      Text(
-        text = buildAnnotatedString {
-          withStyle(SpanStyle(color = Color(0xFFF5F8FA), fontWeight = FontWeight.ExtraBold)) { append("Motopedia") }
-          withStyle(SpanStyle(color = Color(0xFF66EAF4), fontWeight = FontWeight.ExtraBold)) { append("BD") }
-        },
-        fontFamily = SpaceGroteskFontFamily,
-        fontSize = 30.sp,
-        letterSpacing = .1.sp,
-      )
-      Spacer(Modifier.height(8.dp))
-      Text(
-        "YOUR RIDE. YOUR GUIDE.",
-        fontFamily = SpaceGroteskFontFamily,
-        color = Color(0xFF9BAEB8),
-        fontSize = 10.sp,
-        letterSpacing = 3.2.sp,
-      )
+      Canvas(Modifier.size(width = 230.dp, height = 112.dp)) {
+        val w = size.width
+        val h = size.height
+        val left = Offset(w * .22f, h * .69f)
+        val right = Offset(w * .78f, h * .69f)
+        val radius = h * .245f
+        val stroke = 2.6.dp.toPx()
+        val frame = Accent
+        val detail = SoftWhite.copy(alpha = .86f)
+        drawCircle(Muted, radius, left, style = Stroke(width = stroke))
+        drawCircle(Muted, radius, right, style = Stroke(width = stroke))
+        drawCircle(Muted.copy(alpha = .45f), radius * .72f, left, style = Stroke(width = 1.dp.toPx()))
+        drawCircle(Muted.copy(alpha = .45f), radius * .72f, right, style = Stroke(width = 1.dp.toPx()))
+        val swing = Offset(w * .43f, h * .40f)
+        val crank = Offset(w * .49f, h * .69f)
+        val head = Offset(w * .68f, h * .34f)
+        val seat = Offset(w * .36f, h * .31f)
+        val tankTop = Offset(w * .56f, h * .30f)
+        val tankBottom = Offset(w * .61f, h * .49f)
+        drawLine(frame, left, swing, stroke, StrokeCap.Round)
+        drawLine(frame, swing, crank, stroke, StrokeCap.Round)
+        drawLine(frame, crank, left, stroke, StrokeCap.Round)
+        drawLine(frame, crank, tankBottom, stroke, StrokeCap.Round)
+        drawLine(frame, tankBottom, head, stroke, StrokeCap.Round)
+        drawLine(frame, head, right, stroke, StrokeCap.Round)
+        drawLine(detail, seat, Offset(w * .47f, h * .31f), 4.dp.toPx(), StrokeCap.Round)
+        drawLine(detail, Offset(w * .51f, h * .30f), tankTop, 3.dp.toPx(), StrokeCap.Round)
+        drawLine(frame, tankTop, tankBottom, stroke, StrokeCap.Round)
+        drawLine(frame, head, Offset(w * .73f, h * .20f), stroke, StrokeCap.Round)
+        drawLine(detail, Offset(w * .70f, h * .20f), Offset(w * .79f, h * .20f), stroke, StrokeCap.Round)
+        drawLine(Muted, Offset(w * .27f, h * .49f), Offset(w * .37f, h * .43f), 2.dp.toPx(), StrokeCap.Round)
+        drawLine(Muted, Offset(w * .37f, h * .43f), Offset(w * .44f, h * .43f), 2.dp.toPx(), StrokeCap.Round)
+      }
       Spacer(Modifier.height(34.dp))
-
-      Box(Modifier.size(304.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-          val c = Offset(size.width * .5f, size.height * .5f)
-          val r = size.minDimension * .405f
-          val ringTopLeft = Offset(c.x - r, c.y - r)
-          val ringSize = Size(r * 2f, r * 2f)
-
-          // Deep floating shadow and machined outer bezel.
-          drawCircle(Color.Black.copy(alpha = .72f), r * 1.20f, c + Offset(0f, 8.dp.toPx()))
-          drawCircle(
-            brush = Brush.linearGradient(
-              listOf(Color(0xFF536875), Color(0xFF172630), Color(0xFF8296A0), Color(0xFF17232C))
-            ),
-            radius = r * 1.16f,
-            center = c,
-          )
-          drawCircle(Color(0xFF0A1118), r * 1.105f, c)
-          drawCircle(
-            brush = Brush.radialGradient(
-              listOf(Color(0xFF1C2D39), Color(0xFF0B1219), Color(0xFF05090E)),
-              center = Offset(c.x - r * .30f, c.y - r * .42f),
-              radius = r * 1.55f,
-            ),
-            radius = r * 1.075f,
-            center = c,
-          )
-          drawCircle(
-            Color(0xFF9DB4BF).copy(alpha = .22f),
-            r * 1.045f,
-            c,
-            style = Stroke(width = 1.dp.toPx()),
-          )
-          drawCircle(
-            Color(0xFF020609),
-            r * .94f,
-            c,
-          )
-
-          // Precision outer scale and brushed-metal inner rim.
-          drawArc(
-            Brush.sweepGradient(
-              listOf(Color(0xFF203744), Color(0xFFB4D0D8), Color(0xFF263D49), Color(0xFF0D1A22))
-            ),
-            135f, 270f, false, ringTopLeft, ringSize,
-            style = Stroke(width = 11.dp.toPx(), cap = StrokeCap.Round),
-          )
-          drawArc(
-            Color(0xFF070D12),
-            135f, 270f, false,
-            Offset(c.x - r * .955f, c.y - r * .955f),
-            Size(r * 1.91f, r * 1.91f),
-            style = Stroke(width = 3.dp.toPx()),
-          )
-          drawArc(
-            Color.White.copy(alpha = .12f),
-            135f, 270f, false,
-            Offset(c.x - r * .91f, c.y - r * .91f),
-            Size(r * 1.82f, r * 1.82f),
-            style = Stroke(width = 1.dp.toPx()),
-          )
-
-          // 31 precision dial marks, with major 10 km/h divisions.
-          for (i in 0..30) {
-            val angle = Math.toRadians(135.0 + i * 9.0)
-            val major = i % 5 == 0
-            val outer = r * .91f
-            val inner = if (major) r * .77f else r * .83f
-            val p1 = Offset(c.x + cos(angle).toFloat() * inner, c.y + sin(angle).toFloat() * inner)
-            val p2 = Offset(c.x + cos(angle).toFloat() * outer, c.y + sin(angle).toFloat() * outer)
-            drawLine(
-              if (major) Color(0xFFD8F2F5) else Color(0xFF8FAAB5).copy(alpha = .62f),
-              p1, p2,
-              if (major) 2.4.dp.toPx() else 1.15.dp.toPx(),
-              StrokeCap.Round,
-            )
-          }
-
-          // Illuminated speed sweep.
-          drawArc(
-            Color(0xFF6CECF5).copy(alpha = .12f),
-            135f, 270f, false,
-            Offset(c.x - r * .72f, c.y - r * .72f),
-            Size(r * 1.44f, r * 1.44f),
-            style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round),
-          )
-          drawArc(
-            Brush.sweepGradient(
-              listOf(Color(0xFF176D7D), Color(0xFF48D5E3), Color(0xFFB7FBFF))
-            ),
-            135f, 270f * progress.value, false,
-            Offset(c.x - r * .72f, c.y - r * .72f),
-            Size(r * 1.44f, r * 1.44f),
-            style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round),
-          )
-
-          // Needle with a dark drop layer and metallic center pin.
-          val needleAngle = Math.toRadians(135.0 + 270.0 * progress.value)
-          val tip = Offset(
-            c.x + cos(needleAngle).toFloat() * r * .69f,
-            c.y + sin(needleAngle).toFloat() * r * .69f,
-          )
-          val tail = Offset(
-            c.x - cos(needleAngle).toFloat() * r * .15f,
-            c.y - sin(needleAngle).toFloat() * r * .15f,
-          )
-          drawLine(Color.Black.copy(alpha = .7f), c + Offset(0f, 3.dp.toPx()), tip + Offset(0f, 3.dp.toPx()), 9.dp.toPx(), StrokeCap.Round)
-          drawLine(Color(0xFF143D4A), tail, tip, 7.dp.toPx(), StrokeCap.Round)
-          drawLine(
-            Brush.linearGradient(listOf(Color(0xFFE9FFFF), Color(0xFF66EAF4), Color(0xFFB5F8FC))),
-            tail, tip, 3.6.dp.toPx(), StrokeCap.Round,
-          )
-          drawCircle(
-            brush = Brush.linearGradient(listOf(Color(0xFFE6F8FA), Color(0xFF2B8290), Color(0xFF10212A))),
-            radius = 10.dp.toPx(),
-            center = c,
-          )
-          drawCircle(Color(0xFF071016), 4.dp.toPx(), c)
-          drawCircle(Color(0xFFBDFBFF), 1.7.dp.toPx(), c)
-        }
-
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-          Text(
-            progress.value.times(100).roundToInt().toString(),
-            fontFamily = SpaceGroteskFontFamily,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFFF4FDFF),
-            fontSize = 48.sp,
-            letterSpacing = (-1.5).sp,
-          )
-          Text(
-            "KM/H",
-            fontFamily = SpaceGroteskFontFamily,
-            color = Color(0xFF70EAF2),
-            fontSize = 10.sp,
-            letterSpacing = 3.4.sp,
-          )
-        }
-      }
-
-      Spacer(Modifier.height(16.dp))
-      Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 38.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-      ) {
-        Text("0", color = Color(0xFF8298A3), fontSize = 10.sp, fontFamily = SpaceGroteskFontFamily)
-        Text("100", color = Color(0xFF8298A3), fontSize = 10.sp, fontFamily = SpaceGroteskFontFamily)
-      }
-      Spacer(Modifier.height(20.dp))
-      Text(
-        if (progress.value >= 1f) "READY TO RIDE" else "ENGINE STARTING",
-        fontFamily = SpaceGroteskFontFamily,
-        color = Color(0xFF9DB3BD),
-        fontSize = 9.sp,
-        letterSpacing = 2.6.sp,
-        textAlign = TextAlign.Center,
-      )
-      Spacer(Modifier.height(12.dp))
-      Box(
-        Modifier.fillMaxWidth(.38f).height(2.dp)
-          .background(Color(0xFF1A2C35))
-      ) {
-        Box(
-          Modifier.fillMaxWidth(progress.value.coerceIn(0f, 1f)).height(2.dp)
-            .background(Brush.horizontalGradient(listOf(Color(0xFF1C7785), Color(0xFF8AF5FB))))
-        )
-      }
+      Text("MOTOPEDIA", color = SoftWhite, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 29.sp, letterSpacing = 4.2.sp, textAlign = TextAlign.Center)
+      Spacer(Modifier.height(9.dp))
+      Text("BANGLADESH  •  MOTORCYCLE GUIDE", color = Muted, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 9.sp, letterSpacing = 1.65.sp, textAlign = TextAlign.Center)
+      Spacer(Modifier.height(42.dp))
+      Text("Know your ride.", color = Accent, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal, fontSize = 13.sp, letterSpacing = .45.sp)
     }
   }
 }
