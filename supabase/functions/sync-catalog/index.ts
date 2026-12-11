@@ -9,6 +9,7 @@ const CRON_SECRET = Deno.env.get("PIPELINE_CRON_SECRET") ?? "";
 const ALLOWED_DOMAINS = new Set([
   "www.bikebd.com",
   "www.acimotors-bd.com",
+  "www.yamahabd.com",
   "www.bdhonda.com",
   "www.suzuki.com.bd",
   "bangladesh.globalbajaj.com",
