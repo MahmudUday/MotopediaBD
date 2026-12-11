@@ -175,8 +175,7 @@ fun MotorcycleCard(
   onToggleFavorite: () -> Unit,
   onToggleCompare: () -> Unit,
   modifier: Modifier = Modifier,
-
-  elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
+) {
   val context = LocalContext.current
   val displayName = if (language == AppLanguage.BN) bike.model.nameBn else bike.model.name
   val brandName =
