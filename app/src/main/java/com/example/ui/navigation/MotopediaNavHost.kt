@@ -63,6 +63,7 @@ import com.example.ui.screens.NotificationsScreen
 import com.example.ui.screens.ShowroomsScreen
 import com.example.ui.theme.AmoledBlack
 import com.example.ui.theme.GraphiteBase
+import com.example.ui.theme.GraphiteCard
 import com.example.ui.theme.GraphiteElevated
 import com.example.ui.theme.IceAccent
 import com.example.ui.theme.MotopediaTheme
