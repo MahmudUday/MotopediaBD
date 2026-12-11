@@ -16,7 +16,7 @@ val NotoSansBengaliFontFamily = FontFamily(Font(R.font.noto_sans_bengali, FontWe
 
 fun buildMotopediaTypography(language: AppLanguage): Typography {
   val displayFamily =
-    if (language == AppLanguage.BN) NotoSansBengaliFontFamily else RacingSansOneFontFamily
+    if (language == AppLanguage.BN) NotoSansBengaliFontFamily else SoraFontFamily
   val bodyFamily =
     if (language == AppLanguage.BN) NotoSansBengaliFontFamily else SoraFontFamily
 
