@@ -70,7 +70,7 @@ import com.example.ui.viewmodel.PriceBand
 import com.example.ui.viewmodel.SortOption
 
 private val CATEGORIES =
-  listOf("Commuter", "Sports", "Naked", "Cruiser", "Adventure", "Cafe Racer", "EV")
+  listOf("Commuter", "Sports", "Naked", "Scooter", "Cruiser", "Adventure", "Cafe Racer", "EV")
 private val STATUSES = listOf("current", "upcoming", "discontinued", "grey_market")
 private val FEATURE_TAGS =
   listOf("Dual-Channel ABS", "Single-Channel ABS", "FI", "Liquid-Cooled", "USD Forks", "Slipper Clutch", "Bluetooth", "TFT")
