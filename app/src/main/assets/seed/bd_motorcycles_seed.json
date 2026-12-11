@@ -4090,13 +4090,13 @@
       "fuel_capacity_l": 14.2,
       "seat_height_mm": null,
       "ground_clearance_mm": 167,
-      "claimed_mileage_kmpl": null,
+      "claimed_mileage_kmpl": "60 km/L (Suzuki Bangladesh published figure)",
       "top_speed_kmph": null,
       "lighting": "12V 35W headlamp",
       "instrument_cluster": null,
       "features": [],
       "created_at": "2026-12-11T04:51:28.142917+00:00",
-      "updated_at": "2026-12-11T13:58:53.368497+00:00"
+      "updated_at": "2026-12-11T14:34:31.336Z"
     },
     {
       "id": "yamaha-r15m-standard",
