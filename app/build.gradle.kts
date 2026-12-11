@@ -96,6 +96,7 @@ val downloadHindSiliguriFonts by tasks.registering {
   val targets = hindSiliguriFonts.map { (targetName, _) -> layout.projectDirectory.file("src/main/res/font/$targetName") }
   outputs.files(targets)
   outputs.upToDateWhen { targets.all { it.asFile.isFile && it.asFile.length() > 100000L } }
+  notCompatibleWithConfigurationCache("Downloads the open-license Hind Siliguri font files at build time.")
   doLast {
     hindSiliguriFonts.forEach { (targetName, sourceName) ->
       val target = layout.projectDirectory.file("src/main/res/font/$targetName").asFile
