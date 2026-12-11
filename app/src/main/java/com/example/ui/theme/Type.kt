@@ -13,11 +13,16 @@ val SpaceGroteskFontFamily = FontFamily(Font(R.font.space_grotesk, FontWeight.No
 val SoraFontFamily = FontFamily(Font(R.font.sora, FontWeight.Normal))
 val PlusJakartaFontFamily = FontFamily(Font(R.font.plus_jakarta_sans, FontWeight.Normal))
 val JetBrainsMonoFontFamily = FontFamily(Font(R.font.jetbrains_mono, FontWeight.Normal))
-val NotoSansBengaliFontFamily = FontFamily(Font(R.font.noto_sans_bengali, FontWeight.Normal))
+val HindSiliguriFontFamily = FontFamily(
+  Font(R.font.hind_siliguri_regular, FontWeight.Normal),
+  Font(R.font.hind_siliguri_medium, FontWeight.Medium),
+  Font(R.font.hind_siliguri_semibold, FontWeight.SemiBold),
+  Font(R.font.hind_siliguri_bold, FontWeight.Bold),
+)
 
 fun buildMotopediaTypography(language: AppLanguage): Typography {
-  val displayFamily = if (language == AppLanguage.BN) NotoSansBengaliFontFamily else SoraFontFamily
-  val bodyFamily = if (language == AppLanguage.BN) NotoSansBengaliFontFamily else SoraFontFamily
+  val displayFamily = if (language == AppLanguage.BN) HindSiliguriFontFamily else SoraFontFamily
+  val bodyFamily = if (language == AppLanguage.BN) HindSiliguriFontFamily else SoraFontFamily
 
   return Typography(
     displaySmall = TextStyle(fontFamily = displayFamily, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.35).sp),
