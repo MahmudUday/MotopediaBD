@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,8 +40,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -88,6 +94,8 @@ fun HomeScreen(
   onOpenGuides: () -> Unit,
   onOpenEncyclopedia: () -> Unit,
 ) {
+  var titlePressed by remember { mutableStateOf(false) }
+  val titleScale by animateFloatAsState(if (titlePressed) 0.965f else 1f, label = "titleTapScale")
   val featured = bikes.filter { it.model.isFeatured }
   val trending = bikes.filter { it.model.isTrending }
   val recentlyUpdated = bikes.sortedByDescending { it.model.verifiedAt }.take(6)
@@ -147,7 +155,12 @@ fun HomeScreen(
                 text = strings.appTitle,
                 style = MaterialTheme.typography.headlineMedium,
                 color = PureWhite,
-                modifier = Modifier.clickable(onClick = onAppTitleTap),
+                modifier = Modifier
+                  .graphicsLayer { scaleX = titleScale; scaleY = titleScale }
+                  .clickable {
+                    titlePressed = !titlePressed
+                    onAppTitleTap()
+                  },
               )
               Text(
                 text = strings.tagline,
