@@ -105,6 +105,7 @@ function firstMatch(text: string, patterns: RegExp[]): string | null {
   return null;
 }
 
+// Extract only explicit, unit-labelled values from the exact model page; never infer missing values.
 function extractPublishedSpecs(html: string): Record<string, string> {
   const text = htmlToPlainText(html);
   const specs: Record<string, string> = {};
