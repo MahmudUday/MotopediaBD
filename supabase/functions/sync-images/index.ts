@@ -41,12 +41,22 @@ async function discoverCommonsImage(model: { id: string; name: string }) {
   endpoint.searchParams.set("prop", "imageinfo");
   endpoint.searchParams.set("iiprop", "url|extmetadata|size");
   endpoint.searchParams.set("iiurlwidth", "1600");
+  endpoint.searchParams.set("maxlag", "5");
 
-  const response = await fetch(endpoint, {
-    headers: { "User-Agent": "MotopediaBD/1.0 (motorcycle image attribution and license verification)" },
-    signal: AbortSignal.timeout(18000),
-  });
-  if (!response.ok) throw new Error(`Wikimedia search HTTP ${response.status}`);
+  let response: Response | null = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    response = await fetch(endpoint, {
+      headers: { "User-Agent": "MotopediaBD/1.0 (https://github.com/MahmudUday/MotopediaBD; licensed motorcycle image attribution)" },
+      signal: AbortSignal.timeout(18000),
+    });
+    if (response.ok) break;
+    if (response.status !== 429 && response.status !== 503) {
+      throw new Error(`Wikimedia search HTTP ${response.status}`);
+    }
+    const retryAfter = Number(response.headers.get("Retry-After") ?? "0") * 1000;
+    await new Promise((resolve) => setTimeout(resolve, Math.max(retryAfter, 1500 * (attempt + 1))));
+  }
+  if (!response?.ok) throw new Error(`Wikimedia search HTTP ${response?.status ?? "unknown"} after retries`);
   const payload = await response.json();
   const pages = Object.values(payload.query?.pages ?? []) as Array<Record<string, any>>;
 
@@ -111,6 +121,7 @@ Deno.serve(async (req) => {
 
   // Discover only models without a working image. Exact title matching prevents wrong-model substitutions.
   for (const model of models ?? []) {
+    await new Promise((resolve) => setTimeout(resolve, 1250));
     const existing = rowsByModel.get(model.id) ?? [];
     if (existing.some((row) => !!row.image_url)) continue;
     try {
