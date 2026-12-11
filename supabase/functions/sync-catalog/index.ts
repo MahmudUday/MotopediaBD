@@ -297,7 +297,7 @@ Deno.serve(async (req) => {
       await Promise.all(batch.map(async (variant) => {
         try {
           const safeUrl = validateSafeSourceUrl(variant.source_url, new URL(variant.source_url).hostname);
-          const pagePath = safeUrl.pathname.replace(/\\/+$/, "");
+          const pagePath = safeUrl.pathname.replace(/\/+$/, "");
           if (!pagePath || pagePath === "/bike-price-in-bd" || pagePath === "/products") return;
           const page = await fetchWithRetry(safeUrl.toString(), null, 1);
           if (!page.ok) return;
