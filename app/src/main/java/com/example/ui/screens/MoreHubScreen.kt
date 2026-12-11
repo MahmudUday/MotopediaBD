@@ -139,7 +139,8 @@ fun MoreHubScreen(
         subtitle = if (isBn) "${favoritesCount}টি সেভ করা বাইক" else "$favoritesCount saved bikes (no account required)",
         onClick = onOpenFavorites,
         modifier = Modifier.testTag("more_favorites"),
-      )
+      
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),)
     }
     item {
       AnimatedVisibility(visible = showImageUploadEntry) {
@@ -149,7 +150,8 @@ fun MoreHubScreen(
           subtitle = if (isBn) "গোপন Image Manager • PIN প্রয়োজন" else "Hidden image manager • PIN required",
           onClick = onOpenImageUpload,
           modifier = Modifier.testTag("more_hidden_image_upload"),
-        )
+        
+          elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),)
       }
     }
 
@@ -159,7 +161,8 @@ fun MoreHubScreen(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = GraphiteCard),
         border = BorderStroke(1.dp, GraphiteBorder),
-      ) {
+      
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(Icons.Filled.CloudSync, contentDescription = null, tint = IceAccent)
@@ -235,7 +238,8 @@ fun MoreHubScreen(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = GraphiteCard),
         border = BorderStroke(1.dp, GraphiteBorder),
-      ) {
+      
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
           Row(
             modifier =
@@ -333,7 +337,8 @@ fun MoreHubScreen(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = GraphiteCard),
         border = BorderStroke(1.dp, GraphiteBorder),
-      ) {
+      
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Filled.CloudSync, contentDescription = null, tint = VerifiedEmerald)
@@ -386,7 +391,8 @@ fun MoreHubScreen(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = GraphiteCard),
         border = BorderStroke(1.dp, GraphiteBorder),
-      ) {
+      
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
         Column(
           modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp, horizontal = 16.dp),
           horizontalAlignment = Alignment.CenterHorizontally,
@@ -426,13 +432,15 @@ private fun MoreMenuCard(
   subtitle: String,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
-) {
+
+  elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
   Card(
     modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
     shape = RoundedCornerShape(16.dp),
     colors = CardDefaults.cardColors(containerColor = GraphiteCard),
     border = BorderStroke(1.dp, GraphiteBorder),
-  ) {
+  
+    elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
     Row(
       modifier = Modifier.padding(14.dp),
       verticalAlignment = Alignment.CenterVertically,
