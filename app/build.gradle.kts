@@ -86,7 +86,26 @@ val downloadSoraFont by tasks.registering {
       }
   }
 }
-tasks.named("preBuild").configure { dependsOn(downloadSoraFont) }
+val hindSiliguriFonts = listOf(
+  "hind_siliguri_regular.ttf" to "HindSiliguri-Regular.ttf",
+  "hind_siliguri_medium.ttf" to "HindSiliguri-Medium.ttf",
+  "hind_siliguri_semibold.ttf" to "HindSiliguri-SemiBold.ttf",
+  "hind_siliguri_bold.ttf" to "HindSiliguri-Bold.ttf",
+)
+val downloadHindSiliguriFonts by tasks.registering {
+  val targets = hindSiliguriFonts.map { (targetName, _) -> layout.projectDirectory.file("src/main/res/font/$targetName") }
+  outputs.files(targets)
+  outputs.upToDateWhen { targets.all { it.asFile.isFile && it.asFile.length() > 100000L } }
+  doLast {
+    hindSiliguriFonts.forEach { (targetName, sourceName) ->
+      val target = layout.projectDirectory.file("src/main/res/font/$targetName").asFile
+      target.parentFile.mkdirs()
+      URL("https://raw.githubusercontent.com/google/fonts/main/ofl/hindsiliguri/$sourceName")
+        .openStream().use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+    }
+  }
+}
+tasks.named("preBuild").configure { dependsOn(downloadSoraFont, downloadHindSiliguriFonts) }
 tasks.configureEach {
   if (name == "processDebugResources" || name == "processReleaseResources") {
     dependsOn(downloadSoraFont)
