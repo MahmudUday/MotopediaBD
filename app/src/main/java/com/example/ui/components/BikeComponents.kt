@@ -234,6 +234,21 @@ fun MotorcycleCard(
         }
       }
 
+      bike.primaryImage?.let { image ->
+        if (!image.imageUrl.isNullOrBlank() || !image.originalImageUrl.isNullOrBlank()) {
+          Text(
+            text = "Image: ${image.creditName ?: image.sourceName} · ${image.contentLicense ?: "License details"}",
+            style = MaterialTheme.typography.labelSmall,
+            color = SilverMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+              .fillMaxWidth()
+              .clickable { openSafeHttpsUrl(context, image.sourceUrl) },
+          )
+        }
+      }
+
       Spacer(modifier = Modifier.height(10.dp))
 
       Row(
