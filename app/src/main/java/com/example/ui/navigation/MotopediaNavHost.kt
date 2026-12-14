@@ -177,10 +177,10 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
     }
   }
 
-  MotopediaTheme(language = settings.language) {
+  MotopediaTheme(language = settings.language, themeMode = settings.themeMode) {
     Scaffold(
       modifier = Modifier.fillMaxSize(),
-      containerColor = AmoledBlack,
+      containerColor = MaterialTheme.colorScheme.background,
       contentWindowInsets = WindowInsets.safeDrawing,
       snackbarHost = { SnackbarHost(snackbarHostState) },
       bottomBar = {
@@ -512,6 +512,7 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
             onOpenImageUpload = { showImagePinDialog = true },
             onToggleLanguage = { viewModel.toggleLanguage() },
             onToggleNotifications = { viewModel.setNotificationsEnabled(it) },
+            onChangeTheme = { viewModel.setThemeMode(it) },
             onSyncNow = { viewModel.syncNow() },
           )
         }
