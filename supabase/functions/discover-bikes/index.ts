@@ -13,6 +13,8 @@ const ALLOWED = new Set([
   "speedoz.com.bd", "www.speedoz.com.bd",
   "tarobangla.com", "www.tarobangla.com",
   "www.karnaphuli.com", "karnaphuli.com",
+  "motorcycles.runnerautomobiles.com", "vespa.runnerautomobiles.com",
+  "aprilia.runnerautomobiles.com", "bangladesh.tvsmotor.com",
 ]);
 
 type Monitor = {
