@@ -165,6 +165,7 @@ function decodeHtml(raw: string): string {
     .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&")
     .replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
     .replace(/&ndash;/gi, "–").replace(/&mdash;/gi, "—")
+    .replace(/&reg;|&#174;/gi, "").replace(/&trade;|&#8482;/gi, "")
     .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
     .replace(/\s+/g, " ").trim();
@@ -180,7 +181,10 @@ function cleanProductTitle(raw: string) {
     .replace(/^(?:sale|new|latest)\s*[!:-]?\s*/i, "")
     .replace(/\s+\d{4}\/\d{1,2}$/i, "")
     .replace(/\s+20\d{2}-\d{2}-\d{2}$/i, "")
+    .replace(/^(?:explore|discover|view|shop)\s+/i, "")
     .replace(/\s+start\s+from\b.*$/i, "")
+    .replace(/\s+starting\s+msrp\b.*$/i, "")
+    .replace(/\s+(?:lineup|series|range)\b.*$/i, "")
     .replace(/\s+(?:price|starting\s+price|ex[-\s]?showroom\s+price|starts?\s+at)\s*[:：]?.*$/i, "")
     .replace(/\s+(?:explore|view details|know more)\b.*$/i, "")
     .replace(/\.00/g, "")
@@ -189,7 +193,8 @@ function cleanProductTitle(raw: string) {
     .replace(/(?:৳|BDT|Tk\.?)\s*[0-9,]+/ig, "")
     .replace(/\b[0-9]{2,4}(?:\.\d+)?\s*cc\b/ig, "")
     .replace(variantPattern, " ")
-    .replace(/\s*[–—-]\s*$/g, "")
+    .replace(/\s*[-–—]\s*/g, "-")
+    .replace(/\s*[-–—-]\s*$/g, "")
     .replace(/\s+/g, " ").trim();
   return { modelName, variantName: variants.length ? variants.join(" ") : null, modelYear };
 }
@@ -241,7 +246,8 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
     const title = cleanProductTitle(rawName);
     const name = title.modelName;
     if (name.length < 3 || name.length > 60) return;
-    if (/\b(countries|dealers?|network|export|about|contact|service|support|news|faq|question|learn more|know more|view details|read more|our products|all products|motorcycles|scooters|models?)\b/i.test(name)) return;
+    if (/\b(countries|dealers?|network|export|about|contact|service|support|news|faq|question|learn more|know more|view details|read more|our products|all products|motorcycles|scooters|models?|lineup|series|starting msrp)\b/i.test(name)) return;
+    if (/^(?:ninja|versys|vulcan|klx|z|w)$/i.test(name)) return;
     const modelCode = /\b[A-Z]{1,5}-?\d{2,4}[A-Z]{0,3}\b|\b\d{2,4}[A-Z]{1,6}(?:-[A-Z]{1,6})?\b|\b[A-Z]{1,5}\s+\d{2,4}[A-Z]{0,3}\b/.test(name);
     const modelNameMatch = /\b(livo|shine|pulsar|apache|raider|glamour|splendor|xtreme|ranger|demon|xrider|srk|fz[- ]|takyon|k19|kpr|kpt|kpv|ninja|versys|vulcan|hunter|classic|meteor|tuscany|legend|avenger|gixxer|burgman|himalayan|sprint|primavera|tuono|bolt)\b/i.test(name);
     if (!modelCode && !modelNameMatch) return;
