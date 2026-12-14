@@ -64,15 +64,15 @@ import com.example.ui.i18n.formatBdt
 import com.example.ui.i18n.formatSimpleNumber
 import com.example.ui.i18n.localizedStatus
 import com.example.ui.theme.AlertRose
-import com.example.ui.theme.GraphiteBorder
-import com.example.ui.theme.GraphiteCard
-import com.example.ui.theme.GraphiteElevated
-import com.example.ui.theme.IceAccent
+import com.example.ui.theme.MaterialTheme.colorScheme.outline
+import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.primary
 import com.example.ui.theme.JetBrainsMonoFontFamily
-import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SilverMuted
-import com.example.ui.theme.SilverPrimary
-import com.example.ui.theme.SilverSecondary
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 import com.example.ui.theme.UpcomingAmber
 import com.example.ui.theme.VerifiedEmerald
 
@@ -88,7 +88,7 @@ fun BikeImageBox(
   Box(
     modifier =
       modifier
-        .background(GraphiteElevated)
+        .background(MaterialTheme.colorScheme.surfaceVariant)
         .clip(RoundedCornerShape(14.dp)),
     contentAlignment = Alignment.Center,
   ) {
@@ -131,9 +131,9 @@ fun StatusBadge(
     when (status) {
       "current" -> VerifiedEmerald to Color(0xFF0E241C)
       "upcoming" -> UpcomingAmber to Color(0xFF261E0A)
-      "grey_market" -> IceAccent to Color(0xFF0D202B)
+      "grey_market" -> MaterialTheme.colorScheme.primary to Color(0xFF0D202B)
       "discontinued" -> AlertRose to Color(0xFF281214)
-      else -> SilverSecondary to GraphiteElevated
+      else -> MaterialTheme.colorScheme.onSurfaceVariant to MaterialTheme.colorScheme.surfaceVariant
     }
 
   Surface(
@@ -195,7 +195,7 @@ fun MotorcycleCard(
         .testTag("bike_card_${bike.model.slug}")
         .clickable(onClick = onClick),
     shape = RoundedCornerShape(18.dp),
-    colors = CardDefaults.cardColors(containerColor = GraphiteCard.copy(alpha = 0.80f)),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.80f)),
     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
   
     elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
@@ -231,7 +231,7 @@ fun MotorcycleCard(
           Text(
             text = ccText,
             style = MaterialTheme.typography.labelSmall,
-            color = SilverPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
           )
         }
@@ -242,7 +242,7 @@ fun MotorcycleCard(
           Text(
             text = "Image: ${image.creditName ?: image.sourceName} · ${image.contentLicense ?: "License details"}",
             style = MaterialTheme.typography.labelSmall,
-            color = SilverMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
@@ -262,7 +262,7 @@ fun MotorcycleCard(
         Text(
           text = "$brandName • ${bike.model.category}",
           style = MaterialTheme.typography.labelMedium,
-          color = SilverSecondary,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
@@ -270,7 +270,7 @@ fun MotorcycleCard(
           Icon(
             imageVector = Icons.Filled.Verified,
             contentDescription = strings.verifiedDate,
-            tint = IceAccent,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(14.dp),
           )
         }
@@ -281,7 +281,7 @@ fun MotorcycleCard(
       Text(
         text = displayName,
         style = MaterialTheme.typography.titleMedium,
-        color = PureWhite,
+        color = MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
@@ -297,7 +297,7 @@ fun MotorcycleCard(
           Text(
             text = formatBdt(bike.startingPriceBdt, language),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = if (bike.startingPriceBdt != null) PureWhite else SilverMuted,
+            color = if (bike.startingPriceBdt != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
           )
@@ -307,7 +307,7 @@ fun MotorcycleCard(
                 if (language == AppLanguage.BN) "${bike.variants.size}টি ভ্যারিয়েন্ট"
                 else "${bike.variants.size} variants",
               style = MaterialTheme.typography.labelMedium,
-              color = SilverSecondary,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }
@@ -322,7 +322,7 @@ fun MotorcycleCard(
                 if (isInCompare) Icons.AutoMirrored.Filled.CompareArrows
                 else Icons.AutoMirrored.Outlined.CompareArrows,
               contentDescription = strings.addToCompare,
-              tint = if (isInCompare) IceAccent else SilverSecondary,
+              tint = if (isInCompare) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
           IconButton(
@@ -332,7 +332,7 @@ fun MotorcycleCard(
             Icon(
               imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
               contentDescription = strings.favorites,
-              tint = if (isFavorite) AlertRose else SilverSecondary,
+              tint = if (isFavorite) AlertRose else MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }
@@ -360,7 +360,7 @@ fun SpecRow(
       Text(
         text = label,
         style = MaterialTheme.typography.bodyMedium,
-        color = SilverSecondary,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.weight(0.45f),
       )
       Spacer(modifier = Modifier.width(12.dp))
@@ -372,11 +372,11 @@ fun SpecRow(
           fontWeight = FontWeight.Medium,
           fontFamily = if (isNumericValue) JetBrainsMonoFontFamily else MaterialTheme.typography.bodyMedium.fontFamily,
         ),
-        color = if (displayValue == null) SilverMuted else PureWhite,
+        color = if (displayValue == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.weight(0.55f),
       )
     }
-    HorizontalDivider(color = GraphiteBorder.copy(alpha = 0.55f), thickness = 0.6.dp)
+    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f), thickness = 0.6.dp)
   }
 }
 
@@ -400,7 +400,7 @@ fun PriceHistoryChart(
           .fillMaxWidth()
           .height(140.dp)
           .clip(RoundedCornerShape(14.dp))
-          .background(GraphiteElevated)
+          .background(MaterialTheme.colorScheme.surfaceVariant)
           .padding(16.dp)
     ) {
       val stepX = if (sorted.size > 1) size.width / (sorted.size - 1) else size.width
@@ -416,7 +416,7 @@ fun PriceHistoryChart(
       for (i in 0..2) {
         val gy = size.height * i / 2f
         drawLine(
-          color = GraphiteBorder,
+          color = MaterialTheme.colorScheme.outline,
           start = Offset(0f, gy),
           end = Offset(size.width, gy),
           strokeWidth = 1f,
@@ -440,19 +440,19 @@ fun PriceHistoryChart(
           path = fillPath,
           brush =
             Brush.verticalGradient(
-              colors = listOf(IceAccent.copy(alpha = 0.25f), Color.Transparent)
+              colors = listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.25f), Color.Transparent)
             ),
         )
         drawPath(
           path = linePath,
-          color = IceAccent,
+          color = MaterialTheme.colorScheme.primary,
           style = Stroke(width = 4f, cap = StrokeCap.Round),
         )
       }
 
       points.forEach { pt ->
-        drawCircle(color = PureWhite, radius = 7f, center = pt)
-        drawCircle(color = IceAccent, radius = 4f, center = pt)
+        drawCircle(color = MaterialTheme.colorScheme.onSurface, radius = 7f, center = pt)
+        drawCircle(color = MaterialTheme.colorScheme.primary, radius = 4f, center = pt)
       }
     }
 
@@ -470,20 +470,20 @@ fun PriceHistoryChart(
           Text(
             text = entry.recordedAt.take(10),
             style = MaterialTheme.typography.labelSmall,
-            color = SilverSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           if (!entry.changeReason.isNullOrBlank()) {
             Text(
               text = entry.changeReason,
               style = MaterialTheme.typography.bodyMedium,
-              color = SilverMuted,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }
         Text(
           text = formatBdt(entry.priceBdt, language),
           style = MaterialTheme.typography.titleMedium,
-          color = PureWhite,
+          color = MaterialTheme.colorScheme.onSurface,
         )
       }
     }
