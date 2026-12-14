@@ -50,12 +50,12 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.data.local.AppLanguage
 import com.example.data.local.MotorcycleWithDetails
-import com.example.ui.theme.AmoledBlack
-import com.example.ui.theme.GraphiteBorder
-import com.example.ui.theme.GraphiteCard
-import com.example.ui.theme.IceAccent
-import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SilverSecondary
+import com.example.ui.theme.MaterialTheme.colorScheme.background
+import com.example.ui.theme.MaterialTheme.colorScheme.outline
+import com.example.ui.theme.MaterialTheme.colorScheme.surface
+import com.example.ui.theme.MaterialTheme.colorScheme.primary
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -88,21 +88,21 @@ fun BikeImageManagerScreen(
   }
 
   Column(
-    modifier = Modifier.fillMaxSize().background(AmoledBlack).padding(16.dp),
+    modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(16.dp),
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
       OutlinedButton(onClick = onBack, contentPadding = PaddingValues(10.dp)) {
         androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
       }
-      Text(if (isBn) "বাইকের ছবি যোগ করুন" else "Add Bike Image", style = MaterialTheme.typography.headlineSmall, color = PureWhite)
+      Text(if (isBn) "বাইকের ছবি যোগ করুন" else "Add Bike Image", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
     }
 
     Text(
       if (isBn) "যে বাইকের ছবি নেই সেটি বেছে গ্যালারি থেকে ছবি আপলোড করো। আপলোড হলে Cloud Database-এ সেভ হবে।"
       else "Choose a bike without a photo and upload one from your gallery. It will be saved to the cloud database.",
       style = MaterialTheme.typography.bodyMedium,
-      color = SilverSecondary,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 
     Box {
@@ -114,7 +114,7 @@ fun BikeImageManagerScreen(
         Text(
           selectedBike?.let { "${it.brand?.name.orEmpty()} ${it.model.name}" }
             ?: if (isBn) "বাইক নির্বাচন করুন" else "Select a bike",
-          color = PureWhite,
+          color = MaterialTheme.colorScheme.onSurface,
           maxLines = 1,
         )
       }
@@ -135,8 +135,8 @@ fun BikeImageManagerScreen(
     Card(
       modifier = Modifier.fillMaxWidth(),
       shape = RoundedCornerShape(18.dp),
-      colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-      border = androidx.compose.foundation.BorderStroke(1.dp, GraphiteBorder),
+      colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+      border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
       Column(
         modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -155,8 +155,8 @@ fun BikeImageManagerScreen(
             contentAlignment = Alignment.Center,
           ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-              androidx.compose.material3.Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null, tint = IceAccent, modifier = Modifier.size(42.dp))
-              Text(if (isBn) "এখনো কোনো ছবি নির্বাচন করা হয়নি" else "No image selected", color = SilverSecondary)
+              androidx.compose.material3.Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(42.dp))
+              Text(if (isBn) "এখনো কোনো ছবি নির্বাচন করা হয়নি" else "No image selected", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
           }
         }
@@ -175,11 +175,11 @@ fun BikeImageManagerScreen(
       if (isBn) "JPG, PNG বা WebP • সর্বোচ্চ ৫ MB। তোমার আপলোড করা ছবি অন্য ব্যবহারকারীদের Sync-এও আসবে।"
       else "JPG, PNG or WebP • Maximum 5 MB. Your uploaded image will appear on other devices after Sync.",
       style = MaterialTheme.typography.labelMedium,
-      color = SilverSecondary,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 
     if (status.isNotBlank()) {
-      Text(status, color = if (statusSuccess) IceAccent else Color(0xFFFF8A80), style = MaterialTheme.typography.bodyMedium)
+      Text(status, color = if (statusSuccess) MaterialTheme.colorScheme.primary else Color(0xFFFF8A80), style = MaterialTheme.typography.bodyMedium)
     }
 
     Spacer(Modifier.weight(1f))
@@ -248,11 +248,11 @@ fun BikeImageManagerScreen(
       },
       enabled = !isUploading && selectedModelId.isNotBlank() && imageUri != null && pin.length >= 8,
       modifier = Modifier.fillMaxWidth().height(52.dp),
-      colors = ButtonDefaults.buttonColors(containerColor = PureWhite, contentColor = AmoledBlack),
+      colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = MaterialTheme.colorScheme.background),
       shape = RoundedCornerShape(14.dp),
     ) {
       if (isUploading) {
-        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = AmoledBlack)
+        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.background)
         Spacer(Modifier.size(8.dp))
       } else {
         androidx.compose.material3.Icon(Icons.Filled.CloudUpload, contentDescription = null)
