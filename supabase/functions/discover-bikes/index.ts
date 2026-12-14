@@ -283,6 +283,7 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
         extraction_method: "official_html_catalog_fallback",
         page_title: name,
         model_year: yearMatch,
+        variant_id: (() => { try { return new URL(itemUrl).searchParams.get("variant"); } catch { return null; } })(),
         source_scope: isGlobal ? "global_manufacturer" : "bangladesh_official_distributor",
         displacement_cc: ccMatch ? Math.round(Number(ccMatch[1])) : null,
         price_bdt: price && price >= 45000 && price <= 2500000 ? price : null,
@@ -362,6 +363,7 @@ function cleanItem(item: Record<string, unknown>, pageUrl: URL, sourceName: stri
     category,
     vehicle_configuration: variant,
     model_year: modelYear,
+    variant_id: (() => { try { return new URL(itemUrl).searchParams.get("variant"); } catch { return null; } })(),
     displacement_cc: cc,
     price_bdt: price,
     availability,
@@ -386,6 +388,21 @@ function normalizeCatalogName(value: string, brandName?: string | null): string 
   const brand = (brandName ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   if (brand && normalized.startsWith(brand)) normalized = normalized.slice(brand.length);
   return normalized;
+}
+
+function canonicalSourceUrl(raw: string): string {
+  try {
+    const url = new URL(raw);
+    url.searchParams.delete("variant");
+    for (const key of [...url.searchParams.keys()]) {
+      if (key.toLowerCase().startsWith("utm_") || ["fbclid", "gclid"].includes(key.toLowerCase())) {
+        url.searchParams.delete(key);
+      }
+    }
+    return url.toString();
+  } catch {
+    return raw;
+  }
 }
 
 function normalizeVariantName(value: string): string {
@@ -544,10 +561,24 @@ Deno.serve(async (req: Request) => {
           const matchingModels = findExistingModels(brandName, modelName, existingModels);
           const candidateVariant = typeof item.variant_name === "string" ? item.variant_name : null;
           const variantKey = candidateVariant ? normalizeVariantName(candidateVariant) : "";
+          const candidateCc = typeof item.displacement_cc === "number" ? item.displacement_cc : null;
+          const candidatePrice = typeof item.price_bdt === "number" ? item.price_bdt : null;
           const variantModel = variantKey
             ? matchingModels.find(m => normalizeVariantName(m.name).includes(variantKey)) ?? null
             : null;
-          const existing = variantModel ?? matchingModels[0] ?? null;
+          const priceModel = candidatePrice !== null
+            ? matchingModels.map(m => {
+                const prices = (variantsByModel.get(m.id) ?? [])
+                  .map(v => v.price_bdt).filter((v): v is number => v !== null);
+                const distance = prices.length ? Math.min(...prices.map(price => Math.abs(price - candidatePrice))) : Number.POSITIVE_INFINITY;
+                return { model: m, distance };
+              }).sort((a, b) => a.distance - b.distance)[0]?.model ?? null
+            : null;
+          const ccModel = candidateCc !== null
+            ? matchingModels.find(m => m.cc !== null && Math.abs(m.cc - candidateCc) <= 1) ??
+              matchingModels.find(m => (variantsByModel.get(m.id) ?? []).some(v => v.displacement_cc !== null && Math.abs(v.displacement_cc - candidateCc) <= 1)) ?? null
+            : null;
+          const existing = variantModel ?? priceModel ?? ccModel ?? matchingModels[0] ?? null;
           let candidateKind = "new_model";
           if (matchingModels.length) {
             const knownVariants = matchingModels.flatMap(m => variantsByModel.get(m.id) ?? []);
@@ -556,8 +587,6 @@ Deno.serve(async (req: Request) => {
               knownVariants.some(v => normalizeVariantName(v.variant_name ?? "") === variantKey)
             );
             const hasNewVariant = !!variantKey && !variantAlreadyListed;
-            const candidateCc = typeof item.displacement_cc === "number" ? item.displacement_cc : null;
-            const candidatePrice = typeof item.price_bdt === "number" ? item.price_bdt : null;
             const ccKnown = candidateCc !== null && (
               matchingModels.some(m => m.cc !== null && Math.abs(m.cc - candidateCc) <= 1) ||
               knownVariants.some(v => v.displacement_cc !== null && Math.abs(v.displacement_cc - candidateCc) <= 1)
@@ -581,7 +610,7 @@ Deno.serve(async (req: Request) => {
           };
           const { error } = await db.from("catalog_discovery_candidates").upsert({
             source_monitor_id: source.id, source_name: source.source_name,
-            source_url: String(item.item_url ?? parsedProductPage.toString()), ...candidate,
+            source_url: canonicalSourceUrl(String(item.item_url ?? parsedProductPage.toString())), ...candidate,
             last_seen_at: new Date().toISOString(), updated_at: new Date().toISOString(),
           }, { onConflict: "source_url,item_key", ignoreDuplicates: false });
           if (error) throw error;
