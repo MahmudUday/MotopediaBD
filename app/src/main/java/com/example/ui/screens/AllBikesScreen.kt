@@ -31,13 +31,7 @@ import com.example.data.local.MotorcycleWithDetails
 import com.example.ui.components.MotorcycleCard
 import com.example.ui.i18n.AppStrings
 import com.example.ui.i18n.formatSimpleNumber
-import com.example.ui.theme.MaterialTheme.colorScheme.background
-import com.example.ui.theme.MaterialTheme.colorScheme.outline
-import com.example.ui.theme.MaterialTheme.colorScheme.surface
-import com.example.ui.theme.MaterialTheme.colorScheme.primary
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
 import com.example.ui.theme.SilverMuted
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 
 private val ALL_BIKE_CATEGORIES = listOf(
   "All", "Commuter", "Sports", "Naked", "Scooter", "Cruiser", "Adventure", "Cafe Racer", "EV"
