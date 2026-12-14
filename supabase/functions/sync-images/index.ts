@@ -279,7 +279,8 @@ Deno.serve(async (req) => {
         headers: { "User-Agent": "MotopediaBD/1.0 (licensed image mirror)", "Referer": "https://commons.wikimedia.org/" },
         signal: AbortSignal.timeout(20000),
       });
-      if (!response.ok) throw new Error(`Image source HTTP ${response.status}`);\n      if (!isPublicImageHost(new URL(response.url).hostname)) throw new Error("Image redirected to a blocked host");
+      if (!response.ok) throw new Error(`Image source HTTP ${response.status}`);
+      if (!isPublicImageHost(new URL(response.url).hostname)) throw new Error("Image redirected to a blocked host");
       const type = (response.headers.get("content-type") ?? "").split(";")[0].toLowerCase();
       const ext = type === "image/jpeg" ? "jpg" : type === "image/png" ? "png" : type === "image/webp" ? "webp" : "";
       if (!ext) throw new Error(`Unsupported image type: ${type || "unknown"}`);
