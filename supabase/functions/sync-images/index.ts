@@ -35,27 +35,43 @@ function compact(value: string): string {
     .replace(/[^a-z0-9]/g, "");
 }
 
-function exactModelKey(name: string): string {
-  return name.split(/\s+/).filter((word) => !BRAND_WORDS.has(word.toLowerCase()))
-    .join(" ").replace(/[^a-z0-9]/gi, "").toLowerCase();
+const MODEL_TRIM_WORDS = new Set([
+  "disc", "drum", "abs", "fi", "bs6", "bs4", "es", "dts", "i", "4v", "2v",
+  "v2", "v3", "v4", "xtec", "ng04", "gear", "refresh", "comfort", "dual",
+  "hybrid", "ubs", "ep", "matt", "monotone", "re", "dx", "r",
+]);
+
+function modelSearchParts(name: string) {
+  const tokens = name.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const brands = tokens.filter((token) => BRAND_WORDS.has(token));
+  const core = tokens.filter((token) =>
+    !BRAND_WORDS.has(token) && !MODEL_TRIM_WORDS.has(token) && token.length > 1
+  );
+  return { brands, core };
+}
+
+function matchesModel(searchable: string, modelName: string): boolean {
+  const normalized = compact(searchable);
+  const { brands, core } = modelSearchParts(modelName);
+  if (!core.length || !core.every((token) => normalized.includes(compact(token)))) return false;
+  if (core.length === 1 && brands.length && !brands.every((brand) => normalized.includes(compact(brand)))) return false;
+  return true;
 }
 
 async function discoverCommonsImage(model: { id: string; name: string }) {
-  const key = exactModelKey(model.name);
-  if (key.length < 3) return null;
-  const brandTokens = model.name.toLowerCase().split(/[^a-z0-9]+/)
-    .filter((token) => BRAND_WORDS.has(token));
-
+  const { brands, core } = modelSearchParts(model.name);
+  if (!core.length) return null;
+  const query = [...brands, ...core, "motorcycle"].join(" ");
   const endpoint = new URL("https://commons.wikimedia.org/w/api.php");
   endpoint.searchParams.set("action", "query");
   endpoint.searchParams.set("format", "json");
   endpoint.searchParams.set("generator", "search");
-  endpoint.searchParams.set("gsrsearch", `filetype:bitmap "${model.name}"`);
+  endpoint.searchParams.set("gsrsearch", `filetype:bitmap ${query}`);
   endpoint.searchParams.set("gsrnamespace", "6");
-  endpoint.searchParams.set("gsrlimit", "30");
+  endpoint.searchParams.set("gsrlimit", "50");
   endpoint.searchParams.set("prop", "imageinfo");
   endpoint.searchParams.set("iiprop", "url|extmetadata|size");
-  endpoint.searchParams.set("iiurlwidth", "900");
+  endpoint.searchParams.set("iiurlwidth", "1000");
   endpoint.searchParams.set("maxlag", "5");
 
   let response: Response | null = null;
@@ -65,45 +81,35 @@ async function discoverCommonsImage(model: { id: string; name: string }) {
       signal: AbortSignal.timeout(18000),
     });
     if (response.ok) break;
-    if (response.status !== 429 && response.status !== 503) {
-      throw new Error(`Wikimedia search HTTP ${response.status}`);
-    }
+    if (response.status !== 429 && response.status !== 503) throw new Error(`Wikimedia search HTTP ${response.status}`);
     const retryAfter = Number(response.headers.get("Retry-After") ?? "0") * 1000;
     await new Promise((resolve) => setTimeout(resolve, Math.max(retryAfter, 1500 * (attempt + 1))));
   }
   if (!response?.ok) throw new Error(`Wikimedia search HTTP ${response?.status ?? "unknown"} after retries`);
   const payload = await response.json();
   const pages = Object.values(payload.query?.pages ?? {}) as Array<Record<string, any>>;
-
   const candidates = pages.flatMap((page) => {
     const info = page.imageinfo?.[0];
     if (!info) return [];
     const title = String(page.title ?? "").replace(/^File:/i, "");
-    const titleKey = compact(title);
     const metadata = info.extmetadata ?? {};
-    const hasBrandInTitle = brandTokens.length > 0 && brandTokens.every((token) => titleKey.includes(compact(token)));
-    // Require the normalized full model key. For short/ambiguous model codes, also require
-    // the manufacturer in the file title (prevents e.g. aircraft 300SR and generic "125" files).
-    if (!titleKey.includes(key) || (key.length < 12 && !hasBrandInTitle)) return [];
+    const searchable = `${title} ${plain(metadata.ImageDescription?.value)} ${plain(metadata.ObjectName?.value)}`;
+    if (!matchesModel(searchable, model.name)) return [];
     const license = plain(metadata.LicenseShortName?.value);
     const licenseUrl = plain(metadata.LicenseUrl?.value);
     const imageUrl = String(info.thumburl ?? info.url ?? "");
     if (!ALLOWED_LICENSES.has(license) ||
         !(licenseUrl.startsWith("https://creativecommons.org/licenses/") || licenseUrl.startsWith("https://creativecommons.org/publicdomain/")) ||
         !/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(imageUrl) ||
-        Number(info.width ?? 0) < 900 || Number(info.height ?? 0) < 600) return [];
+        Number(info.width ?? 0) < 700 || Number(info.height ?? 0) < 450) return [];
     return [{
-      title: String(page.title),
-      imageUrl,
+      title: String(page.title), imageUrl,
       sourceUrl: `https://commons.wikimedia.org/wiki/${encodeURIComponent(String(page.title).replace(/ /g, "_"))}`,
-      license,
-      licenseUrl,
+      sourceName: "Wikimedia Commons", license, licenseUrl,
       credit: plain(metadata.Artist?.value || metadata.Credit?.value || metadata.Attribution?.value) || "Wikimedia Commons contributor",
-      width: Number(info.width ?? 0),
-      height: Number(info.height ?? 0),
+      width: Number(info.width ?? 0), height: Number(info.height ?? 0),
     }];
   });
-
   candidates.sort((a, b) => (b.width * b.height) - (a.width * a.height));
   return candidates[0] ?? null;
 }
@@ -119,66 +125,68 @@ function isPublicImageHost(hostname: string): boolean {
 }
 
 async function discoverOpenverseImage(model: { id: string; name: string }) {
-  const key = exactModelKey(model.name);
-  if (key.length < 5) return null;
-
-  const endpoint = new URL("https://api.openverse.org/v1/images/");
-  endpoint.searchParams.set("q", model.name);
-  endpoint.searchParams.set("license_type", "commercial");
-  endpoint.searchParams.set("license", "cc0,pdm,by,by-sa");
-  endpoint.searchParams.set("category", "photograph");
-  endpoint.searchParams.set("size", "medium");
-  endpoint.searchParams.set("page_size", "20");
-  endpoint.searchParams.set("mature", "false");
-  endpoint.searchParams.set("filter_dead", "true");
-
-  const response = await fetch(endpoint, {
-    headers: { "User-Agent": "MOTOPEDIA-BD/1.0 (https://github.com/MahmudUday/MotopediaBD; image attribution and licensing)" },
-    signal: AbortSignal.timeout(12000),
-  });
-  if (!response.ok) throw new Error(`Openverse search HTTP ${response.status}`);
-  const payload = await response.json();
-  const results = Array.isArray(payload.results) ? payload.results : [];
+  const { brands, core } = modelSearchParts(model.name);
+  if (!core.length) return null;
+  const queries = [
+    [...brands, ...core, "motorcycle"].join(" "),
+    [...brands, ...core].join(" "),
+  ];
   const licenseNames: Record<string, string> = {
-    cc0: "CC0 1.0",
-    pdm: "Public Domain Mark 1.0",
-    by: "CC BY",
-    "by-sa": "CC BY-SA",
+    cc0: "CC0 1.0", pdm: "Public Domain Mark 1.0",
+    by: "CC BY", "by-sa": "CC BY-SA",
   };
+  const seen = new Set<string>();
+  const candidates: Array<Record<string, any>> = [];
 
-  const candidates = results.flatMap((item: Record<string, any>) => {
-    const title = String(item.title ?? "");
-    const tags = Array.isArray(item.tags) ? item.tags.map((tag: any) => String(tag.name ?? "")).join(" ") : "";
-    const searchable = compact(`${title} ${tags}`);
-    // Require the complete normalized model designation, not merely a matching brand or engine size.
-    if (!searchable.includes(key)) return [];
-    const licenseCode = String(item.license ?? "").toLowerCase();
-    if (!Object.hasOwn(licenseNames, licenseCode)) return [];
-    const license = licenseCode === "by" ? `CC BY ${String(item.license_version ?? "4.0")}` : licenseCode === "by-sa" ? `CC BY-SA ${String(item.license_version ?? "4.0")}` : licenseNames[licenseCode];
-    const licenseUrl = String(item.license_url ?? "");
-    const landingUrl = String(item.foreign_landing_url ?? "");
-    const imageUrl = String(item.url ?? "");
-    if (!/^https:\/\//i.test(landingUrl) || !/^https:\/\//i.test(imageUrl)) return [];
-    const host = new URL(imageUrl).hostname;
-    if (!isPublicImageHost(host)) return [];
-    const width = Number(item.width ?? 0), height = Number(item.height ?? 0);
-    if (width < 700 || height < 450) return [];
-    const allowedLicenseUrl = licenseUrl.startsWith("https://creativecommons.org/licenses/") ||
-      licenseUrl.startsWith("https://creativecommons.org/publicdomain/");
-    if (!allowedLicenseUrl) return [];
-    return [{
-      title,
-      imageUrl,
-      sourceUrl: landingUrl,
-      sourceName: `Openverse (${String(item.provider ?? item.source ?? "openly licensed source")})`,
-      license,
-      licenseUrl,
-      credit: String(item.creator ?? "Unknown creator"),
-      width,
-      height,
-    }];
-  });
-  candidates.sort((a: any, b: any) => (b.width * b.height) - (a.width * a.height));
+  for (const query of queries) {
+    const endpoint = new URL("https://api.openverse.org/v1/images/");
+    endpoint.searchParams.set("q", query);
+    endpoint.searchParams.set("license_type", "commercial");
+    endpoint.searchParams.set("license", "cc0,pdm,by,by-sa");
+    endpoint.searchParams.set("category", "photograph");
+    endpoint.searchParams.set("size", "medium");
+    endpoint.searchParams.set("page_size", "50");
+    endpoint.searchParams.set("mature", "false");
+    endpoint.searchParams.set("filter_dead", "true");
+    const response = await fetch(endpoint, {
+      headers: { "User-Agent": "MOTOPEDIA-BD/1.0 (https://github.com/MahmudUday/MotopediaBD; image attribution and licensing)" },
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) throw new Error(`Openverse search HTTP ${response.status}`);
+    const payload = await response.json();
+    const results = Array.isArray(payload.results) ? payload.results : [];
+    for (const item of results as Array<Record<string, any>>) {
+      const landingUrl = String(item.foreign_landing_url ?? "");
+      if (!landingUrl || seen.has(landingUrl)) continue;
+      seen.add(landingUrl);
+      const title = String(item.title ?? "");
+      const tags = Array.isArray(item.tags) ? item.tags.map((tag: any) => String(tag.name ?? "")).join(" ") : "";
+      if (!matchesModel(`${title} ${tags}`, model.name)) continue;
+      const licenseCode = String(item.license ?? "").toLowerCase();
+      if (!Object.hasOwn(licenseNames, licenseCode)) continue;
+      const license = licenseCode === "by"
+        ? `CC BY ${String(item.license_version ?? "4.0")}`
+        : licenseCode === "by-sa"
+          ? `CC BY-SA ${String(item.license_version ?? "4.0")}`
+          : licenseNames[licenseCode];
+      const licenseUrl = String(item.license_url ?? "");
+      const imageUrl = String(item.url ?? "");
+      if (!/^https:\/\//i.test(landingUrl) || !/^https:\/\//i.test(imageUrl)) continue;
+      if (!isPublicImageHost(new URL(imageUrl).hostname)) continue;
+      const width = Number(item.width ?? 0), height = Number(item.height ?? 0);
+      if (width < 700 || height < 450) continue;
+      if (!(licenseUrl.startsWith("https://creativecommons.org/licenses/") ||
+            licenseUrl.startsWith("https://creativecommons.org/publicdomain/"))) continue;
+      candidates.push({
+        title, imageUrl, sourceUrl: landingUrl,
+        sourceName: `Openverse (${String(item.provider ?? item.source ?? "openly licensed source")})`,
+        license, licenseUrl, credit: String(item.creator ?? "Unknown creator"),
+        width, height,
+      });
+    }
+    if (candidates.length) break;
+  }
+  candidates.sort((a, b) => (b.width * b.height) - (a.width * a.height));
   return candidates[0] ?? null;
 }
 
@@ -211,7 +219,7 @@ Deno.serve(async (req) => {
     rowsByModel.set(row.model_id, list);
   }
 
-  // Discover only models without a working image. Exact title matching prevents wrong-model substitutions.
+  // Discover only models without a working image. Model-family tokens and engine/model numbers prevent unrelated-bike substitutions.
   for (const model of models ?? []) {
     await new Promise((resolve) => setTimeout(resolve, 500));
     const existing = rowsByModel.get(model.id) ?? [];
@@ -247,7 +255,7 @@ Deno.serve(async (req) => {
     } catch (e) {
       errors++;
       await db.from("pipeline_errors").insert({
-        run_id: run.id, source_name: "Wikimedia Commons discovery",
+        run_id: run.id, source_name: "Licensed image discovery",
         error_message: `${model.name}: ${describeError(e)}`,
       });
     }
