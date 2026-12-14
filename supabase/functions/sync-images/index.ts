@@ -103,9 +103,10 @@ function matchesModel(searchable: string, modelName: string, displacementCc?: nu
 }
 
 async function discoverCommonsImage(model: { id: string; name: string; cc?: number | null }) {
-  const { brands, core } = modelSearchParts(model.name);
+  const { brands, core, markers } = modelSearchParts(model.name);
   if (!core.length) return null;
-  const query = [...brands, ...core, "motorcycle"].join(" ");
+  const familyCore = core.filter((token) => !markers.includes(token));
+  const query = [...brands, ...familyCore, "motorcycle"].join(" ");
   const endpoint = new URL("https://commons.wikimedia.org/w/api.php");
   endpoint.searchParams.set("action", "query");
   endpoint.searchParams.set("format", "json");
@@ -256,10 +257,11 @@ function isPublicImageHost(hostname: string): boolean {
 
 async function discoverOpenverseImage(model: { id: string; name: string }) {
   if (openverseTemporarilyUnavailable) return null;
-  const { brands, core } = modelSearchParts(model.name);
+  const { brands, core, markers } = modelSearchParts(model.name);
   if (!core.length) return null;
+  const familyCore = core.filter((token) => !markers.includes(token));
   const queries = [
-    [...brands, ...core, "motorcycle"].join(" "),
+    [...brands, ...familyCore, "motorcycle"].join(" "),
     [...brands, ...core].join(" "),
   ];
   const licenseNames: Record<string, string> = {
