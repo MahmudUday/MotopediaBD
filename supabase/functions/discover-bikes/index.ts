@@ -14,7 +14,7 @@ const ALLOWED = new Set([
   "tarobangla.com", "www.tarobangla.com",
   "www.karnaphuli.com", "karnaphuli.com",
   "suzuki.com.bd", "heromotocorp.com", "www.bajajauto.com",
-  "global.honda", "www.kawasaki.com",
+  "global.honda", "www.kawasaki.com", "gpxthailand.com", "global.qjmotor.com",
   "motorcycles.runnerautomobiles.com", "vespa.runnerautomobiles.com",
   "aprilia.runnerautomobiles.com", "bangladesh.tvsmotor.com",
 ]);
@@ -71,7 +71,7 @@ function collectCatalogLinks(html: string, base: URL): URL[] {
     try {
       const u = new URL(match[1], base);
       if (u.protocol !== "https:" || u.hostname !== base.hostname) continue;
-      if (!/(motor|bike|motorcycle|product|model|vehicle|scooter|catalog|range)/i.test(u.pathname)) continue;
+      if (!/(motor|bike|motorcycle|product|model|vehicle|scooter|catalog|range)/i.test(u.pathname + " " + u.search)) continue;
       if (/\.(pdf|jpg|jpeg|png|webp|svg|zip)$/i.test(u.pathname)) continue;
       u.hash = "";
       found.set(u.toString(), u);
@@ -173,13 +173,10 @@ function inferBrand(sourceName: string, modelName: string): string | null {
 function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string) {
   const found = new Map<string, Record<string, unknown>>();
   const pageText = decodeHtml(html);
-  const ccMatch = pageText.match(/\b([1-9][0-9]{1,3})\s*cc\b/i);
-  const priceMatch = pageText.match(/(?:৳|BDT|Tk\.?)\s*([0-9][0-9,]{3,})/i);
-  const price = priceMatch ? Number(priceMatch[1].replace(/,/g, "")) : null;
-  const availability = /pre[\s-]?book/i.test(pageText) ? "PreOrder" :
-    /in stock|available/i.test(pageText) ? "InStock" : null;
+  const productDetail = /\/(product|model|motorcycle|bike)\//i.test(pageUrl.pathname);
   const add = (rawName: string, rawHref?: string) => {
-    const name = decodeHtml(rawName).replace(/(?:৳|BDT|Tk\.?)\s*[0-9,]+/ig, "").trim();
+    const decoded = decodeHtml(rawName);
+    const name = decoded.replace(/(?:৳|BDT|Tk\.?)\s*[0-9,]+/ig, "").trim();
     if (name.length < 3 || name.length > 100) return;
     if (/^(home|about us|contact|view details|learn more|our products|all products|motorcycles|scooters|shop|explore|read more)$/i.test(name)) return;
     if (!/[0-9]{2,4}|livo|shine|pulsar|apache|raider|glamour|splendor|xtreme|ranger|demon|xrider|srk|fz[- ]|takyon|k19|kp ?165|kpr|kpt|kpv|300sr|250nk/i.test(name)) return;
@@ -193,7 +190,13 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
     }
     const brand = inferBrand(sourceName, name);
     const itemKey = (brand ?? "") + "-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    if (!itemKey) return;
+    if (!itemKey || found.has(itemKey)) return;
+    const localText = decoded + (productDetail ? " " + pageText : "");
+    const ccMatch = localText.match(/\b([1-9][0-9]{1,3})(?:\.\d+)?\s*cc\b/i);
+    const priceMatch = localText.match(/(?:৳|BDT|Tk\.?)\s*([0-9][0-9,]{3,})/i);
+    const price = priceMatch ? Number(priceMatch[1].replace(/,/g, "")) : null;
+    const availability = /pre[\s-]?book/i.test(localText) ? "PreOrder" :
+      /in stock|available/i.test(localText) ? "InStock" : null;
     found.set(itemKey, {
       item_url: itemUrl,
       item_key: itemKey,
@@ -201,13 +204,13 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
       model_name: name,
       variant_name: null,
       category: null,
-      displacement_cc: ccMatch ? Number(ccMatch[1]) : null,
+      displacement_cc: ccMatch ? Math.round(Number(ccMatch[1])) : null,
       price_bdt: price && price >= 45000 && price <= 2500000 ? price : null,
       availability,
       structured_data: {
         extraction_method: "official_html_catalog_fallback",
         page_title: name,
-        displacement_cc: ccMatch ? Number(ccMatch[1]) : null,
+        displacement_cc: ccMatch ? Math.round(Number(ccMatch[1])) : null,
         price_bdt: price && price >= 45000 && price <= 2500000 ? price : null,
         availability,
       },
@@ -217,11 +220,12 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
 
   const anchors = html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi);
   for (const match of anchors) {
-    const href = match[1];
-    const target = new URL(href, pageUrl);
-    if (target.hostname !== pageUrl.hostname) continue;
-    if (!/(motor|bike|motorcycle|product|model|vehicle|scooter|catalog|range)/i.test(target.pathname + " " + target.search)) continue;
-    add(match[2], href);
+    try {
+      const target = new URL(match[1], pageUrl);
+      if (target.hostname !== pageUrl.hostname) continue;
+      if (!/(motor|bike|motorcycle|product|model|vehicle|scooter|catalog|range)/i.test(target.pathname + " " + target.search)) continue;
+      add(match[2], match[1]);
+    } catch { /* ignore malformed links */ }
   }
   const headings = html.matchAll(/<h[1-4]\b[^>]*>([\s\S]*?)<\/h[1-4]>/gi);
   for (const match of headings) add(match[1]);
@@ -229,7 +233,6 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
   if (title) add(title[1]);
   return [...found.values()];
 }
-
 function cleanItem(item: Record<string, unknown>, pageUrl: URL) {
   const model = textValue(item.model) ?? textValue(item.name);
   if (!model || model.length < 3 || model.length > 140) return null;
@@ -311,11 +314,7 @@ Deno.serve(async (req: Request) => {
       let robotsText = "";
       if (robots.ok) {
         robotsText = await robots.text();
-        const disallow = robotsText.split(/\r?\n/).some(line => {
-          const [key, ...rest] = line.split(":");
-          return key.trim().toLowerCase() === "disallow" && rest.join(":").trim() === "/";
-        });
-        if (disallow) throw new Error("Robots policy disallows crawling this host");
+        if (!robotsAllowsPath(robotsText, "/")) throw new Error("Robots policy disallows crawling this host");
       } else if (robots.status !== 404) {
         throw new Error(`Robots policy could not be verified (HTTP ${robots.status})`);
       }
@@ -327,21 +326,35 @@ Deno.serve(async (req: Request) => {
         continue;
       }
       if (!response.ok) throw new Error(`Source returned HTTP ${response.status}`);
+      const effectivePageUrl = response.url ? new URL(response.url) : pageUrl;
+      if (effectivePageUrl.protocol !== "https:" || !ALLOWED.has(effectivePageUrl.hostname)) throw new Error("Final source URL is outside the official HTTPS allowlist");
+      let effectiveRobotsText = robotsText;
+      if (effectivePageUrl.hostname !== pageUrl.hostname) {
+        const finalRobots = await boundedFetch(new URL("/robots.txt", effectivePageUrl.origin).toString());
+        if (finalRobots.ok) {
+          effectiveRobotsText = await finalRobots.text();
+          if (!robotsAllowsPath(effectiveRobotsText, "/")) throw new Error("Redirect destination robots policy disallows crawling");
+        } else if (finalRobots.status !== 404) {
+          throw new Error("Redirect destination robots policy could not be verified");
+        }
+      }
       const contentType = response.headers.get("content-type") ?? "";
       if (!contentType.includes("html") && !contentType.includes("xml")) throw new Error("Unsupported source content type");
       const body = await response.text();
       if (body.length > 2_000_000) throw new Error("Source page exceeded 2 MB limit");
 
-      const pages = [pageUrl, ...collectCatalogLinks(body, pageUrl)];
+      const pages = [effectivePageUrl, ...collectCatalogLinks(body, effectivePageUrl)];
       const visited = new Set<string>();
       for (const productPage of pages) {
         if (visited.has(productPage.toString())) continue;
         visited.add(productPage.toString());
-        if (!robotsAllowsPath(robotsText, productPage.pathname)) continue;
+        if (!robotsAllowsPath(effectiveRobotsText, productPage.pathname)) continue;
         let pageBody = body;
         if (productPage.toString() !== pageUrl.toString()) {
           const linkedResponse = await boundedFetch(productPage.toString());
           if (!linkedResponse.ok) continue;
+          const finalProductUrl = linkedResponse.url ? new URL(linkedResponse.url) : productPage;
+          if (finalProductUrl.hostname !== effectivePageUrl.hostname || !robotsAllowsPath(effectiveRobotsText, finalProductUrl.pathname)) continue;
           const linkedType = linkedResponse.headers.get("content-type") ?? "";
           if (!linkedType.includes("html")) continue;
           pageBody = await linkedResponse.text();
