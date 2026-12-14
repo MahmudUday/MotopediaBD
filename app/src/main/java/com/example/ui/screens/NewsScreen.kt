@@ -52,14 +52,7 @@ import com.example.data.local.NewsEntity
 import com.example.ui.components.StatusBadge
 import com.example.ui.i18n.AppStrings
 import com.example.ui.i18n.formatBdt
-import com.example.ui.theme.MaterialTheme.colorScheme.background
-import com.example.ui.theme.MaterialTheme.colorScheme.outline
-import com.example.ui.theme.MaterialTheme.colorScheme.surface
-import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
-import com.example.ui.theme.MaterialTheme.colorScheme.primary
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
 import com.example.ui.theme.SilverPrimary
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 import com.example.ui.theme.UpcomingAmber
 
 @Composable
