@@ -314,6 +314,13 @@ Deno.serve(async (req: Request) => {
   if (!SUPABASE_URL || !SERVICE_KEY) return Response.json({ error: "Missing Supabase environment" }, { status: 500 });
 
   const db = createClient(SUPABASE_URL, SERVICE_KEY);
+  const activeSince = new Date(Date.now() - 8 * 60 * 1000).toISOString();
+  const { data: activeRun, error: activeRunError } = await db.from("pipeline_runs")
+    .select("id").eq("job_name", "discover-bikes").eq("status", "running")
+    .gte("started_at", activeSince).limit(1).maybeSingle();
+  if (activeRunError) return Response.json({ status: "failed", error: activeRunError.message }, { status: 500 });
+  if (activeRun) return Response.json({ status: "skipped", reason: "A discovery run is already active", active_run_id: activeRun.id });
+
   const { data: run, error: runError } = await db.from("pipeline_runs")
     .insert({ job_name: "discover-bikes", status: "running" }).select("id").single();
   if (runError || !run) return Response.json({ error: "Could not start pipeline", detail: runError?.message }, { status: 500 });
@@ -328,7 +335,9 @@ Deno.serve(async (req: Request) => {
     return Response.json({ error: sourceError.message }, { status: 500 });
   }
 
+  const executionStartedAt = Date.now();
   for (const source of (sources ?? []) as Monitor[]) {
+    if (Date.now() - executionStartedAt > 45_000) break;
     try {
       const pageUrl = safeUrl(source.feed_url, source.allowed_domain);
       const robotsUrl = new URL("/robots.txt", pageUrl.origin);
@@ -415,10 +424,14 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  const status = errors ? (candidatesUpserted ? "partial" : "failed") : "success";
+  const processedSources = sourcesChecked + errors;
+  const remainingSources = Math.max(0, (sources ?? []).length - processedSources);
+  const status = errors
+    ? (candidatesUpserted ? "partial" : "failed")
+    : remainingSources > 0 ? "partial" : "success";
   await db.from("pipeline_runs").update({
     status, models_checked: productsFound, models_updated: candidatesUpserted,
     errors_count: errors, finished_at: new Date().toISOString(),
   }).eq("id", run.id);
-  return Response.json({ run_id: run.id, status, sources_checked: sourcesChecked, products_found: productsFound, candidates_upserted: candidatesUpserted, errors });
+  return Response.json({ run_id: run.id, status, sources_checked: sourcesChecked, sources_remaining: remainingSources, products_found: productsFound, candidates_upserted: candidatesUpserted, errors });
 });
