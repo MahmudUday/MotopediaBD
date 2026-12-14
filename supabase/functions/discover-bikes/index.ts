@@ -631,9 +631,14 @@ Deno.serve(async (req: Request) => {
               existing_model_name: existing?.name ?? null,
             },
           };
+          const brandKey = (brandName ?? "unknown").toLowerCase().replace(/[^a-z0-9]+/g, "");
+          const stableModelKey = existing?.id ?? normalizeCatalogName(modelName, brandName);
+          const stableItemKey = [brandKey, stableModelKey, variantKey || "base", modelYear ? String(modelYear) : null]
+            .filter(Boolean).join("-");
           const row = {
             source_monitor_id: source.id, source_name: source.source_name,
             source_url: canonicalSourceUrl(String(source.feed_url)), ...candidate,
+            item_key: stableItemKey,
             last_seen_at: new Date().toISOString(), updated_at: new Date().toISOString(),
           };
           candidateBatch.set(String(row.item_key), row);
