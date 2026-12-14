@@ -202,9 +202,11 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
       .replace(/(?:৳|BDT|Tk\.?)\s*[0-9,]+/ig, "")
       .replace(/\b[0-9]{2,4}(?:\.\d+)?\s*cc\b/ig, "")
       .trim();
-    if (name.length < 3 || name.length > 80) return;
-    if (/^(home|about us|contact|view details|learn more|our products|all products|motorcycles|scooters|shop|explore|read more)$/i.test(name)) return;
-    if (!/[0-9]{2,4}|livo|shine|pulsar|apache|raider|glamour|splendor|xtreme|ranger|demon|xrider|srk|fz[- ]|takyon|k19|kp ?165|kpr|kpt|kpv|300sr|250nk|ninja|versys|vulcan|z[0-9]/i.test(name)) return;
+    if (name.length < 3 || name.length > 60) return;
+    if (/\b(countries|dealers?|network|export|about|contact|service|support|news|faq|question|learn more|know more|view details|read more|our products|all products|motorcycles|scooters|models?)\b/i.test(name)) return;
+    const modelCode = /\b[A-Z]{1,5}-?\d{2,4}[A-Z]{0,3}\b|\b\d{2,4}[A-Z]{1,6}(?:-[A-Z]{1,6})?\b|\b[A-Z]{1,5}\s+\d{2,4}[A-Z]{0,3}\b/.test(name);
+    const modelName = /\b(livo|shine|pulsar|apache|raider|glamour|splendor|xtreme|ranger|demon|xrider|srk|fz[- ]|takyon|k19|kpr|kpt|kpv|ninja|versys|vulcan|hunter|classic|meteor|tuscany|legend|avenger|gixxer|burgman|himalayan|sprint|primavera|tuono|bolt)\b/i.test(name);
+    if (!modelCode && !modelName) return;
 
     let itemUrl = pageUrl.toString();
     if (rawHref) {
