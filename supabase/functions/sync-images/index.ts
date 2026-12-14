@@ -10,6 +10,41 @@ const MAX_BYTES = 4.5 * 1024 * 1024;
 const UNRELATED_MODEL_TERMS = new Set(["grom", "msx", "monkey", "dio", "activa", "pcx", "vario", "wave", "supercub", "scoopy", "nmax", "aerox", "xtown", "vespa", "burgman", "scooter", "sf", "gsxs", "gsxr", "click", "lead", "str", "fz600"]);
 const NON_BIKE_IMAGE_TERMS = ["first aid", "firstaid", "spare part", "sparepart", "accessory", "accessories", "manual", "brochure", "logo", "sticker", "badge", "helmet", "engine close", "wheel close", "seat cover", "tank cover"];
 let openverseTemporarilyUnavailable = false;
+const OPENVERSE_CLIENT_ID = Deno.env.get("OPENVERSE_CLIENT_ID") ?? "";
+const OPENVERSE_CLIENT_SECRET = Deno.env.get("OPENVERSE_CLIENT_SECRET") ?? "";
+let openverseAccessToken: string | null = null;
+let openverseTokenExpiresAt = 0;
+
+async function getOpenverseAccessToken(): Promise<string | null> {
+  if (!OPENVERSE_CLIENT_ID || !OPENVERSE_CLIENT_SECRET || openverseTemporarilyUnavailable) return null;
+  if (openverseAccessToken && Date.now() < openverseTokenExpiresAt - 60000) return openverseAccessToken;
+  const body = new URLSearchParams({
+    grant_type: "client_credentials",
+    client_id: OPENVERSE_CLIENT_ID,
+    client_secret: OPENVERSE_CLIENT_SECRET,
+  });
+  const response = await fetch("https://api.openverse.org/v1/auth_tokens/token/", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+    signal: AbortSignal.timeout(8000),
+  }).catch(() => null);
+  if (!response) {
+    openverseTemporarilyUnavailable = true;
+    return null;
+  }
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 429 || response.status >= 500) {
+      openverseTemporarilyUnavailable = true;
+      return null;
+    }
+    throw new Error(`Openverse token HTTP ${response.status}`);
+  }
+  const payload = await response.json();
+  openverseAccessToken = String(payload.access_token ?? "");
+  openverseTokenExpiresAt = Date.now() + Number(payload.expires_in ?? 36000) * 1000;
+  return openverseAccessToken || null;
+}
 let wikidataTemporarilyUnavailable = false;
 const BRAND_WORDS = new Set([
   "bajaj", "cfmoto", "hero", "honda", "kawasaki", "lifan",
@@ -265,6 +300,8 @@ async function discoverOpenverseImage(model: { id: string; name: string }) {
     [...brands, ...familyCore, "motorcycle"].join(" "),
     [...brands, ...core].join(" "),
   ];
+  const accessToken = OPENVERSE_CLIENT_ID && OPENVERSE_CLIENT_SECRET ? await getOpenverseAccessToken() : null;
+  if (OPENVERSE_CLIENT_ID && OPENVERSE_CLIENT_SECRET && !accessToken) return null;
   const licenseNames: Record<string, string> = {
     cc0: "CC0 1.0", pdm: "Public Domain Mark 1.0",
     by: "CC BY", "by-sa": "CC BY-SA",
@@ -283,7 +320,7 @@ async function discoverOpenverseImage(model: { id: string; name: string }) {
     endpoint.searchParams.set("mature", "false");
     endpoint.searchParams.set("filter_dead", "true");
     const response = await fetch(endpoint, {
-      headers: { "User-Agent": "MOTOPEDIA-BD/1.0 (https://github.com/MahmudUday/MotopediaBD; image attribution and licensing)" },
+      headers: { "User-Agent": "MOTOPEDIA-BD/1.0 (https://github.com/MahmudUday/MotopediaBD; image attribution and licensing)", ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
       signal: AbortSignal.timeout(12000),
     });
     if (!response.ok) {
