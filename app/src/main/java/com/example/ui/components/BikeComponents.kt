@@ -64,15 +64,7 @@ import com.example.ui.i18n.formatBdt
 import com.example.ui.i18n.formatSimpleNumber
 import com.example.ui.i18n.localizedStatus
 import com.example.ui.theme.AlertRose
-import com.example.ui.theme.MaterialTheme.colorScheme.outline
-import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
-import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
-import com.example.ui.theme.MaterialTheme.colorScheme.primary
 import com.example.ui.theme.JetBrainsMonoFontFamily
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 import com.example.ui.theme.UpcomingAmber
 import com.example.ui.theme.VerifiedEmerald
 
@@ -392,6 +384,9 @@ fun PriceHistoryChart(
   val minPrice = (prices.minOrNull() ?: 0f) * 0.95f
   val maxPrice = (prices.maxOrNull() ?: 1f) * 1.03f
   val range = (maxPrice - minPrice).coerceAtLeast(1f)
+  val chartOutline = MaterialTheme.colorScheme.outline
+  val chartPrimary = MaterialTheme.colorScheme.primary
+  val chartOnSurface = MaterialTheme.colorScheme.onSurface
 
   Column(modifier = modifier.fillMaxWidth()) {
     Canvas(
@@ -416,7 +411,7 @@ fun PriceHistoryChart(
       for (i in 0..2) {
         val gy = size.height * i / 2f
         drawLine(
-          color = MaterialTheme.colorScheme.outline,
+          color = chartOutline,
           start = Offset(0f, gy),
           end = Offset(size.width, gy),
           strokeWidth = 1f,
@@ -440,19 +435,19 @@ fun PriceHistoryChart(
           path = fillPath,
           brush =
             Brush.verticalGradient(
-              colors = listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.25f), Color.Transparent)
+              colors = listOf(chartPrimary.copy(alpha = 0.25f), Color.Transparent)
             ),
         )
         drawPath(
           path = linePath,
-          color = MaterialTheme.colorScheme.primary,
+          color = chartPrimary,
           style = Stroke(width = 4f, cap = StrokeCap.Round),
         )
       }
 
       points.forEach { pt ->
-        drawCircle(color = MaterialTheme.colorScheme.onSurface, radius = 7f, center = pt)
-        drawCircle(color = MaterialTheme.colorScheme.primary, radius = 4f, center = pt)
+        drawCircle(color = chartOnSurface, radius = 7f, center = pt)
+        drawCircle(color = chartPrimary, radius = 4f, center = pt)
       }
     }
 
