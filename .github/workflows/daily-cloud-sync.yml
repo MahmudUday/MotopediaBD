@@ -40,17 +40,21 @@ jobs:
 
       - name: Discover New Bikes from Official Structured Catalogs
         run: |
-          curl --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/discover-bikes" \
+          DISCOVERY_RESPONSE=$(curl --silent --show-error --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/discover-bikes" \
             -H "x-pipeline-secret: ${{ secrets.PIPELINE_CRON_SECRET }}" \
             -H "Content-Type: application/json" \
-            -d '{"trigger":"github_daily_cron"}'
+            -d '{"trigger":"github_daily_cron"}')
+          echo "$DISCOVERY_RESPONSE"
+          echo "$DISCOVERY_RESPONSE" | jq -e '.status == "success" or .status == "partial"'
 
       - name: Trigger Automated Catalog Sync Edge Function
         run: |
-          curl --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/sync-catalog" \
+          CATALOG_RESPONSE=$(curl --silent --show-error --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/sync-catalog" \
             -H "x-pipeline-secret: ${{ secrets.PIPELINE_CRON_SECRET }}" \
             -H "Content-Type: application/json" \
-            -d '{"trigger":"github_daily_cron"}'
+            -d '{"trigger":"github_daily_cron"}')
+          echo "$CATALOG_RESPONSE"
+          echo "$CATALOG_RESPONSE" | jq -e '.status == "success" or .status == "partial"'
 
       - name: Trigger Automated News Sync Edge Function
         run: |
