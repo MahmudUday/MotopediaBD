@@ -183,6 +183,7 @@ function cleanProductTitle(raw: string) {
     .replace(/\s+start\s+from\b.*$/i, "")
     .replace(/\s+(?:price|starting\s+price|ex[-\s]?showroom\s+price|starts?\s+at)\s*[:：]?.*$/i, "")
     .replace(/\s+(?:explore|view details|know more)\b.*$/i, "")
+    .replace(/\.00/g, "")
     .replace(/\s+\.\d{2}(?:\s*[–—-]\s*\.\d{2})?/g, "")
     .replace(/\s+(?:original|genuine)$/i, "")
     .replace(/(?:৳|BDT|Tk\.?)\s*[0-9,]+/ig, "")
@@ -617,7 +618,7 @@ Deno.serve(async (req: Request) => {
           };
           const { error } = await db.from("catalog_discovery_candidates").upsert({
             source_monitor_id: source.id, source_name: source.source_name,
-            source_url: canonicalSourceUrl(String(item.item_url ?? parsedProductPage.toString())), ...candidate,
+            source_url: canonicalSourceUrl(String(source.feed_url)), ...candidate,
             last_seen_at: new Date().toISOString(), updated_at: new Date().toISOString(),
           }, { onConflict: "source_url,item_key", ignoreDuplicates: false });
           if (error) throw error;
