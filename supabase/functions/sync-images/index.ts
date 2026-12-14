@@ -216,7 +216,8 @@ Deno.serve(async (req) => {
     const existing = rowsByModel.get(model.id) ?? [];
     if (existing.some((row) => !!row.image_url)) continue;
     try {
-      const candidate = await discoverCommonsImage({ id: model.id, name: model.name }) ??\n        await discoverOpenverseImage({ id: model.id, name: model.name });
+      const candidate = await discoverCommonsImage({ id: model.id, name: model.name }) ??
+        await discoverOpenverseImage({ id: model.id, name: model.name });
       if (!candidate) { skipped++; continue; }
       const payload = {
         model_id: model.id,
