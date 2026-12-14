@@ -53,28 +53,53 @@ function modelSearchParts(name: string) {
   return { brands, core, markers: filtered.filter((token) => token.length > 1 && ["xtec", "ng04", "gear", "refresh", "comfort", "dual", "hybrid", "ubs", "ep", "matt", "monotone", "re", "dx", "v2", "v3", "v4", "2v", "4v"].includes(token)) };
 }
 
-function matchesModel(searchable: string, modelName: string, displacementCc?: number | null): boolean {
+const FAMILY_VARIANT_MARKERS = [
+  "xtec", "ng04", "gear", "refresh", "comfort", "dual", "hybrid", "ubs",
+  "ep", "matt", "monotone", "dx", "v2", "v3", "v4", "2v", "4v", "str", "sf", "gsxr",
+];
+
+function matchModelType(searchable: string, modelName: string, displacementCc?: number | null): "exact" | "family" | null {
   const normalized = compact(searchable);
   const lower = searchable.toLowerCase();
-  const { brands, core, markers } = modelSearchParts(modelName);
   const candidateTokens = lower.split(/[^a-z0-9]+/).filter(Boolean);
-  const hasModelToken = (token: string) => candidateTokens.some((candidate) =>
+  const { brands, core, markers } = modelSearchParts(modelName);
+  if (!core.length) return null;
+  if (NON_BIKE_IMAGE_TERMS.some((term) => lower.includes(term))) return null;
+  const numericMentions = (searchable.match(/(?<!\\d)\\d{2,4}(?!\\d)/g) ?? []).map(Number)
+    .filter((value) => value >= 80 && value <= 1000);
+  if (displacementCc && numericMentions.length &&
+      !numericMentions.some((value) => Math.abs(value - displacementCc) <= Math.max(5, displacementCc * 0.12))) return null;
+  if ([...UNRELATED_MODEL_TERMS].some((term) =>
+    normalized.includes(compact(term)) && !core.includes(term) && !compact(modelName).includes(compact(term))
+  )) return null;
+
+  const hasExactToken = (token: string) => candidateTokens.some((candidate) =>
     candidate === token ||
     (candidate.startsWith(token) && /^\\d+$/.test(candidate.slice(token.length))) ||
     (/^\\d+$/.test(token) && candidate.startsWith(token) && /^[a-z]{1,3}$/.test(candidate.slice(token.length)))
   );
-  if (!core.length || !core.every(hasModelToken)) return false;
-  const numericMentions = (searchable.match(/(?<!\d)\d{2,4}(?!\d)/g) ?? []).map(Number)
-    .filter((value) => value >= 80 && value <= 1000);
-  if (displacementCc && numericMentions.length &&
-      !numericMentions.some((value) => Math.abs(value - displacementCc) <= Math.max(5, displacementCc * 0.12))) return false;
-  if (!markers.every((marker) => normalized.includes(compact(marker)))) return false;
-  if (NON_BIKE_IMAGE_TERMS.some((term) => lower.includes(term))) return false;
-  if ([...UNRELATED_MODEL_TERMS].some((term) =>
-    normalized.includes(compact(term)) && !core.includes(term) && !compact(modelName).includes(compact(term))
-  )) return false;
-  if (core.length === 1 && brands.length && !brands.every((brand) => normalized.includes(compact(brand)))) return false;
-  return true;
+  const hasFamilyToken = (token: string) => candidateTokens.some((candidate) =>
+    candidate === token ||
+    (token.length >= 3 && candidate.includes(token)) ||
+    (candidate.startsWith(token) && /^\\d+$/.test(candidate.slice(token.length))) ||
+    (/^\\d+$/.test(token) && candidate.startsWith(token) && /^[a-z]{1,3}$/.test(candidate.slice(token.length)))
+  );
+
+  const exact = core.every(hasExactToken) && markers.every((marker) => normalized.includes(compact(marker)));
+  if (exact) return "exact";
+
+  // Allow a clearly identified model-family photo when the exact trim is absent,
+  // but reject explicit competing variants (e.g. 2V vs 4V, naked vs SF).
+  const candidateMarkers = FAMILY_VARIANT_MARKERS.filter((marker) => normalized.includes(compact(marker)));
+  if (candidateMarkers.some((marker) => !markers.includes(marker) && !compact(modelName).includes(compact(marker)))) return null;
+  const familyCore = core.filter((token) => !markers.includes(token));
+  if (!familyCore.length || !familyCore.every(hasFamilyToken)) return null;
+  if (familyCore.length === 1 && brands.length && !brands.every((brand) => normalized.includes(compact(brand)))) return null;
+  return "family";
+}
+
+function matchesModel(searchable: string, modelName: string, displacementCc?: number | null): boolean {
+  return matchModelType(searchable, modelName, displacementCc) === "exact";
 }
 
 async function discoverCommonsImage(model: { id: string; name: string; cc?: number | null }) {
@@ -113,7 +138,8 @@ async function discoverCommonsImage(model: { id: string; name: string; cc?: numb
     const title = String(page.title ?? "").replace(/^File:/i, "");
     const metadata = info.extmetadata ?? {};
     const searchable = `${title} ${plain(metadata.ImageDescription?.value)} ${plain(metadata.ObjectName?.value)}`;
-    if (!matchesModel(searchable, model.name, model.cc)) return [];
+    const matchType = matchModelType(searchable, model.name, model.cc);
+    if (!matchType) return [];
     const license = plain(metadata.LicenseShortName?.value);
     const licenseUrl = plain(metadata.LicenseUrl?.value);
     const imageUrl = String(info.thumburl ?? info.url ?? "");
@@ -124,8 +150,8 @@ async function discoverCommonsImage(model: { id: string; name: string; cc?: numb
     return [{
       title: String(page.title), imageUrl,
       sourceUrl: `https://commons.wikimedia.org/wiki/${encodeURIComponent(String(page.title).replace(/ /g, "_"))}`,
-      sourceName: "Wikimedia Commons", license, licenseUrl,
-      credit: plain(metadata.Artist?.value || metadata.Credit?.value || metadata.Attribution?.value) || "Wikimedia Commons contributor",
+      sourceName: matchType === "family" ? "Wikimedia Commons (model family; variant may differ)" : "Wikimedia Commons", license, licenseUrl,
+      credit: (plain(metadata.Artist?.value || metadata.Credit?.value || metadata.Attribution?.value) || "Wikimedia Commons contributor") + (matchType === "family" ? " (model-family photo; variant may differ)" : ""),
       width: Number(info.width ?? 0), height: Number(info.height ?? 0),
     }];
   });
@@ -272,7 +298,8 @@ async function discoverOpenverseImage(model: { id: string; name: string }) {
       seen.add(landingUrl);
       const title = String(item.title ?? "");
       const tags = Array.isArray(item.tags) ? item.tags.map((tag: any) => String(tag.name ?? "")).join(" ") : "";
-      if (!matchesModel(`${title} ${tags}`, model.name, model.cc)) continue;
+      const matchType = matchModelType(`${title} ${tags}`, model.name, model.cc);
+      if (!matchType) continue;
       const licenseCode = String(item.license ?? "").toLowerCase();
       if (!Object.hasOwn(licenseNames, licenseCode)) continue;
       const license = licenseCode === "by"
@@ -290,8 +317,8 @@ async function discoverOpenverseImage(model: { id: string; name: string }) {
             licenseUrl.startsWith("https://creativecommons.org/publicdomain/"))) continue;
       candidates.push({
         title, imageUrl, sourceUrl: landingUrl,
-        sourceName: `Openverse (${String(item.provider ?? item.source ?? "openly licensed source")})`,
-        license, licenseUrl, credit: String(item.creator ?? "Unknown creator"),
+        sourceName: `Openverse (${String(item.provider ?? item.source ?? "openly licensed source")})${matchType === "family" ? " (model family; variant may differ)" : ""}`,
+        license, licenseUrl, credit: String(item.creator ?? "Unknown creator") + (matchType === "family" ? " (model-family photo; variant may differ)" : ""),
         width, height,
       });
     }
