@@ -14,7 +14,9 @@ const ALLOWED = new Set([
   "tarobangla.com", "www.tarobangla.com",
   "www.karnaphuli.com", "karnaphuli.com",
   "suzuki.com.bd", "heromotocorp.com", "www.bajajauto.com",
-  "global.honda", "www.kawasaki.com", "gpxthailand.com", "global.qjmotor.com",
+  "global.honda", "www.kawasaki.com",
+  "www.kawasaki.com.bd",
+  "kawasaki.com.bd", "gpxthailand.com", "global.qjmotor.com",
   "motorcycles.runnerautomobiles.com", "vespa.runnerautomobiles.com",
   "aprilia.runnerautomobiles.com", "bangladesh.tvsmotor.com",
 ]);

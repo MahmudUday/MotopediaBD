@@ -28,6 +28,8 @@ const ALLOWED_DOMAINS = new Set([
   "raselindustry.com",
   "www.tarobangla.com",
   "bangladesh.tvsmotor.com",
+  "www.kawasaki.com.bd",
+  "kawasaki.com.bd",
   "www.cfmotobd.com",
   "cfmotobd.com",
   "waltonbd.com",
