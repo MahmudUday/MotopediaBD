@@ -72,13 +72,13 @@ import com.example.data.local.UserSettings
 import com.example.data.remote.SupabaseClientFactory
 import com.example.data.repository.SyncResult
 import com.example.ui.i18n.AppStrings
-import com.example.ui.theme.AmoledBlack
-import com.example.ui.theme.GraphiteBorder
-import com.example.ui.theme.GraphiteCard
-import com.example.ui.theme.GraphiteElevated
-import com.example.ui.theme.IceAccent
-import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SilverSecondary
+import com.example.ui.theme.MaterialTheme.colorScheme.background
+import com.example.ui.theme.MaterialTheme.colorScheme.outline
+import com.example.ui.theme.MaterialTheme.colorScheme.surface
+import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.primary
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 import com.example.ui.theme.VerifiedEmerald
 import com.example.ui.viewmodel.SyncUiState
 import com.example.update.AppUpdateInfo
@@ -128,12 +128,12 @@ fun MoreHubScreen(
     }
 
   LazyColumn(
-    modifier = Modifier.fillMaxSize().background(AmoledBlack),
+    modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
     contentPadding = PaddingValues(16.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
     item {
-      Text(strings.navMore, style = MaterialTheme.typography.headlineMedium, color = PureWhite)
+      Text(strings.navMore, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
     }
 
     item {
@@ -161,19 +161,19 @@ fun MoreHubScreen(
       Card(
         modifier = Modifier.fillMaxWidth().testTag("more_app_updates"),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-        border = BorderStroke(1.dp, GraphiteBorder),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
       
         elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(Icons.Filled.CloudSync, contentDescription = null, tint = IceAccent)
+            Icon(Icons.Filled.CloudSync, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f)) {
-              Text(if (isBn) "অ্যাপ আপডেট" else "App Updates", color = PureWhite, style = MaterialTheme.typography.titleMedium)
-              Text("Current v" + BuildConfig.VERSION_NAME, color = SilverSecondary, style = MaterialTheme.typography.labelSmall)
+              Text(if (isBn) "অ্যাপ আপডেট" else "App Updates", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+              Text("Current v" + BuildConfig.VERSION_NAME, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             }
           }
-          Text(updateMessage, color = SilverSecondary, style = MaterialTheme.typography.bodySmall)
+          Text(updateMessage, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
           Button(
             onClick = {
               scope.launch {
@@ -195,17 +195,17 @@ fun MoreHubScreen(
             },
             enabled = !checkingUpdate,
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = PureWhite, contentColor = AmoledBlack),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = MaterialTheme.colorScheme.background),
           ) {
             if (checkingUpdate) {
-              CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = AmoledBlack)
+              CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.background)
               Spacer(Modifier.width(8.dp))
             }
             Text(if (checkingUpdate) "Checking..." else if (isBn) "আপডেট চেক করো" else "Check for updates")
           }
           if (updateInfo != null) {
             if (updateInfo!!.releaseNotes.isNotBlank()) {
-              Text(updateInfo!!.releaseNotes.take(900), color = SilverSecondary, style = MaterialTheme.typography.bodySmall)
+              Text(updateInfo!!.releaseNotes.take(900), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
             Button(
               onClick = {
@@ -222,11 +222,11 @@ fun MoreHubScreen(
                 }
               },
               modifier = Modifier.fillMaxWidth(),
-              colors = ButtonDefaults.buttonColors(containerColor = IceAccent, contentColor = AmoledBlack),
+              colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.background),
             ) { Text("Download & Install") }
             Text(
               text = if (isBn) "Android ইনস্টল করার আগে তোমার অনুমতি চাইবে।" else "Android will ask you to confirm installation; silent installation is not allowed for regular apps.",
-              color = SilverSecondary,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
               style = MaterialTheme.typography.labelSmall,
             )
           }
@@ -238,8 +238,8 @@ fun MoreHubScreen(
     item {
       Card(
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-        border = BorderStroke(1.dp, GraphiteBorder),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
       
         elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -253,25 +253,25 @@ fun MoreHubScreen(
             verticalAlignment = Alignment.CenterVertically,
           ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-              Icon(Icons.Filled.Translate, contentDescription = null, tint = IceAccent)
+              Icon(Icons.Filled.Translate, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
               Column {
-                Text(strings.languageLabel, style = MaterialTheme.typography.titleMedium, color = PureWhite)
+                Text(strings.languageLabel, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text(
                   text = if (isBn) "বাংলা (Bangla)" else "English",
                   style = MaterialTheme.typography.bodyMedium,
-                  color = SilverSecondary,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
               }
             }
             Text(
               text = if (isBn) "EN" else "বাংলা",
               style = MaterialTheme.typography.labelLarge,
-              color = IceAccent,
+              color = MaterialTheme.colorScheme.primary,
             )
           }
 
           Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(if (isBn) "থিম" else "Appearance", style = MaterialTheme.typography.titleMedium, color = PureWhite)
+            Text(if (isBn) "থিম" else "Appearance", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
               listOf(
                 AppThemeMode.SYSTEM to (if (isBn) "সিস্টেম" else "System"),
@@ -283,8 +283,8 @@ fun MoreHubScreen(
                   onClick = { onChangeTheme(mode) },
                   label = { Text(label) },
                   colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = IceAccent,
-                    selectedLabelColor = AmoledBlack,
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.background,
                   ),
                   modifier = Modifier.testTag("theme_${mode.code}"),
                 )
@@ -302,13 +302,13 @@ fun MoreHubScreen(
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-              Icon(Icons.Filled.Notifications, contentDescription = null, tint = IceAccent)
+              Icon(Icons.Filled.Notifications, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
               Column {
-                Text(strings.notificationsToggle, style = MaterialTheme.typography.titleMedium, color = PureWhite)
+                Text(strings.notificationsToggle, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text(
                   text = if (isBn) "স্বয়ংক্রিয় ব্যাকগ্রাউন্ড সিঙ্ক অ্যালার্ট" else "Daily background price & launch alerts",
                   style = MaterialTheme.typography.bodyMedium,
-                  color = SilverSecondary,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
               }
             }
@@ -330,7 +330,7 @@ fun MoreHubScreen(
                   onToggleNotifications(wantEnable)
                 }
               },
-              colors = SwitchDefaults.colors(checkedTrackColor = IceAccent, checkedThumbColor = AmoledBlack),
+              colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary, checkedThumbColor = MaterialTheme.colorScheme.background),
             )
           }
 
@@ -340,7 +340,7 @@ fun MoreHubScreen(
                 if (isBn) "নোটিফিকেশন অনুমতি দেওয়া হয়নি। আপনি অ্যাপের ভেতরেই সব আপডেট দেখতে পারবেন।"
                 else "Notification permission denied. In-app alerts remain active inside Alerts & Updates.",
               style = MaterialTheme.typography.labelMedium,
-              color = SilverSecondary,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }
@@ -359,14 +359,14 @@ fun MoreHubScreen(
 
       Card(
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-        border = BorderStroke(1.dp, GraphiteBorder),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
       
         elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Filled.CloudSync, contentDescription = null, tint = VerifiedEmerald)
-            Text(strings.cloudSyncStatus, style = MaterialTheme.typography.titleMedium, color = PureWhite)
+            Text(strings.cloudSyncStatus, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
           }
 
           Text(
@@ -374,14 +374,14 @@ fun MoreHubScreen(
               if (cloudConfigured) "Supabase Live Sync Connected • Last sync: $formattedTime"
               else "Verified Offline Seed Mode • Configure SUPABASE_URL & SUPABASE_ANON_KEY in Secrets for live daily sync.",
             style = MaterialTheme.typography.bodyMedium,
-            color = SilverSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
 
           when (syncUiState) {
             is SyncUiState.Syncing -> {
               Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = IceAccent)
-                Text("Syncing...", style = MaterialTheme.typography.labelMedium, color = IceAccent)
+                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary)
+                Text("Syncing...", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
               }
             }
             is SyncUiState.Done -> {
@@ -392,7 +392,7 @@ fun MoreHubScreen(
                   is SyncResult.OfflineSeedMode -> "Running on bundled verified Bangladesh dataset"
                   is SyncResult.Error -> r.message
                 }
-              Text(text = statusMsg, style = MaterialTheme.typography.labelMedium, color = IceAccent)
+              Text(text = statusMsg, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
             else -> {}
           }
@@ -400,7 +400,7 @@ fun MoreHubScreen(
           Button(
             onClick = onSyncNow,
             modifier = Modifier.fillMaxWidth().height(48.dp).testTag("sync_now_button"),
-            colors = ButtonDefaults.buttonColors(containerColor = PureWhite, contentColor = AmoledBlack),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = MaterialTheme.colorScheme.background),
           ) {
             Text(strings.syncNow)
           }
@@ -413,8 +413,8 @@ fun MoreHubScreen(
       Card(
         modifier = Modifier.fillMaxWidth().testTag("more_app_credit"),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-        border = BorderStroke(1.dp, GraphiteBorder),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
       
         elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
         Column(
@@ -425,23 +425,23 @@ fun MoreHubScreen(
           Text(
             text = if (isBn) "অ্যাপ ক্রেডিট" else "APP CREDIT",
             style = MaterialTheme.typography.labelMedium,
-            color = SilverSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           Text(
             text = "ORION",
             style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = 4.sp),
-            color = PureWhite,
+            color = MaterialTheme.colorScheme.onSurface,
           )
           Spacer(modifier = Modifier.height(4.dp))
           Text(
             text = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
             style = MaterialTheme.typography.labelMedium,
-            color = IceAccent,
+            color = MaterialTheme.colorScheme.primary,
           )
           Text(
             text = "Built with 🩵",
             style = MaterialTheme.typography.bodyMedium,
-            color = SilverSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
       }
@@ -460,8 +460,8 @@ private fun MoreMenuCard(
   Card(
     modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
     shape = RoundedCornerShape(16.dp),
-    colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-    border = BorderStroke(1.dp, GraphiteBorder),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
   
     elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
     Row(
@@ -469,17 +469,17 @@ private fun MoreMenuCard(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Box(
-        modifier = Modifier.size(40.dp).clip(CircleShape).background(GraphiteElevated),
+        modifier = Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
       ) {
-        Icon(icon, contentDescription = title, tint = IceAccent, modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = title, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
       }
       Spacer(modifier = Modifier.width(12.dp))
       Column(modifier = Modifier.weight(1f)) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = PureWhite)
-        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = SilverSecondary)
+        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
       }
-      Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = SilverSecondary)
+      Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
   }
 }
