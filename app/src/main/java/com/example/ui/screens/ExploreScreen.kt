@@ -56,14 +56,6 @@ import com.example.data.local.MotorcycleWithDetails
 import com.example.ui.components.MotorcycleCard
 import com.example.ui.i18n.AppStrings
 import com.example.ui.i18n.formatSimpleNumber
-import com.example.ui.theme.MaterialTheme.colorScheme.background
-import com.example.ui.theme.MaterialTheme.colorScheme.outline
-import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
-import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
-import com.example.ui.theme.MaterialTheme.colorScheme.primary
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 import com.example.ui.viewmodel.CcBand
 import com.example.ui.viewmodel.ExploreFilterState
 import com.example.ui.viewmodel.PriceBand
