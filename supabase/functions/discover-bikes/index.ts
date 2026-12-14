@@ -388,26 +388,36 @@ function normalizeCatalogName(value: string, brandName?: string | null): string 
   return normalized;
 }
 
-function findExistingModel(
+function normalizeVariantName(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+
+function findExistingModels(
   brandName: string | null,
   modelName: string,
   models: Array<{ id: string; name: string; cc: number | null; brand_name: string | null }>,
 ) {
-  if (!brandName) return null;
+  if (!brandName) return [];
   const brandKey = brandName.toLowerCase().replace(/[^a-z0-9]+/g, "");
   const candidateKey = normalizeCatalogName(modelName, brandName);
-  if (candidateKey.length < 4) return null;
-  return models.find(existing => {
-    const existingBrand = (existing.brand_name ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
-    if (existingBrand !== brandKey) return false;
-    const existingKey = normalizeCatalogName(existing.name, brandName);
-    if (existingKey === candidateKey) return true;
-    const shorter = Math.min(existingKey.length, candidateKey.length);
-    const difference = Math.abs(existingKey.length - candidateKey.length);
-    return shorter >= 4 && difference <= 10 &&
-      (existingKey.endsWith(candidateKey) || candidateKey.endsWith(existingKey) ||
-       existingKey.startsWith(candidateKey) || candidateKey.startsWith(existingKey));
-  }) ?? null;
+  if (candidateKey.length < 4) return [];
+  const sameBrand = models.filter(existing =>
+    (existing.brand_name ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "") === brandKey
+  );
+  const exact = sameBrand.filter(existing => normalizeCatalogName(existing.name, brandName) === candidateKey);
+  if (exact.length) return exact;
+  const suffix = sameBrand.filter(existing => {
+    const key = normalizeCatalogName(existing.name, brandName);
+    return candidateKey.length >= 6 && key.endsWith(candidateKey) && key.length - candidateKey.length <= 8;
+  });
+  if (suffix.length) return suffix;
+  return sameBrand.filter(existing => {
+    const key = normalizeCatalogName(existing.name, brandName);
+    const difference = key.length - candidateKey.length;
+    if (difference < 1 || difference > 3 || !key.startsWith(candidateKey)) return false;
+    const remainder = key.slice(candidateKey.length);
+    return difference <= 1 || (candidateKey.length >= 8 && /^\d{2,3}$/.test(remainder));
+  });
 }
 
 Deno.serve(async (req: Request) => {
@@ -531,19 +541,25 @@ Deno.serve(async (req: Request) => {
           const modelYear = Number(structuredInput.model_year ?? 0) || null;
           const isGlobalSource = /(Global Official|Manufacturer Catalog)/i.test(source.source_name);
           if (isGlobalSource && modelYear && modelYear < 2024) continue;
-          const existing = findExistingModel(brandName, modelName, existingModels);
+          const matchingModels = findExistingModels(brandName, modelName, existingModels);
+          const candidateVariant = typeof item.variant_name === "string" ? item.variant_name : null;
+          const variantKey = candidateVariant ? normalizeVariantName(candidateVariant) : "";
+          const variantModel = variantKey
+            ? matchingModels.find(m => normalizeVariantName(m.name).includes(variantKey)) ?? null
+            : null;
+          const existing = variantModel ?? matchingModels[0] ?? null;
           let candidateKind = "new_model";
-          if (existing) {
-            const knownVariants = variantsByModel.get(existing.id) ?? [];
-            const candidateVariant = typeof item.variant_name === "string" ? item.variant_name : null;
-            const variantKey = candidateVariant ? normalizeCatalogName(candidateVariant) : "";
-            const hasNewVariant = !!variantKey && !knownVariants.some(v =>
-              normalizeCatalogName(v.variant_name ?? "") === variantKey
+          if (matchingModels.length) {
+            const knownVariants = matchingModels.flatMap(m => variantsByModel.get(m.id) ?? []);
+            const variantAlreadyListed = !!variantKey && (
+              matchingModels.some(m => normalizeVariantName(m.name).includes(variantKey)) ||
+              knownVariants.some(v => normalizeVariantName(v.variant_name ?? "") === variantKey)
             );
+            const hasNewVariant = !!variantKey && !variantAlreadyListed;
             const candidateCc = typeof item.displacement_cc === "number" ? item.displacement_cc : null;
             const candidatePrice = typeof item.price_bdt === "number" ? item.price_bdt : null;
             const ccKnown = candidateCc !== null && (
-              (existing.cc !== null && Math.abs(existing.cc - candidateCc) <= 1) ||
+              matchingModels.some(m => m.cc !== null && Math.abs(m.cc - candidateCc) <= 1) ||
               knownVariants.some(v => v.displacement_cc !== null && Math.abs(v.displacement_cc - candidateCc) <= 1)
             );
             const priceKnown = candidatePrice !== null && knownVariants.some(v => v.price_bdt === candidatePrice);
