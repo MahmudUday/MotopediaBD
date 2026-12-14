@@ -181,6 +181,7 @@ function cleanProductTitle(raw: string) {
     .replace(/\s+\d{4}\/\d{1,2}$/i, "")
     .replace(/\s+20\d{2}-\d{2}-\d{2}$/i, "")
     .replace(/\s+start\s+from\b.*$/i, "")
+    .replace(/\s+(?:price|starting\s+price|ex[-\s]?showroom\s+price|starts?\s+at)\s*[:：]?.*$/i, "")
     .replace(/\s+(?:explore|view details|know more)\b.*$/i, "")
     .replace(/\s+\.\d{2}(?:\s*[–—-]\s*\.\d{2})?/g, "")
     .replace(/\s+(?:original|genuine)$/i, "")
