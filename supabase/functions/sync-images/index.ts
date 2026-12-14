@@ -7,7 +7,7 @@ const CRON_SECRET = Deno.env.get("PIPELINE_CRON_SECRET") ?? "";
 const BUCKET = "official-bike-images";
 const ALLOWED_LICENSES = new Set(["CC BY 1.0", "CC BY 2.0", "CC BY 2.5", "CC BY 3.0", "CC BY 4.0", "CC BY-SA 1.0", "CC BY-SA 2.0", "CC BY-SA 2.5", "CC BY-SA 3.0", "CC BY-SA 4.0", "CC0 1.0", "Public Domain Mark 1.0"]);
 const MAX_BYTES = 4.5 * 1024 * 1024;
-const UNRELATED_MODEL_TERMS = new Set(["grom", "msx", "monkey", "dio", "activa", "pcx", "vario", "wave", "supercub", "scoopy", "nmax", "aerox", "xtown", "vespa", "burgman", "scooter"]);
+const UNRELATED_MODEL_TERMS = new Set(["grom", "msx", "monkey", "dio", "activa", "pcx", "vario", "wave", "supercub", "scoopy", "nmax", "aerox", "xtown", "vespa", "burgman", "scooter", "sf", "gsxs", "str", "fz600"]);
 const NON_BIKE_IMAGE_TERMS = ["first aid", "firstaid", "spare part", "sparepart", "accessory", "accessories", "manual", "brochure", "logo", "sticker", "badge", "helmet", "engine close", "wheel close", "seat cover", "tank cover"];
 let openverseTemporarilyUnavailable = false;
 const BRAND_WORDS = new Set([
@@ -38,29 +38,29 @@ function compact(value: string): string {
     .replace(/[^a-z0-9]/g, "");
 }
 
-const MODEL_TRIM_WORDS = new Set([
-  "disc", "drum", "abs", "fi", "bs6", "bs4", "es", "dts", "i", "4v", "2v",
-  "v2", "v3", "v4", "xtec", "ng04", "gear", "refresh", "comfort", "dual",
-  "hybrid", "ubs", "ep", "matt", "monotone", "re", "dx", "r",
-]);
+const MODEL_TRIM_WORDS = new Set(["disc", "drum", "abs", "fi", "bs6", "bs4", "es", "dts", "i", "r"]);
 
 function modelSearchParts(name: string) {
   const tokens = name.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   const brands = tokens.filter((token) => BRAND_WORDS.has(token));
-  const core = tokens.filter((token) =>
-    !BRAND_WORDS.has(token) && !MODEL_TRIM_WORDS.has(token) && token.length > 1
-  );
-  return { brands, core };
+  const filtered = tokens.filter((token) => !BRAND_WORDS.has(token) && !MODEL_TRIM_WORDS.has(token));
+  const core: string[] = [];
+  for (const token of filtered) {
+    if (token.length === 1 && core.length && ["s", "x"].includes(token)) core[core.length - 1] += token;
+    else if (token.length > 1) core.push(token);
+  }
+  return { brands, core, markers: filtered.filter((token) => token.length > 1 && ["xtec", "ng04", "gear", "refresh", "comfort", "dual", "hybrid", "ubs", "ep", "matt", "monotone", "re", "dx", "v2", "v3", "v4", "2v", "4v"].includes(token)) };
 }
 
 function matchesModel(searchable: string, modelName: string): boolean {
   const normalized = compact(searchable);
   const lower = searchable.toLowerCase();
-  const { brands, core } = modelSearchParts(modelName);
+  const { brands, core, markers } = modelSearchParts(modelName);
   if (!core.length || !core.every((token) => normalized.includes(compact(token)))) return false;
+  if (!markers.every((marker) => normalized.includes(compact(marker)))) return false;
   if (NON_BIKE_IMAGE_TERMS.some((term) => lower.includes(term))) return false;
   if ([...UNRELATED_MODEL_TERMS].some((term) =>
-    normalized.includes(compact(term)) && !core.includes(term)
+    normalized.includes(compact(term)) && !core.includes(term) && !compact(modelName).includes(compact(term))
   )) return false;
   if (core.length === 1 && brands.length && !brands.every((brand) => normalized.includes(compact(brand)))) return false;
   return true;
