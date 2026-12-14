@@ -52,14 +52,14 @@ import com.example.data.local.NewsEntity
 import com.example.ui.components.StatusBadge
 import com.example.ui.i18n.AppStrings
 import com.example.ui.i18n.formatBdt
-import com.example.ui.theme.AmoledBlack
-import com.example.ui.theme.GraphiteBorder
-import com.example.ui.theme.GraphiteCard
-import com.example.ui.theme.GraphiteElevated
-import com.example.ui.theme.IceAccent
-import com.example.ui.theme.PureWhite
+import com.example.ui.theme.MaterialTheme.colorScheme.background
+import com.example.ui.theme.MaterialTheme.colorScheme.outline
+import com.example.ui.theme.MaterialTheme.colorScheme.surface
+import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.primary
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
 import com.example.ui.theme.SilverPrimary
-import com.example.ui.theme.SilverSecondary
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 import com.example.ui.theme.UpcomingAmber
 
 @Composable
@@ -86,12 +86,12 @@ fun NewsScreen(
     if (selectedCategory == null) newsList else newsList.filter { it.category == selectedCategory }
 
   LazyColumn(
-    modifier = Modifier.fillMaxSize().background(AmoledBlack),
+    modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
     contentPadding = PaddingValues(16.dp),
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
     item {
-      Text(strings.newsTitle, style = MaterialTheme.typography.headlineMedium, color = PureWhite)
+      Text(strings.newsTitle, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
     }
 
     // Upcoming Launches Tracker
@@ -99,7 +99,7 @@ fun NewsScreen(
       item {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
           Icon(Icons.Filled.Upcoming, contentDescription = null, tint = UpcomingAmber, modifier = Modifier.size(18.dp))
-          Text(strings.upcomingLaunches, style = MaterialTheme.typography.titleMedium, color = PureWhite)
+          Text(strings.upcomingLaunches, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         }
         Spacer(modifier = Modifier.height(8.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -110,7 +110,7 @@ fun NewsScreen(
                   .fillParentMaxWidth(0.75f)
                   .clickable { onOpenModel(bike.model.id) },
               shape = RoundedCornerShape(16.dp),
-              colors = CardDefaults.cardColors(containerColor = GraphiteCard),
+              colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
               border = BorderStroke(1.dp, UpcomingAmber.copy(alpha = 0.4f)),
             
               elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
@@ -119,17 +119,17 @@ fun NewsScreen(
                 Text(
                   text = if (language == AppLanguage.BN) bike.model.nameBn else bike.model.name,
                   style = MaterialTheme.typography.titleMedium,
-                  color = PureWhite,
+                  color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                   text = "${bike.model.cc ?: "—"} cc • ${bike.model.launchWindowBd ?: "TBA"}",
                   style = MaterialTheme.typography.labelMedium,
-                  color = SilverSecondary,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                   text = formatBdt(bike.startingPriceBdt, language),
                   style = MaterialTheme.typography.labelLarge,
-                  color = IceAccent,
+                  color = MaterialTheme.colorScheme.primary,
                 )
               }
             }
@@ -148,10 +148,10 @@ fun NewsScreen(
             label = { Text(label) },
             colors =
               FilterChipDefaults.filterChipColors(
-                containerColor = GraphiteCard,
-                labelColor = SilverSecondary,
-                selectedContainerColor = GraphiteElevated,
-                selectedLabelColor = IceAccent,
+                containerColor = MaterialTheme.colorScheme.surface,
+                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                selectedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                selectedLabelColor = MaterialTheme.colorScheme.primary,
               ),
           )
         }
@@ -166,8 +166,8 @@ fun NewsScreen(
             .testTag("news_card_${article.id}")
             .clickable { onOpenArticle(article.id) },
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-        border = BorderStroke(1.dp, GraphiteBorder),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
       
         elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -178,26 +178,26 @@ fun NewsScreen(
           ) {
             Surface(
               shape = RoundedCornerShape(50),
-              color = GraphiteElevated,
+              color = MaterialTheme.colorScheme.surfaceVariant,
             ) {
               Text(
                 text = article.sourceName,
                 style = MaterialTheme.typography.labelMedium,
-                color = IceAccent,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
               )
             }
             Text(
               text = article.publishedAt.take(10),
               style = MaterialTheme.typography.labelSmall,
-              color = SilverSecondary,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
 
           Text(
             text = if (language == AppLanguage.BN) article.titleBn else article.titleEn,
             style = MaterialTheme.typography.titleMedium,
-            color = PureWhite,
+            color = MaterialTheme.colorScheme.onSurface,
           )
           Text(
             text = if (language == AppLanguage.BN) article.summaryBn else article.summaryEn,
@@ -221,22 +221,22 @@ fun NewsArticleScreen(
 ) {
   val isBangla = language == AppLanguage.BN
   Scaffold(
-    containerColor = AmoledBlack,
+    containerColor = MaterialTheme.colorScheme.background,
     topBar = {
       TopAppBar(
         title = {
           Text(
             if (isBangla) "সংবাদ" else "News",
             style = MaterialTheme.typography.titleLarge,
-            color = PureWhite,
+            color = MaterialTheme.colorScheme.onSurface,
           )
         },
         navigationIcon = {
           IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = if (isBangla) "ফিরে যান" else "Back", tint = PureWhite)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = if (isBangla) "ফিরে যান" else "Back", tint = MaterialTheme.colorScheme.onSurface)
           }
         },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = AmoledBlack),
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
       )
     },
   ) { padding ->
@@ -245,7 +245,7 @@ fun NewsArticleScreen(
         modifier = Modifier.fillMaxSize().padding(padding),
         contentAlignment = Alignment.Center,
       ) {
-        Text(if (isBangla) "সংবাদটি পাওয়া যায়নি" else "Article not found", color = SilverSecondary)
+        Text(if (isBangla) "সংবাদটি পাওয়া যায়নি" else "Article not found", color = MaterialTheme.colorScheme.onSurfaceVariant)
       }
     } else {
       Column(
@@ -267,17 +267,17 @@ fun NewsArticleScreen(
         Text(
           text = article.sourceName,
           style = MaterialTheme.typography.labelLarge,
-          color = IceAccent,
+          color = MaterialTheme.colorScheme.primary,
         )
         Text(
           text = article.publishedAt.take(10),
           style = MaterialTheme.typography.labelSmall,
-          color = SilverSecondary,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
           text = if (isBangla) article.titleBn else article.titleEn,
           style = MaterialTheme.typography.headlineSmall,
-          color = PureWhite,
+          color = MaterialTheme.colorScheme.onSurface,
         )
         val licensedBody = if (isBangla) {
           article.articleBodyBn?.takeIf { it.isNotBlank() }
@@ -289,8 +289,8 @@ fun NewsArticleScreen(
         val hasFullArticle = !licensedBody.isNullOrBlank()
         Surface(
           shape = RoundedCornerShape(12.dp),
-          color = GraphiteCard,
-          border = BorderStroke(1.dp, GraphiteBorder),
+          color = MaterialTheme.colorScheme.surface,
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
           Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
@@ -301,12 +301,12 @@ fun NewsArticleScreen(
                 else -> "News summary"
               },
               style = MaterialTheme.typography.titleSmall,
-              color = IceAccent,
+              color = MaterialTheme.colorScheme.primary,
             )
             Text(
               text = licensedBody ?: if (isBangla) article.summaryBn else article.summaryEn,
               style = MaterialTheme.typography.bodyLarge,
-              color = PureWhite,
+              color = MaterialTheme.colorScheme.onSurface,
             )
           }
         }
@@ -317,7 +317,7 @@ fun NewsArticleScreen(
             else
               "A publisher-authorized full article is not available, so only the news summary is shown here.",
             style = MaterialTheme.typography.bodySmall,
-            color = SilverSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
       }
