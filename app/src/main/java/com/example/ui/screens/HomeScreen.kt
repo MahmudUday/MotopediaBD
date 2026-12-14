@@ -65,14 +65,14 @@ import com.example.ui.components.StatusBadge
 import com.example.ui.i18n.AppStrings
 import com.example.ui.i18n.formatBdt
 import com.example.ui.i18n.formatSimpleNumber
-import com.example.ui.theme.AmoledBlack
-import com.example.ui.theme.GraphiteBorder
-import com.example.ui.theme.GraphiteCard
-import com.example.ui.theme.GraphiteElevated
-import com.example.ui.theme.IceAccent
-import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SilverPrimary
-import com.example.ui.theme.SilverSecondary
+import com.example.ui.theme.MaterialTheme.colorScheme.background
+import com.example.ui.theme.MaterialTheme.colorScheme.outline
+import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.primary
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 
 @Composable
 fun HomeScreen(
@@ -104,7 +104,7 @@ fun HomeScreen(
     modifier =
       Modifier
         .fillMaxSize()
-        .background(AmoledBlack),
+        .background(MaterialTheme.colorScheme.background),
     contentPadding = PaddingValues(bottom = 24.dp),
     verticalArrangement = Arrangement.spacedBy(20.dp),
   ) {
@@ -130,9 +130,9 @@ fun HomeScreen(
                 Brush.verticalGradient(
                   colors =
                     listOf(
-                      AmoledBlack.copy(alpha = 0.55f),
-                      AmoledBlack.copy(alpha = 0.35f),
-                      AmoledBlack,
+                      MaterialTheme.colorScheme.background.copy(alpha = 0.55f),
+                      MaterialTheme.colorScheme.background.copy(alpha = 0.35f),
+                      MaterialTheme.colorScheme.background,
                     )
                 )
               )
@@ -154,7 +154,7 @@ fun HomeScreen(
               Text(
                 text = strings.appTitle,
                 style = MaterialTheme.typography.headlineMedium,
-                color = PureWhite,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
                   .graphicsLayer { scaleX = titleScale; scaleY = titleScale }
                   .clickable {
@@ -165,7 +165,7 @@ fun HomeScreen(
               Text(
                 text = strings.tagline,
                 style = MaterialTheme.typography.labelMedium,
-                color = SilverPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
               )
             }
 
@@ -176,8 +176,8 @@ fun HomeScreen(
                     .testTag("home_language_toggle")
                     .clickable(onClick = onToggleLanguage),
                 shape = RoundedCornerShape(50),
-                color = GraphiteCard.copy(alpha = 0.85f),
-                border = BorderStroke(1.dp, GraphiteBorder),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
               ) {
                 Row(
                   modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
@@ -187,13 +187,13 @@ fun HomeScreen(
                   Icon(
                     imageVector = Icons.Filled.Translate,
                     contentDescription = strings.languageLabel,
-                    tint = IceAccent,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(16.dp),
                   )
                   Text(
                     text = if (language == AppLanguage.BN) "বাংলা" else "EN",
                     style = MaterialTheme.typography.labelMedium,
-                    color = PureWhite,
+                    color = MaterialTheme.colorScheme.onSurface,
                   )
                 }
               }
@@ -207,7 +207,7 @@ fun HomeScreen(
                 BadgedBox(
                   badge = {
                     if (unreadNotifications > 0) {
-                      Badge(containerColor = IceAccent, contentColor = AmoledBlack) {
+                      Badge(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.background) {
                         Text(unreadNotifications.toString())
                       }
                     }
@@ -216,7 +216,7 @@ fun HomeScreen(
                   Icon(
                     imageVector = Icons.Filled.Notifications,
                     contentDescription = strings.notifications,
-                    tint = PureWhite,
+                    tint = MaterialTheme.colorScheme.onSurface,
                   )
                 }
               }
@@ -244,8 +244,8 @@ fun HomeScreen(
                   .testTag("home_search_bar")
                   .clickable(onClick = onOpenSearch),
               shape = RoundedCornerShape(14.dp),
-              color = GraphiteCard.copy(alpha = 0.92f),
-              border = BorderStroke(1.dp, GraphiteBorder),
+              color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
               Row(
                 modifier = Modifier.padding(horizontal = 14.dp),
@@ -254,13 +254,13 @@ fun HomeScreen(
                 Icon(
                   imageVector = Icons.Filled.Search,
                   contentDescription = strings.searchHint,
-                  tint = SilverSecondary,
+                  tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                   text = strings.searchHint,
                   style = MaterialTheme.typography.bodyMedium,
-                  color = SilverSecondary,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
               }
             }
@@ -275,7 +275,7 @@ fun HomeScreen(
         Text(
           text = strings.quickTools,
           style = MaterialTheme.typography.titleLarge,
-          color = PureWhite,
+          color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(modifier = Modifier.height(10.dp))
         Row(
@@ -393,14 +393,14 @@ private fun StatPill(label: String, modifier: Modifier = Modifier) {
   Surface(
     modifier = modifier.height(42.dp),
     shape = RoundedCornerShape(12.dp),
-    color = GraphiteElevated.copy(alpha = 0.92f),
-    border = BorderStroke(0.8.dp, GraphiteBorder),
+    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+    border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline),
   ) {
     Box(contentAlignment = Alignment.Center) {
       Text(
         text = label,
         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-        color = IceAccent,
+        color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
         maxLines = 1,
       )
@@ -418,8 +418,8 @@ private fun QuickToolCard(
   Card(
     modifier = modifier.clickable(onClick = onClick),
     shape = RoundedCornerShape(16.dp),
-    colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-    border = BorderStroke(1.dp, GraphiteBorder),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
   
     elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
     Row(
@@ -431,13 +431,13 @@ private fun QuickToolCard(
           Modifier
             .size(36.dp)
             .clip(CircleShape)
-            .background(GraphiteElevated),
+            .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
       ) {
         Icon(
           imageVector = icon,
           contentDescription = title,
-          tint = IceAccent,
+          tint = MaterialTheme.colorScheme.primary,
           modifier = Modifier.size(18.dp),
         )
       }
@@ -445,7 +445,7 @@ private fun QuickToolCard(
       Text(
         text = title,
         style = MaterialTheme.typography.labelLarge,
-        color = PureWhite,
+        color = MaterialTheme.colorScheme.onSurface,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
       )
@@ -458,7 +458,7 @@ private fun SectionHeader(title: String) {
   Text(
     text = title,
     style = MaterialTheme.typography.titleLarge,
-    color = PureWhite,
+    color = MaterialTheme.colorScheme.onSurface,
     modifier = Modifier.padding(horizontal = 16.dp),
   )
 }
@@ -477,8 +477,8 @@ private fun CompactTrendingTile(
         .width(210.dp)
         .clickable(onClick = onClick),
     shape = RoundedCornerShape(16.dp),
-    colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-    border = BorderStroke(1.dp, GraphiteBorder),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
   
     elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -486,14 +486,14 @@ private fun CompactTrendingTile(
       Text(
         text = name,
         style = MaterialTheme.typography.titleMedium,
-        color = PureWhite,
+        color = MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
       Text(
         text = formatBdt(bike.startingPriceBdt, language),
         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-        color = IceAccent,
+        color = MaterialTheme.colorScheme.primary,
         maxLines = 1,
       )
       Text(
@@ -501,7 +501,7 @@ private fun CompactTrendingTile(
           if (bike.model.cc == 0) "EV • ${bike.model.category}"
           else "${bike.model.cc ?: "—"} cc • ${bike.model.category}",
         style = MaterialTheme.typography.labelMedium,
-        color = SilverSecondary,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
   }
