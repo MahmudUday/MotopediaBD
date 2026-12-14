@@ -48,13 +48,13 @@ async function boundedFetch(url: string, headers: Record<string,string> = {}): P
 
 function collectCatalogLinks(html: string, base: URL): URL[] {
   const found = new Map<string, URL>();
-  const anchors = html.matchAll(/<a\\b[^>]*href=[\\"']([^\\"']+)[\\"'][^>]*>/gi);
+  const anchors = html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>/gi);
   for (const match of anchors) {
     try {
       const u = new URL(match[1], base);
       if (u.protocol !== "https:" || u.hostname !== base.hostname) continue;
       if (!/(motor|bike|motorcycle|product|model|vehicle|scooter|catalog|range)/i.test(u.pathname)) continue;
-      if (/\\.(pdf|jpg|jpeg|png|webp|svg|zip)$/i.test(u.pathname)) continue;
+      if (/\.(pdf|jpg|jpeg|png|webp|svg|zip)$/i.test(u.pathname)) continue;
       u.hash = "";
       found.set(u.toString(), u);
     } catch { /* ignore malformed links */ }
@@ -65,7 +65,7 @@ function collectCatalogLinks(html: string, base: URL): URL[] {
 function robotsAllowsPath(robotsText: string, path: string): boolean {
   let active = false;
   const rules: string[] = [];
-  for (const raw of robotsText.split(/\\r?\\n/)) {
+  for (const raw of robotsText.split(/\r?\n/)) {
     const line = raw.split("#")[0].trim();
     if (!line) continue;
     const i = line.indexOf(":");
