@@ -33,36 +33,52 @@ function safeUrl(raw: string, domain: string): URL {
   return u;
 }
 
-async function boundedFetch(rawUrl: string, headers: Record<string,string> = {}): Promise<Response> {
+type SafeFetchResponse = {
+  status: number;
+  ok: boolean;
+  url: string;
+  headers: Headers;
+  text: () => Promise<string>;
+};
+
+async function boundedFetch(rawUrl: string, headers: Record<string,string> = {}): Promise<SafeFetchResponse> {
   let current = new URL(rawUrl);
   for (let redirects = 0; redirects <= 3; redirects++) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
-    let response: Response;
     try {
-      response = await fetch(current.toString(), {
+      const response = await fetch(current.toString(), {
         headers: { "User-Agent": "MotopediaBD-Discovery/1.0 (+https://github.com/MahmudUday/MotopediaBD)", ...headers },
         signal: controller.signal,
         redirect: "manual",
       });
+      if ([301, 302, 303, 307, 308].includes(response.status)) {
+        const location = response.headers.get("location");
+        if (!location) throw new Error("Redirect without a Location header");
+        const next = new URL(location, current);
+        if (next.protocol !== "https:" || !ALLOWED.has(next.hostname)) {
+          throw new Error("Redirect target is outside the HTTPS official-source allowlist");
+        }
+        current = next;
+        continue;
+      }
+      const contentLength = Number(response.headers.get("content-length") ?? "0");
+      if (contentLength > 2_000_000) throw new Error("Source response exceeded 2 MB limit");
+      const body = response.status === 304 ? "" : await response.text();
+      if (body.length > 2_000_000) throw new Error("Source response exceeded 2 MB limit");
+      return {
+        status: response.status,
+        ok: response.ok,
+        url: response.url || current.toString(),
+        headers: response.headers,
+        text: async () => body,
+      };
     } finally {
       clearTimeout(timer);
     }
-    if ([301, 302, 303, 307, 308].includes(response.status)) {
-      const location = response.headers.get("location");
-      if (!location) throw new Error("Redirect without a Location header");
-      const next = new URL(location, current);
-      if (next.protocol !== "https:" || !ALLOWED.has(next.hostname)) {
-        throw new Error("Redirect target is outside the HTTPS official-source allowlist");
-      }
-      current = next;
-      continue;
-    }
-    return response;
   }
   throw new Error("Too many redirects while fetching official source");
 }
-
 
 function collectCatalogLinks(html: string, base: URL): URL[] {
   const found = new Map<string, URL>();
