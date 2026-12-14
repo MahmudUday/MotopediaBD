@@ -7,6 +7,9 @@ const CRON_SECRET = Deno.env.get("PIPELINE_CRON_SECRET") ?? "";
 const BUCKET = "official-bike-images";
 const ALLOWED_LICENSES = new Set(["CC BY 1.0", "CC BY 2.0", "CC BY 2.5", "CC BY 3.0", "CC BY 4.0", "CC BY-SA 1.0", "CC BY-SA 2.0", "CC BY-SA 2.5", "CC BY-SA 3.0", "CC BY-SA 4.0", "CC0 1.0", "Public Domain Mark 1.0"]);
 const MAX_BYTES = 4.5 * 1024 * 1024;
+const UNRELATED_MODEL_TERMS = new Set(["grom", "msx", "monkey", "dio", "activa", "pcx", "vario", "wave", "supercub", "scoopy", "nmax", "aerox", "xtown", "vespa", "burgman", "scooter"]);
+const NON_BIKE_IMAGE_TERMS = ["first aid", "firstaid", "spare part", "sparepart", "accessory", "accessories", "manual", "brochure", "logo", "sticker", "badge", "helmet", "engine close", "wheel close", "seat cover", "tank cover"];
+let openverseTemporarilyUnavailable = false;
 const BRAND_WORDS = new Set([
   "bajaj", "cfmoto", "hero", "honda", "kawasaki", "lifan",
   "royal", "enfield", "runner", "suzuki", "tvs", "walton", "yamaha",
@@ -52,8 +55,13 @@ function modelSearchParts(name: string) {
 
 function matchesModel(searchable: string, modelName: string): boolean {
   const normalized = compact(searchable);
+  const lower = searchable.toLowerCase();
   const { brands, core } = modelSearchParts(modelName);
   if (!core.length || !core.every((token) => normalized.includes(compact(token)))) return false;
+  if (NON_BIKE_IMAGE_TERMS.some((term) => lower.includes(term))) return false;
+  if ([...UNRELATED_MODEL_TERMS].some((term) =>
+    normalized.includes(compact(term)) && !core.includes(term)
+  )) return false;
   if (core.length === 1 && brands.length && !brands.every((brand) => normalized.includes(compact(brand)))) return false;
   return true;
 }
@@ -125,6 +133,7 @@ function isPublicImageHost(hostname: string): boolean {
 }
 
 async function discoverOpenverseImage(model: { id: string; name: string }) {
+  if (openverseTemporarilyUnavailable) return null;
   const { brands, core } = modelSearchParts(model.name);
   if (!core.length) return null;
   const queries = [
@@ -152,7 +161,13 @@ async function discoverOpenverseImage(model: { id: string; name: string }) {
       headers: { "User-Agent": "MOTOPEDIA-BD/1.0 (https://github.com/MahmudUday/MotopediaBD; image attribution and licensing)" },
       signal: AbortSignal.timeout(12000),
     });
-    if (!response.ok) throw new Error(`Openverse search HTTP ${response.status}`);
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 429 || response.status >= 500) {
+        openverseTemporarilyUnavailable = true;
+        return null;
+      }
+      throw new Error(`Openverse search HTTP ${response.status}`);
+    }
     const payload = await response.json();
     const results = Array.isArray(payload.results) ? payload.results : [];
     for (const item of results as Array<Record<string, any>>) {
