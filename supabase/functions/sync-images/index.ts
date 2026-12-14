@@ -89,7 +89,7 @@ async function discoverCommonsImage(model: { id: string; name: string }) {
     const licenseUrl = plain(metadata.LicenseUrl?.value);
     const imageUrl = String(info.thumburl ?? info.url ?? "");
     if (!ALLOWED_LICENSES.has(license) ||
-        !licenseUrl.startsWith("https://creativecommons.org/licenses/") ||
+        !(licenseUrl.startsWith("https://creativecommons.org/licenses/") || licenseUrl.startsWith("https://creativecommons.org/publicdomain/")) ||
         !/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(imageUrl) ||
         Number(info.width ?? 0) < 900 || Number(info.height ?? 0) < 600) return [];
     return [{
@@ -105,6 +105,79 @@ async function discoverCommonsImage(model: { id: string; name: string }) {
   });
 
   candidates.sort((a, b) => (b.width * b.height) - (a.width * a.height));
+  return candidates[0] ?? null;
+}
+
+function isPublicImageHost(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  if (!host || host === "localhost" || host.endsWith(".localhost") ||
+      host.endsWith(".local") || host.endsWith(".internal") ||
+      host === "127.0.0.1" || host === "::1" || host.startsWith("10.") ||
+      host.startsWith("192.168.") || host.startsWith("169.254.") ||
+      /^172\\.(1[6-9]|2[0-9]|3[01])\\./.test(host)) return false;
+  return true;
+}
+
+async function discoverOpenverseImage(model: { id: string; name: string }) {
+  const key = exactModelKey(model.name);
+  if (key.length < 5) return null;
+
+  const endpoint = new URL("https://api.openverse.org/v1/images/");
+  endpoint.searchParams.set("q", model.name);
+  endpoint.searchParams.set("license_type", "commercial");
+  endpoint.searchParams.set("license", "cc0,pdm,by,by-sa");
+  endpoint.searchParams.set("category", "photograph");
+  endpoint.searchParams.set("size", "medium");
+  endpoint.searchParams.set("page_size", "20");
+  endpoint.searchParams.set("mature", "false");
+  endpoint.searchParams.set("filter_dead", "true");
+
+  const response = await fetch(endpoint, {
+    headers: { "User-Agent": "MOTOPEDIA-BD/1.0 (https://github.com/MahmudUday/MotopediaBD; image attribution and licensing)" },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!response.ok) throw new Error(`Openverse search HTTP ${response.status}`);
+  const payload = await response.json();
+  const results = Array.isArray(payload.results) ? payload.results : [];
+  const licenseNames: Record<string, string> = {
+    cc0: "CC0 1.0",
+    pdm: "Public Domain Mark 1.0",
+    by: "CC BY",
+    "by-sa": "CC BY-SA",
+  };
+
+  const candidates = results.flatMap((item: Record<string, any>) => {
+    const title = String(item.title ?? "");
+    const tags = Array.isArray(item.tags) ? item.tags.map((tag: any) => String(tag.name ?? "")).join(" ") : "";
+    const searchable = compact(`${title} ${tags}`);
+    // Require the complete normalized model designation, not merely a matching brand or engine size.
+    if (!searchable.includes(key)) return [];
+    const licenseCode = String(item.license ?? "").toLowerCase();
+    if (!Object.hasOwn(licenseNames, licenseCode)) return [];
+    const licenseUrl = String(item.license_url ?? "");
+    const landingUrl = String(item.foreign_landing_url ?? "");
+    const imageUrl = String(item.url ?? "");
+    if (!/^https:\/\//i.test(landingUrl) || !/^https:\/\//i.test(imageUrl)) return [];
+    const host = new URL(imageUrl).hostname;
+    if (!isPublicImageHost(host)) return [];
+    const width = Number(item.width ?? 0), height = Number(item.height ?? 0);
+    if (width < 700 || height < 450) return [];
+    const allowedLicenseUrl = licenseUrl.startsWith("https://creativecommons.org/licenses/") ||
+      licenseUrl.startsWith("https://creativecommons.org/publicdomain/");
+    if (!allowedLicenseUrl) return [];
+    return [{
+      title,
+      imageUrl,
+      sourceUrl: landingUrl,
+      sourceName: `Openverse (${String(item.provider ?? item.source ?? "openly licensed source")})`,
+      license: licenseNames[licenseCode],
+      licenseUrl,
+      credit: String(item.creator ?? "Unknown creator"),
+      width,
+      height,
+    }];
+  });
+  candidates.sort((a: any, b: any) => (b.width * b.height) - (a.width * a.height));
   return candidates[0] ?? null;
 }
 
@@ -143,11 +216,11 @@ Deno.serve(async (req) => {
     const existing = rowsByModel.get(model.id) ?? [];
     if (existing.some((row) => !!row.image_url)) continue;
     try {
-      const candidate = await discoverCommonsImage({ id: model.id, name: model.name });
+      const candidate = await discoverCommonsImage({ id: model.id, name: model.name }) ??\n        await discoverOpenverseImage({ id: model.id, name: model.name });
       if (!candidate) { skipped++; continue; }
       const payload = {
         model_id: model.id,
-        source_name: "Wikimedia Commons",
+        source_name: candidate.sourceName ?? "Wikimedia Commons",
         source_url: candidate.sourceUrl,
         original_image_url: candidate.imageUrl,
         content_license: candidate.license,
@@ -191,13 +264,13 @@ Deno.serve(async (req) => {
     checked++;
     try {
       if (!ALLOWED_LICENSES.has((row.content_license ?? "").trim()) ||
-          !(row.permission_url ?? "").startsWith("https://creativecommons.org/licenses/") ||
+          !((row.permission_url ?? "").startsWith("https://creativecommons.org/licenses/") || (row.permission_url ?? "").startsWith("https://creativecommons.org/publicdomain/")) ||
           !["verified", "editorial_permitted"].includes(row.permission_status ?? "")) {
         skipped++;
         continue;
       }
       const source = new URL(row.original_image_url);
-      if (source.protocol !== "https:" || !["upload.wikimedia.org", "thumb.wikimedia.org"].includes(source.hostname)) {
+      if (source.protocol !== "https:" || !isPublicImageHost(source.hostname)) {
         skipped++;
         continue;
       }
@@ -205,7 +278,7 @@ Deno.serve(async (req) => {
         headers: { "User-Agent": "MotopediaBD/1.0 (licensed image mirror)", "Referer": "https://commons.wikimedia.org/" },
         signal: AbortSignal.timeout(20000),
       });
-      if (!response.ok) throw new Error(`Image source HTTP ${response.status}`);
+      if (!response.ok) throw new Error(`Image source HTTP ${response.status}`);\n      if (!isPublicImageHost(new URL(response.url).hostname)) throw new Error("Image redirected to a blocked host");
       const type = (response.headers.get("content-type") ?? "").split(";")[0].toLowerCase();
       const ext = type === "image/jpeg" ? "jpg" : type === "image/png" ? "png" : type === "image/webp" ? "webp" : "";
       if (!ext) throw new Error(`Unsupported image type: ${type || "unknown"}`);
@@ -227,7 +300,7 @@ Deno.serve(async (req) => {
     } catch (e) {
       errors++;
       await db.from("pipeline_errors").insert({
-        run_id: run.id, source_name: "Wikimedia Commons",
+        run_id: run.id, source_name: "Licensed image source",
         error_message: describeError(e),
       });
     }
