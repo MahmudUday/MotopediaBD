@@ -577,6 +577,7 @@ Deno.serve(async (req: Request) => {
           const isGlobalSource = /(Global Official|Manufacturer Catalog)/i.test(source.source_name);
           if (isGlobalSource && modelYear && modelYear < 2024) continue;
           const matchingModels = findExistingModels(brandName, modelName, existingModels);
+          if (isGlobalSource && matchingModels.length === 0) continue;
           const candidateVariant = typeof item.variant_name === "string" ? item.variant_name : null;
           const variantKey = candidateVariant ? normalizeVariantName(candidateVariant) : "";
           const candidateCc = typeof item.displacement_cc === "number" ? item.displacement_cc : null;
