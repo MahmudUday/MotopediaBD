@@ -156,12 +156,37 @@ function parseJsonLd(html: string): Record<string, unknown>[] {
 
 
 function decodeHtml(raw: string): string {
-  return raw.replace(/<[^>]*>/g, " ")
+  return raw
+    .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+    .replace(/<svg\b[\s\S]*?<\/svg>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&")
     .replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+    .replace(/&ndash;/gi, "–").replace(/&mdash;/gi, "—")
     .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
     .replace(/\s+/g, " ").trim();
+}
+
+function cleanProductTitle(raw: string) {
+  const sourceText = decodeHtml(raw);
+  const yearMatch = sourceText.match(/\b(20\d{2})\b/);
+  const modelYear = yearMatch ? Number(yearMatch[1]) : null;
+  const variantPattern = /\b(?:FI|EFI|ABS|4V|2V|Carburetor|Carb|Race|Racing|Disc|CBS|Single|Twin|Dual|Standard|Deluxe|V[0-9])\b/gi;
+  const variants = [...new Set(sourceText.match(variantPattern) ?? [])];
+  const modelName = sourceText
+    .replace(/^(?:sale|new|latest)\s*[!:-]?\s*/i, "")
+    .replace(/\s+\d{4}\/\d{1,2}$/i, "")
+    .replace(/\s+20\d{2}-\d{2}-\d{2}$/i, "")
+    .replace(/\s+\.\d{2}(?:\s*[–—-]\s*\.\d{2})?/g, "")
+    .replace(/\s+(?:original|genuine)$/i, "")
+    .replace(/(?:৳|BDT|Tk\.?)\s*[0-9,]+/ig, "")
+    .replace(/\b[0-9]{2,4}(?:\.\d+)?\s*cc\b/ig, "")
+    .replace(variantPattern, " ")
+    .replace(/\s*[–—-]\s*$/g, "")
+    .replace(/\s+/g, " ").trim();
+  return { modelName, variantName: variants.length ? variants.join(" ") : null, modelYear };
 }
 
 function inferBrand(sourceName: string, modelName: string): string | null {
@@ -195,18 +220,17 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
   const productDetail = /\/(?:product|products|model|motorcycle|motorcycles|bike|bikes)\/[^/]+\/?$/i.test(pageUrl.pathname);
 
   const add = (rawName: string, rawHref?: string) => {
-    const rawText = decodeHtml(rawName);
-    const name = rawText
-      .replace(/^(?:know more about|learn more about|view details for|discover|explore)\s+/i, "")
-      .replace(/\s+(?:price|mileage|images?|colou?rs?|specifications?|details)\b.*$/i, "")
-      .replace(/(?:৳|BDT|Tk\.?)\s*[0-9,]+/ig, "")
-      .replace(/\b[0-9]{2,4}(?:\.\d+)?\s*cc\b/ig, "")
-      .trim();
+    const title = cleanProductTitle(rawName);
+    const name = title.modelName;
     if (name.length < 3 || name.length > 60) return;
     if (/\b(countries|dealers?|network|export|about|contact|service|support|news|faq|question|learn more|know more|view details|read more|our products|all products|motorcycles|scooters|models?)\b/i.test(name)) return;
     const modelCode = /\b[A-Z]{1,5}-?\d{2,4}[A-Z]{0,3}\b|\b\d{2,4}[A-Z]{1,6}(?:-[A-Z]{1,6})?\b|\b[A-Z]{1,5}\s+\d{2,4}[A-Z]{0,3}\b/.test(name);
-    const modelName = /\b(livo|shine|pulsar|apache|raider|glamour|splendor|xtreme|ranger|demon|xrider|srk|fz[- ]|takyon|k19|kpr|kpt|kpv|ninja|versys|vulcan|hunter|classic|meteor|tuscany|legend|avenger|gixxer|burgman|himalayan|sprint|primavera|tuono|bolt)\b/i.test(name);
-    if (!modelCode && !modelName) return;
+    const modelNameMatch = /\b(livo|shine|pulsar|apache|raider|glamour|splendor|xtreme|ranger|demon|xrider|srk|fz[- ]|takyon|k19|kpr|kpt|kpv|ninja|versys|vulcan|hunter|classic|meteor|tuscany|legend|avenger|gixxer|burgman|himalayan|sprint|primavera|tuono|bolt)\b/i.test(name);
+    if (!modelCode && !modelNameMatch) return;
+
+    const yearMatch = title.modelYear ?? Number(pageUrl.pathname.match(/\b(20\d{2})\b/)?.[1] ?? 0) || null;
+    const isGlobal = /(Global Official|Manufacturer Catalog)/i.test(sourceName);
+    if (isGlobal && yearMatch && yearMatch < 2024) return;
 
     let itemUrl = pageUrl.toString();
     if (rawHref) {
@@ -217,23 +241,24 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
       } catch { return; }
     }
     const brand = inferBrand(sourceName, name);
-    const itemKey = (brand ?? "") + "-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const itemKey = (brand ?? "") + "-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") +
+      (title.variantName ? "-" + title.variantName.toLowerCase().replace(/[^a-z0-9]+/g, "-") : "");
     if (!itemKey || found.has(itemKey)) return;
 
     const ccMatch = productDetail
       ? pageText.match(/(?:engine\s+)?(?:displacement|capacity)[^0-9]{0,35}([1-9][0-9]{1,3})(?:\.\d+)?/i)
-      : rawText.match(/\b([1-9][0-9]{1,3})(?:\.\d+)?\s*cc\b/i);
-    const priceMatch = rawText.match(/(?:৳|BDT|Tk\.?)\s*([0-9][0-9,]{3,})/i);
+      : decodeHtml(rawName).match(/\b([1-9][0-9]{1,3})(?:\.\d+)?\s*cc\b/i);
+    const priceMatch = decodeHtml(rawName).match(/(?:৳|BDT|Tk\.?)\s*([0-9][0-9,]{3,})/i);
     const price = priceMatch ? Number(priceMatch[1].replace(/,/g, "")) : null;
-    const availability = /pre[\s-]?book/i.test(rawText) ? "PreOrder" :
-      /in stock|available/i.test(rawText) ? "InStock" : null;
+    const availability = /pre[\s-]?book/i.test(rawName) ? "PreOrder" :
+      /in stock|available/i.test(rawName) ? "InStock" : null;
 
     found.set(itemKey, {
       item_url: itemUrl,
       item_key: itemKey,
       brand_name: brand,
       model_name: name,
-      variant_name: null,
+      variant_name: title.variantName,
       category: null,
       displacement_cc: ccMatch ? Math.round(Number(ccMatch[1])) : null,
       price_bdt: price && price >= 45000 && price <= 2500000 ? price : null,
@@ -241,6 +266,8 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
       structured_data: {
         extraction_method: "official_html_catalog_fallback",
         page_title: name,
+        model_year: yearMatch,
+        source_scope: isGlobal ? "global_manufacturer" : "bangladesh_official_distributor",
         displacement_cc: ccMatch ? Math.round(Number(ccMatch[1])) : null,
         price_bdt: price && price >= 45000 && price <= 2500000 ? price : null,
         availability,
@@ -273,9 +300,15 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
   return [...found.values()];
 }
 function cleanItem(item: Record<string, unknown>, pageUrl: URL) {
-  const model = textValue(item.model) ?? textValue(item.name);
-  if (!model || model.length < 3 || model.length > 140) return null;
+  const rawModel = textValue(item.model) ?? textValue(item.name);
+  if (!rawModel || rawModel.length < 3 || rawModel.length > 140) return null;
+  const title = cleanProductTitle(rawModel);
+  const model = title.modelName;
+  if (model.length < 3) return null;
   const brand = textValue(item.brand) ?? textValue(item.manufacturer);
+  const variant = textValue(item.vehicleConfiguration) ?? title.variantName;
+  const modelYearRaw = item.modelDate ?? item.productionDate ?? title.modelYear ?? null;
+  const modelYear = typeof modelYearRaw === "number" ? modelYearRaw : Number(String(modelYearRaw ?? "").match(/20\d{2}/)?.[0] ?? 0) || null;
   const rawUrl = textValue(item.url) ?? textValue(item["@id"]);
   let itemUrl = pageUrl.toString();
   if (rawUrl) {
@@ -289,7 +322,6 @@ function cleanItem(item: Record<string, unknown>, pageUrl: URL) {
   if (!modelKey) return null;
   const ccText = JSON.stringify(item).match(/(?:^|[^0-9])([1-9][0-9]{1,3})\s*cc\b/i)?.[1];
   const cc = ccText ? Number(ccText) : null;
-  const variant = textValue(item.vehicleConfiguration);
   const category = textValue(item.category);
   const price = priceValue(item.offers);
   const availabilityRaw = Array.isArray(item.offers) ? item.offers[0] : item.offers;
@@ -298,12 +330,12 @@ function cleanItem(item: Record<string, unknown>, pageUrl: URL) {
   const structured = {
     schema_type: item["@type"] ?? null,
     name: textValue(item.name),
-    model: textValue(item.model),
+    model,
     brand,
     manufacturer: textValue(item.manufacturer),
     category,
-    vehicle_configuration: textValue(item.vehicleConfiguration),
-    model_year: item.modelDate ?? item.productionDate ?? null,
+    vehicle_configuration: variant,
+    model_year: modelYear,
     displacement_cc: cc,
     price_bdt: price,
     availability,
@@ -322,9 +354,9 @@ function cleanItem(item: Record<string, unknown>, pageUrl: URL) {
   };
 }
 
-
 function normalizeCatalogName(value: string, brandName?: string | null): string {
-  let normalized = value.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const stripped = value.replace(/\b(?:FI|EFI|ABS|4V|2V|Carburetor|Carb|Race|Racing|Disc|CBS|Single|Twin|Dual|Standard|Deluxe|V[0-9])\b/gi, " ");
+  let normalized = stripped.toLowerCase().replace(/[^a-z0-9]+/g, "");
   const brand = (brandName ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   if (brand && normalized.startsWith(brand)) normalized = normalized.slice(brand.length);
   return normalized;
@@ -468,6 +500,11 @@ Deno.serve(async (req: Request) => {
           productsFound++;
           const brandName = typeof item.brand_name === "string" ? item.brand_name : null;
           const modelName = String(item.model_name ?? "");
+          const structuredInput = item.structured_data && typeof item.structured_data === "object"
+            ? item.structured_data as Record<string, unknown> : {};
+          const modelYear = Number(structuredInput.model_year ?? 0) || null;
+          const isGlobalSource = /(Global Official|Manufacturer Catalog)/i.test(source.source_name);
+          if (isGlobalSource && modelYear && modelYear < 2024) continue;
           const existing = findExistingModel(brandName, modelName, existingModels);
           let candidateKind = "new_model";
           if (existing) {
@@ -488,12 +525,12 @@ Deno.serve(async (req: Request) => {
             if (!hasNewVariant && !ccChanged && !priceChanged) continue;
             candidateKind = hasNewVariant ? "new_variant" : priceChanged ? "price_update" : "spec_update";
           }
-          const structured = item.structured_data && typeof item.structured_data === "object"
-            ? item.structured_data as Record<string, unknown> : {};
+          const structured = structuredInput;
           const candidate = {
             ...item,
             structured_data: {
               ...structured,
+              source_scope: isGlobalSource ? "global_manufacturer" : "bangladesh_official_distributor",
               candidate_kind: candidateKind,
               existing_model_id: existing?.id ?? null,
               existing_model_name: existing?.name ?? null,
