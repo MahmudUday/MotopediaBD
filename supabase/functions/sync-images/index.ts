@@ -126,6 +126,70 @@ async function discoverCommonsImage(model: { id: string; name: string; cc?: numb
   return candidates[0] ?? null;
 }
 
+
+async function discoverWikidataCommonsImage(model: { id: string; name: string; cc?: number | null }) {
+  const lookup = new URL("https://www.wikidata.org/w/api.php");
+  lookup.searchParams.set("action", "wbsearchentities");
+  lookup.searchParams.set("search", model.name);
+  lookup.searchParams.set("language", "en");
+  lookup.searchParams.set("format", "json");
+  lookup.searchParams.set("type", "item");
+  lookup.searchParams.set("limit", "5");
+  const lookupResponse = await fetch(lookup, {
+    headers: { "User-Agent": "MotopediaBD/1.0 (https://github.com/MahmudUday/MotopediaBD; structured image attribution)" },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!lookupResponse.ok) throw new Error(`Wikidata search HTTP ${lookupResponse.status}`);
+  const lookupPayload = await lookupResponse.json();
+  const entity = (lookupPayload.search ?? []).find((item: Record<string, any>) =>
+    matchesModel(String(item.label ?? ""), model.name, model.cc) &&
+    /motorcycle|scooter|motorbike|two-wheeler/i.test(String(item.description ?? ""))
+  );
+  if (!entity?.id) return null;
+
+  const endpoint = new URL("https://commons.wikimedia.org/w/api.php");
+  endpoint.searchParams.set("action", "query");
+  endpoint.searchParams.set("format", "json");
+  endpoint.searchParams.set("generator", "search");
+  endpoint.searchParams.set("gsrsearch", `haswbstatement:P180=${entity.id}`);
+  endpoint.searchParams.set("gsrnamespace", "6");
+  endpoint.searchParams.set("gsrlimit", "30");
+  endpoint.searchParams.set("prop", "imageinfo");
+  endpoint.searchParams.set("iiprop", "url|extmetadata|size");
+  endpoint.searchParams.set("iiurlwidth", "1000");
+  const response = await fetch(endpoint, {
+    headers: { "User-Agent": "MotopediaBD/1.0 (https://github.com/MahmudUday/MotopediaBD; licensed structured depictions)" },
+    signal: AbortSignal.timeout(18000),
+  });
+  if (!response.ok) throw new Error(`Wikimedia structured image search HTTP ${response.status}`);
+  const payload = await response.json();
+  const pages = Object.values(payload.query?.pages ?? {}) as Array<Record<string, any>>;
+  const candidates = pages.flatMap((page) => {
+    const info = page.imageinfo?.[0];
+    if (!info) return [];
+    const title = String(page.title ?? "").replace(/^File:/i, "");
+    if (NON_BIKE_IMAGE_TERMS.some((term) => title.toLowerCase().includes(term))) return [];
+    const metadata = info.extmetadata ?? {};
+    const license = plain(metadata.LicenseShortName?.value);
+    const licenseUrl = plain(metadata.LicenseUrl?.value);
+    const imageUrl = String(info.thumburl ?? info.url ?? "");
+    if (!ALLOWED_LICENSES.has(license) ||
+        !(licenseUrl.startsWith("https://creativecommons.org/licenses/") || licenseUrl.startsWith("https://creativecommons.org/publicdomain/")) ||
+        !/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(imageUrl) ||
+        Number(info.width ?? 0) < 700 || Number(info.height ?? 0) < 450) return [];
+    return [{
+      title: String(page.title), imageUrl,
+      sourceUrl: `https://commons.wikimedia.org/wiki/${encodeURIComponent(String(page.title).replace(/ /g, "_"))}`,
+      sourceName: "Wikimedia Commons (Wikidata depicts)",
+      license, licenseUrl,
+      credit: plain(metadata.Artist?.value || metadata.Credit?.value || metadata.Attribution?.value) || "Wikimedia Commons contributor",
+      width: Number(info.width ?? 0), height: Number(info.height ?? 0),
+    }];
+  });
+  candidates.sort((a, b) => (b.width * b.height) - (a.width * a.height));
+  return candidates[0] ?? null;
+}
+
 function isPublicImageHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
   if (!host || host === "localhost" || host.endsWith(".localhost") ||
@@ -263,6 +327,7 @@ Deno.serve(async (req) => {
     if (existing.some((row) => !!row.image_url)) continue;
     try {
       const candidate = await discoverCommonsImage({ id: model.id, name: model.name, cc: model.cc }) ??
+        await discoverWikidataCommonsImage({ id: model.id, name: model.name, cc: model.cc }) ??
         await discoverOpenverseImage({ id: model.id, name: model.name, cc: model.cc });
       if (!candidate) { skipped++; continue; }
       const payload = {
