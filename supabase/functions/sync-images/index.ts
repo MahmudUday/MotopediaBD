@@ -57,7 +57,7 @@ function matchesModel(searchable: string, modelName: string, displacementCc?: nu
   const lower = searchable.toLowerCase();
   const { brands, core, markers } = modelSearchParts(modelName);
   if (!core.length || !core.every((token) => normalized.includes(compact(token)))) return false;
-  const numericMentions = (searchable.match(/\\b\\d{2,3}\\b/g) ?? []).map(Number)
+  const numericMentions = (searchable.match(/\b\d{2,3}\b/g) ?? []).map(Number)
     .filter((value) => value >= 80 && value <= 1000);
   if (displacementCc && numericMentions.length &&
       !numericMentions.some((value) => Math.abs(value - displacementCc) <= Math.max(5, displacementCc * 0.12))) return false;
