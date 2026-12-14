@@ -214,6 +214,24 @@ Deno.serve(async (req) => {
   }
 
   const db = createClient(SUPABASE_URL, SERVICE_KEY);
+  const { data: rejectedRows } = await db.from("model_images")
+    .select("id,storage_path")
+    .eq("source_name", "Wikimedia Commons")
+    .eq("verification_status", "disputed")
+    .eq("reuse_allowed", false)
+    .not("storage_path", "is", null)
+    .limit(200);
+  const rejectedPaths = (rejectedRows ?? [])
+    .map((row) => row.storage_path)
+    .filter((path): path is string => !!path);
+  if (rejectedPaths.length) {
+    const { error: cleanupError } = await db.storage.from(BUCKET).remove(rejectedPaths);
+    if (!cleanupError) {
+      await db.from("model_images")
+        .update({ storage_path: null })
+        .in("id", (rejectedRows ?? []).map((row) => row.id));
+    }
+  }
   const { data: run, error: runError } = await db.from("pipeline_runs")
     .insert({ job_name: "sync-images", status: "running" }).select("id").single();
   if (runError || !run) return Response.json({ error: "Could not start image pipeline" }, { status: 500 });
