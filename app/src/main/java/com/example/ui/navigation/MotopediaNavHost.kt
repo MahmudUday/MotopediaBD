@@ -84,15 +84,8 @@ import com.example.ui.screens.NewsScreen
 import com.example.ui.screens.NewsArticleScreen
 import com.example.ui.screens.NotificationsScreen
 import com.example.ui.screens.ShowroomsScreen
-import com.example.ui.theme.MaterialTheme.colorScheme.background
 import com.example.ui.theme.GraphiteBase
-import com.example.ui.theme.MaterialTheme.colorScheme.outline
-import com.example.ui.theme.MaterialTheme.colorScheme.surface
-import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
-import com.example.ui.theme.MaterialTheme.colorScheme.primary
 import com.example.ui.theme.MotopediaTheme
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 import com.example.ui.viewmodel.MotopediaViewModel
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
