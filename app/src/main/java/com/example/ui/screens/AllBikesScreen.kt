@@ -31,13 +31,13 @@ import com.example.data.local.MotorcycleWithDetails
 import com.example.ui.components.MotorcycleCard
 import com.example.ui.i18n.AppStrings
 import com.example.ui.i18n.formatSimpleNumber
-import com.example.ui.theme.AmoledBlack
-import com.example.ui.theme.GraphiteBorder
-import com.example.ui.theme.GraphiteCard
-import com.example.ui.theme.IceAccent
-import com.example.ui.theme.PureWhite
+import com.example.ui.theme.MaterialTheme.colorScheme.background
+import com.example.ui.theme.MaterialTheme.colorScheme.outline
+import com.example.ui.theme.MaterialTheme.colorScheme.surface
+import com.example.ui.theme.MaterialTheme.colorScheme.primary
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
 import com.example.ui.theme.SilverMuted
-import com.example.ui.theme.SilverSecondary
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 
 private val ALL_BIKE_CATEGORIES = listOf(
   "All", "Commuter", "Sports", "Naked", "Scooter", "Cruiser", "Adventure", "Cafe Racer", "EV"
@@ -72,26 +72,26 @@ fun AllBikesScreen(
   val title = if (language == AppLanguage.BN) "সব বাইক" else "All Bikes"
 
   Column(
-    modifier = Modifier.fillMaxSize().background(AmoledBlack).padding(top = 12.dp),
+    modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(top = 12.dp),
     verticalArrangement = Arrangement.spacedBy(10.dp),
   ) {
     Column(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Text(title, style = MaterialTheme.typography.headlineMedium, color = PureWhite)
+      Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
         Text(
           if (language == AppLanguage.BN) "মোট " + formatSimpleNumber(bikes.size, language) + "টি বাইক"
           else "${bikes.size} motorcycles",
           style = MaterialTheme.typography.titleMedium,
-          color = IceAccent,
+          color = MaterialTheme.colorScheme.primary,
         )
         Text(
           if (language == AppLanguage.BN) formatSimpleNumber(variantCount, language) + "টি ভ্যারিয়েন্ট"
           else "${variantCount} variants",
           style = MaterialTheme.typography.titleMedium,
-          color = SilverSecondary,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
       OutlinedTextField(
@@ -102,12 +102,12 @@ fun AllBikesScreen(
         singleLine = true,
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
-          focusedContainerColor = GraphiteCard,
-          unfocusedContainerColor = GraphiteCard,
-          focusedBorderColor = IceAccent,
-          unfocusedBorderColor = GraphiteBorder,
-          focusedTextColor = PureWhite,
-          unfocusedTextColor = PureWhite,
+          focusedContainerColor = MaterialTheme.colorScheme.surface,
+          unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+          focusedBorderColor = MaterialTheme.colorScheme.primary,
+          unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+          focusedTextColor = MaterialTheme.colorScheme.onSurface,
+          unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
         ),
       )
       LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -136,7 +136,7 @@ fun AllBikesScreen(
         if (language == AppLanguage.BN) "দেখানো হচ্ছে " + formatSimpleNumber(visibleBikes.size, language) + "টি বাইক"
         else "Showing ${visibleBikes.size} bikes",
         style = MaterialTheme.typography.labelMedium,
-        color = SilverSecondary,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
 
@@ -161,7 +161,7 @@ fun AllBikesScreen(
         item {
           Text(
             if (language == AppLanguage.BN) "এই ক্যাটাগরিতে কোনো বাইক পাওয়া যায়নি।" else "No bikes found in this category.",
-            color = SilverSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(vertical = 24.dp),
           )
         }
