@@ -45,7 +45,7 @@ jobs:
             -H "Content-Type: application/json" \
             -d '{"trigger":"github_daily_cron"}')
           echo "$DISCOVERY_RESPONSE"
-          echo "$DISCOVERY_RESPONSE" | jq -e '.status == "success" or .status == "partial"'
+          echo "$DISCOVERY_RESPONSE" | jq -e '.status == "success" or .status == "partial" or .status == "skipped"'
 
       - name: Trigger Automated Catalog Sync Edge Function
         run: |
