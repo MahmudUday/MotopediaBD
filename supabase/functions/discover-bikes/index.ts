@@ -566,6 +566,7 @@ Deno.serve(async (req: Request) => {
         const structuredProducts = parseJsonLd(pageBody);
         const normalized = structuredProducts.map(product => cleanItem(product, parsedProductPage, source.source_name)).filter(item => item !== null);
         const items = normalized.length ? normalized : extractFallbackProducts(pageBody, parsedProductPage, source.source_name);
+        const candidateBatch = new Map<string, Record<string, unknown>>();
         for (const item of items) {
           productsFound++;
           const brandName = typeof item.brand_name === "string" ? item.brand_name : null;
@@ -626,13 +627,20 @@ Deno.serve(async (req: Request) => {
               existing_model_name: existing?.name ?? null,
             },
           };
-          const { error } = await db.from("catalog_discovery_candidates").upsert({
+          const row = {
             source_monitor_id: source.id, source_name: source.source_name,
             source_url: canonicalSourceUrl(String(source.feed_url)), ...candidate,
             last_seen_at: new Date().toISOString(), updated_at: new Date().toISOString(),
-          }, { onConflict: "source_url,item_key", ignoreDuplicates: false });
+          };
+          candidateBatch.set(String(row.item_key), row);
+        }
+        const candidateRows = [...candidateBatch.values()];
+        if (candidateRows.length) {
+          const { error } = await db.from("catalog_discovery_candidates").upsert(candidateRows, {
+            onConflict: "source_url,item_key", ignoreDuplicates: false,
+          });
           if (error) throw error;
-          candidatesUpserted++;
+          candidatesUpserted += candidateRows.length;
         }
       }
       await db.from("source_monitors").update({
