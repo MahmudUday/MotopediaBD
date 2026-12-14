@@ -7,7 +7,7 @@ const CRON_SECRET = Deno.env.get("PIPELINE_CRON_SECRET") ?? "";
 const BUCKET = "official-bike-images";
 const ALLOWED_LICENSES = new Set(["CC BY 1.0", "CC BY 2.0", "CC BY 2.5", "CC BY 3.0", "CC BY 4.0", "CC BY-SA 1.0", "CC BY-SA 2.0", "CC BY-SA 2.5", "CC BY-SA 3.0", "CC BY-SA 4.0", "CC0 1.0", "Public Domain Mark 1.0"]);
 const MAX_BYTES = 4.5 * 1024 * 1024;
-const UNRELATED_MODEL_TERMS = new Set(["grom", "msx", "monkey", "dio", "activa", "pcx", "vario", "wave", "supercub", "scoopy", "nmax", "aerox", "xtown", "vespa", "burgman", "scooter", "sf", "gsxs", "gsxr", "click", "str", "fz600"]);
+const UNRELATED_MODEL_TERMS = new Set(["grom", "msx", "monkey", "dio", "activa", "pcx", "vario", "wave", "supercub", "scoopy", "nmax", "aerox", "xtown", "vespa", "burgman", "scooter", "sf", "gsxs", "gsxr", "click", "lead", "str", "fz600"]);
 const NON_BIKE_IMAGE_TERMS = ["first aid", "firstaid", "spare part", "sparepart", "accessory", "accessories", "manual", "brochure", "logo", "sticker", "badge", "helmet", "engine close", "wheel close", "seat cover", "tank cover"];
 let openverseTemporarilyUnavailable = false;
 const BRAND_WORDS = new Set([
@@ -56,7 +56,13 @@ function matchesModel(searchable: string, modelName: string, displacementCc?: nu
   const normalized = compact(searchable);
   const lower = searchable.toLowerCase();
   const { brands, core, markers } = modelSearchParts(modelName);
-  if (!core.length || !core.every((token) => normalized.includes(compact(token)))) return false;
+  const candidateTokens = lower.split(/[^a-z0-9]+/).filter(Boolean);
+  const hasModelToken = (token: string) => candidateTokens.some((candidate) =>
+    candidate === token ||
+    (candidate.startsWith(token) && /^\\d+$/.test(candidate.slice(token.length))) ||
+    (/^\\d+$/.test(token) && candidate.startsWith(token) && /^[a-z]{1,3}$/.test(candidate.slice(token.length)))
+  );
+  if (!core.length || !core.every(hasModelToken)) return false;
   const numericMentions = (searchable.match(/(?<!\d)\d{2,4}(?!\d)/g) ?? []).map(Number)
     .filter((value) => value >= 80 && value <= 1000);
   if (displacementCc && numericMentions.length &&
