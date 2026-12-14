@@ -13,6 +13,8 @@ const ALLOWED = new Set([
   "speedoz.com.bd", "www.speedoz.com.bd",
   "tarobangla.com", "www.tarobangla.com",
   "www.karnaphuli.com", "karnaphuli.com",
+  "suzuki.com.bd", "heromotocorp.com", "www.bajajauto.com",
+  "global.honda", "www.kawasaki.com",
   "motorcycles.runnerautomobiles.com", "vespa.runnerautomobiles.com",
   "aprilia.runnerautomobiles.com", "bangladesh.tvsmotor.com",
 ]);
@@ -31,18 +33,34 @@ function safeUrl(raw: string, domain: string): URL {
   return u;
 }
 
-async function boundedFetch(url: string, headers: Record<string,string> = {}): Promise<Response> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
-  try {
-    return await fetch(url, {
-      headers: { "User-Agent": "MotopediaBD-Discovery/1.0 (+https://github.com/MahmudUday/MotopediaBD)", ...headers },
-      signal: controller.signal,
-      redirect: "error",
-    });
-  } finally {
-    clearTimeout(timer);
+async function boundedFetch(rawUrl: string, headers: Record<string,string> = {}): Promise<Response> {
+  let current = new URL(rawUrl);
+  for (let redirects = 0; redirects <= 3; redirects++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    let response: Response;
+    try {
+      response = await fetch(current.toString(), {
+        headers: { "User-Agent": "MotopediaBD-Discovery/1.0 (+https://github.com/MahmudUday/MotopediaBD)", ...headers },
+        signal: controller.signal,
+        redirect: "manual",
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers.get("location");
+      if (!location) throw new Error("Redirect without a Location header");
+      const next = new URL(location, current);
+      if (next.protocol !== "https:" || !ALLOWED.has(next.hostname)) {
+        throw new Error("Redirect target is outside the HTTPS official-source allowlist");
+      }
+      current = next;
+      continue;
+    }
+    return response;
   }
+  throw new Error("Too many redirects while fetching official source");
 }
 
 
@@ -118,6 +136,98 @@ function parseJsonLd(html: string): Record<string, unknown>[] {
     try { collectProducts(JSON.parse(match[1].trim()), found); } catch { /* malformed blocks are ignored */ }
   }
   return found;
+}
+
+
+function decodeHtml(raw: string): string {
+  return raw.replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/\s+/g, " ").trim();
+}
+
+function inferBrand(sourceName: string, modelName: string): string | null {
+  const s = sourceName.toLowerCase();
+  const m = modelName.toLowerCase();
+  if (s.includes("yamaha") || m.includes("yamaha")) return "Yamaha";
+  if (s.includes("honda") || m.includes("honda")) return "Honda";
+  if (s.includes("hero") || m.includes("hero")) return "Hero";
+  if (s.includes("suzuki") || m.includes("suzuki")) return "Suzuki";
+  if (s.includes("bajaj") || m.includes("bajaj")) return "Bajaj";
+  if (s.includes("royal enfield") || m.includes("royal enfield")) return "Royal Enfield";
+  if (s.includes("tvs") || m.includes("tvs")) return "TVS";
+  if (s.includes("lifan") || s.includes("rasel")) return "Lifan";
+  if (s.includes("cfmoto") || m.includes("cfmoto")) return "CFMoto";
+  if (s.includes("taro") || m.includes("taro")) return "Taro";
+  if (s.includes("vespa") || m.includes("vespa")) return "Vespa";
+  if (s.includes("aprilia") || m.includes("aprilia")) return "Aprilia";
+  if (s.includes("runner") || m.includes("runner")) return "Runner";
+  if (s.includes("speedoz") && /qjmotor|srk|xrider/i.test(modelName)) return "QJMOTOR";
+  if (s.includes("speedoz")) return "GPX";
+  if (s.includes("walton") || m.includes("takyon")) return "Walton";
+  return null;
+}
+
+function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string) {
+  const found = new Map<string, Record<string, unknown>>();
+  const pageText = decodeHtml(html);
+  const ccMatch = pageText.match(/\b([1-9][0-9]{1,3})\s*cc\b/i);
+  const priceMatch = pageText.match(/(?:৳|BDT|Tk\.?)\s*([0-9][0-9,]{3,})/i);
+  const price = priceMatch ? Number(priceMatch[1].replace(/,/g, "")) : null;
+  const availability = /pre[\s-]?book/i.test(pageText) ? "PreOrder" :
+    /in stock|available/i.test(pageText) ? "InStock" : null;
+  const add = (rawName: string, rawHref?: string) => {
+    const name = decodeHtml(rawName).replace(/(?:৳|BDT|Tk\.?)\s*[0-9,]+/ig, "").trim();
+    if (name.length < 3 || name.length > 100) return;
+    if (/^(home|about us|contact|view details|learn more|our products|all products|motorcycles|scooters|shop|explore|read more)$/i.test(name)) return;
+    if (!/[0-9]{2,4}|livo|shine|pulsar|apache|raider|glamour|splendor|xtreme|ranger|demon|xrider|srk|fz[- ]|takyon|k19|kp ?165|kpr|kpt|kpv|300sr|250nk/i.test(name)) return;
+    let itemUrl = pageUrl.toString();
+    if (rawHref) {
+      try {
+        const parsed = new URL(rawHref, pageUrl);
+        if (parsed.protocol !== "https:" || parsed.hostname !== pageUrl.hostname) return;
+        itemUrl = parsed.toString();
+      } catch { return; }
+    }
+    const brand = inferBrand(sourceName, name);
+    const itemKey = (brand ?? "") + "-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (!itemKey) return;
+    found.set(itemKey, {
+      item_url: itemUrl,
+      item_key: itemKey,
+      brand_name: brand,
+      model_name: name,
+      variant_name: null,
+      category: null,
+      displacement_cc: ccMatch ? Number(ccMatch[1]) : null,
+      price_bdt: price && price >= 45000 && price <= 2500000 ? price : null,
+      availability,
+      structured_data: {
+        extraction_method: "official_html_catalog_fallback",
+        page_title: name,
+        displacement_cc: ccMatch ? Number(ccMatch[1]) : null,
+        price_bdt: price && price >= 45000 && price <= 2500000 ? price : null,
+        availability,
+      },
+      confidence_score: brand ? 0.68 : 0.52,
+    });
+  };
+
+  const anchors = html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi);
+  for (const match of anchors) {
+    const href = match[1];
+    const target = new URL(href, pageUrl);
+    if (target.hostname !== pageUrl.hostname) continue;
+    if (!/(motor|bike|motorcycle|product|model|vehicle|scooter|catalog|range)/i.test(target.pathname + " " + target.search)) continue;
+    add(match[2], href);
+  }
+  const headings = html.matchAll(/<h[1-4]\b[^>]*>([\s\S]*?)<\/h[1-4]>/gi);
+  for (const match of headings) add(match[1]);
+  const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  if (title) add(title[1]);
+  return [...found.values()];
 }
 
 function cleanItem(item: Record<string, unknown>, pageUrl: URL) {
@@ -237,10 +347,10 @@ Deno.serve(async (req: Request) => {
           pageBody = await linkedResponse.text();
           if (pageBody.length > 2_000_000) continue;
         }
-        const products = parseJsonLd(pageBody);
-        for (const product of products) {
-          const item = cleanItem(product, productPage);
-          if (!item) continue;
+        const structuredProducts = parseJsonLd(pageBody);
+        const normalized = structuredProducts.map(product => cleanItem(product, productPage)).filter(item => item !== null);
+        const items = normalized.length ? normalized : extractFallbackProducts(pageBody, productPage, source.source_name);
+        for (const item of items) {
           productsFound++;
           const { error } = await db.from("catalog_discovery_candidates").upsert({
             source_monitor_id: source.id, source_name: source.source_name,
