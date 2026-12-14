@@ -60,15 +60,15 @@ import com.example.ui.i18n.AppStrings
 import com.example.ui.i18n.formatBdt
 import com.example.ui.i18n.formatSimpleNumber
 import com.example.ui.i18n.localizedStatus
-import com.example.ui.theme.AmoledBlack
-import com.example.ui.theme.GraphiteBorder
-import com.example.ui.theme.GraphiteCard
-import com.example.ui.theme.GraphiteElevated
-import com.example.ui.theme.IceAccent
-import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SilverMuted
-import com.example.ui.theme.SilverPrimary
-import com.example.ui.theme.SilverSecondary
+import com.example.ui.theme.MaterialTheme.colorScheme.background
+import com.example.ui.theme.MaterialTheme.colorScheme.outline
+import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.primary
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,7 +98,7 @@ fun CompareScreen(
     modifier =
       Modifier
         .fillMaxSize()
-        .background(AmoledBlack)
+        .background(MaterialTheme.colorScheme.background)
         .verticalScroll(rememberScrollState())
         .padding(16.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -109,12 +109,12 @@ fun CompareScreen(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Column(modifier = Modifier.weight(1f)) {
-        Text(strings.compareTitle, style = MaterialTheme.typography.headlineMedium, color = PureWhite)
-        Text(strings.compareSubtitle, style = MaterialTheme.typography.bodyMedium, color = SilverSecondary)
+        Text(strings.compareTitle, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text(strings.compareSubtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
       }
       if (selectedBikes.isNotEmpty()) {
         TextButton(onClick = onClearCompare) {
-          Text(strings.resetFilters, color = IceAccent)
+          Text(strings.resetFilters, color = MaterialTheme.colorScheme.primary)
         }
       }
     }
@@ -135,8 +135,8 @@ fun CompareScreen(
                 .testTag("compare_add_slot_$slot")
                 .clickable { showPicker = true },
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-            border = BorderStroke(1.dp, GraphiteBorder),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
           
             elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
             Column(
@@ -144,12 +144,12 @@ fun CompareScreen(
               verticalArrangement = Arrangement.Center,
               horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-              Icon(Icons.Filled.Add, contentDescription = strings.selectBikeToCompare, tint = IceAccent)
+              Icon(Icons.Filled.Add, contentDescription = strings.selectBikeToCompare, tint = MaterialTheme.colorScheme.primary)
               Spacer(modifier = Modifier.height(6.dp))
               Text(
                 text = strings.selectBikeToCompare,
                 style = MaterialTheme.typography.labelMedium,
-                color = SilverSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
           }
@@ -160,8 +160,8 @@ fun CompareScreen(
           Card(
             modifier = Modifier.weight(1f),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-            border = BorderStroke(1.dp, IceAccent.copy(alpha = 0.5f)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
           
             elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
             Column(modifier = Modifier.padding(8.dp)) {
@@ -182,7 +182,7 @@ fun CompareScreen(
                   Icon(
                     Icons.Filled.Close,
                     contentDescription = "Remove",
-                    tint = PureWhite,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(16.dp),
                   )
                 }
@@ -191,14 +191,14 @@ fun CompareScreen(
               Text(
                 text = bikeName,
                 style = MaterialTheme.typography.labelLarge,
-                color = PureWhite,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
               )
               Text(
                 text = formatBdt(variant?.priceBdt, language),
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                color = IceAccent,
+                color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
               )
               if (bike.variants.size > 1) {
@@ -208,7 +208,7 @@ fun CompareScreen(
                       (if (language == AppLanguage.BN) variant?.variantNameBn
                       else variant?.variantName) ?: "",
                     style = MaterialTheme.typography.labelMedium,
-                    color = SilverSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier =
@@ -243,8 +243,8 @@ fun CompareScreen(
     if (selectedVariants.size < 2) {
       Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-        border = BorderStroke(1.dp, GraphiteBorder),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
       
         elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
         Column(
@@ -255,7 +255,7 @@ fun CompareScreen(
           Icon(
             imageVector = Icons.AutoMirrored.Filled.CompareArrows,
             contentDescription = null,
-            tint = IceAccent,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(40.dp),
           )
           Text(
@@ -264,7 +264,7 @@ fun CompareScreen(
                 "তুলনা দেখতে কমপক্ষে ২টি মোটরসাইকেল নির্বাচন করুন"
               else "Select at least 2 motorcycles above to inspect specs side-by-side",
             style = MaterialTheme.typography.bodyMedium,
-            color = SilverSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           OutlinedButton(onClick = { showPicker = true }) { Text(strings.selectBikeToCompare) }
         }
@@ -306,8 +306,8 @@ fun CompareScreen(
 
       Card(
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-        border = BorderStroke(1.dp, GraphiteBorder),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
       
         elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
         Column(
@@ -325,19 +325,19 @@ fun CompareScreen(
               Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                color = SilverSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.width(105.dp),
               )
               values.forEach { value ->
                 Text(
                   text = value,
                   style = MaterialTheme.typography.bodyMedium,
-                  color = if (value == strings.unavailable) SilverMuted else PureWhite,
+                  color = if (value == strings.unavailable) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                   modifier = Modifier.width(138.dp).padding(horizontal = 6.dp),
                 )
               }
             }
-            HorizontalDivider(color = GraphiteBorder.copy(alpha = 0.5f))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
           }
         }
       }
@@ -355,14 +355,14 @@ fun CompareScreen(
 
     ModalBottomSheet(
       onDismissRequest = { showPicker = false },
-      containerColor = GraphiteCard,
-      contentColor = PureWhite,
+      containerColor = MaterialTheme.colorScheme.surfaceVariant,
+      contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
       Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        Text(strings.selectBikeToCompare, style = MaterialTheme.typography.titleLarge, color = PureWhite)
+        Text(strings.selectBikeToCompare, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
         OutlinedTextField(
           value = pickerQuery,
           onValueChange = { pickerQuery = it },
@@ -385,7 +385,7 @@ fun CompareScreen(
                     showPicker = false
                   },
               shape = RoundedCornerShape(12.dp),
-              color = GraphiteElevated,
+              color = MaterialTheme.colorScheme.surfaceVariant,
             ) {
               Row(
                 modifier = Modifier.padding(12.dp),
@@ -396,18 +396,18 @@ fun CompareScreen(
                   Text(
                     text = if (language == AppLanguage.BN) bike.model.nameBn else bike.model.name,
                     style = MaterialTheme.typography.titleMedium,
-                    color = PureWhite,
+                    color = MaterialTheme.colorScheme.onSurface,
                   )
                   Text(
                     text = "${bike.brand?.name ?: ""} • ${bike.model.category}",
                     style = MaterialTheme.typography.labelMedium,
-                    color = SilverSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
                 }
                 Text(
                   text = formatBdt(bike.startingPriceBdt, language),
                   style = MaterialTheme.typography.labelLarge,
-                  color = IceAccent,
+                  color = MaterialTheme.colorScheme.primary,
                 )
               }
             }
