@@ -178,7 +178,8 @@ function cleanProductTitle(raw: string) {
   const variantPattern = /\b(?:Single\s+Seat|Twin\s+Disc|Single\s+Disc|Dual\s+Channel|Single\s+Channel)\b|\b(?:FI|EFI|ABS|4V|2V|Carburetor|Carb|Race|Racing|Disc|CBS|Single|Twin|Standard|V[0-9]|SD|TD|DC|SC|Seat)\b|\bClassic\s+Matt\b|\bMonotone\b/gi;
   const variants = [...new Set(sourceText.match(variantPattern) ?? [])];
   const modelName = sourceText
-    .replace(/^(?:sale|new|latest)\s*[!:-]?\s*/i, "")
+    .replace(/^(?:sale|new|latest|updated)\s*[!:-]?\s*/i, "")
+    .replace(/^20\d{2}\s+/, "")
     .replace(/\s+\d{4}\/\d{1,2}$/i, "")
     .replace(/\s+20\d{2}-\d{2}-\d{2}$/i, "")
     .replace(/^(?:explore|discover|view|shop)\s+/i, "")
@@ -267,7 +268,8 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
     }
     const brand = inferBrand(sourceName, name);
     const itemKey = (brand ?? "") + "-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") +
-      (title.variantName ? "-" + title.variantName.toLowerCase().replace(/[^a-z0-9]+/g, "-") : "");
+      (title.variantName ? "-" + title.variantName.toLowerCase().replace(/[^a-z0-9]+/g, "-") : "") +
+      (yearMatch ? "-" + yearMatch : "");
     if (!itemKey || found.has(itemKey)) return;
 
     const ccMatch = productDetail
@@ -344,7 +346,7 @@ function cleanItem(item: Record<string, unknown>, pageUrl: URL, sourceName: stri
       itemUrl = parsed.toString();
     } catch { return null; }
   }
-  const modelKey = ((brand ?? "") + "-" + model + (variant ? "-" + variant : "")).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const modelKey = ((brand ?? "") + "-" + model + (variant ? "-" + variant : "") + (modelYear ? "-" + modelYear : "")).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   if (!modelKey) return null;
   const engineRaw = item.engineDisplacement;
   let engineCc: number | null = null;
@@ -609,8 +611,9 @@ Deno.serve(async (req: Request) => {
             const priceKnown = candidatePrice !== null && knownVariants.some(v => v.price_bdt === candidatePrice);
             const ccChanged = candidateCc !== null && !ccKnown;
             const priceChanged = candidatePrice !== null && !priceKnown;
-            if (!hasNewVariant && !ccChanged && !priceChanged) continue;
-            candidateKind = hasNewVariant ? "new_variant" : priceChanged ? "price_update" : "spec_update";
+            const modelYearChanged = modelYear !== null;
+            if (!hasNewVariant && !ccChanged && !priceChanged && !modelYearChanged) continue;
+            candidateKind = hasNewVariant ? "new_variant" : priceChanged ? "price_update" : ccChanged ? "spec_update" : "model_year_update";
           }
           const structured = structuredInput;
           const candidate = {
