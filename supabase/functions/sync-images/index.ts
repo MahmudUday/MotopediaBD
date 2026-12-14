@@ -10,6 +10,7 @@ const MAX_BYTES = 4.5 * 1024 * 1024;
 const UNRELATED_MODEL_TERMS = new Set(["grom", "msx", "monkey", "dio", "activa", "pcx", "vario", "wave", "supercub", "scoopy", "nmax", "aerox", "xtown", "vespa", "burgman", "scooter", "sf", "gsxs", "gsxr", "click", "lead", "str", "fz600"]);
 const NON_BIKE_IMAGE_TERMS = ["first aid", "firstaid", "spare part", "sparepart", "accessory", "accessories", "manual", "brochure", "logo", "sticker", "badge", "helmet", "engine close", "wheel close", "seat cover", "tank cover"];
 let openverseTemporarilyUnavailable = false;
+let wikidataTemporarilyUnavailable = false;
 const BRAND_WORDS = new Set([
   "bajaj", "cfmoto", "hero", "honda", "kawasaki", "lifan",
   "royal", "enfield", "runner", "suzuki", "tvs", "walton", "yamaha",
@@ -93,7 +94,7 @@ async function discoverCommonsImage(model: { id: string; name: string; cc?: numb
   endpoint.searchParams.set("maxlag", "5");
 
   let response: Response | null = null;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 2; attempt++) {
     response = await fetch(endpoint, {
       headers: { "User-Agent": "MotopediaBD/1.0 (https://github.com/MahmudUday/MotopediaBD; licensed motorcycle image attribution)" },
       signal: AbortSignal.timeout(18000),
@@ -101,7 +102,7 @@ async function discoverCommonsImage(model: { id: string; name: string; cc?: numb
     if (response.ok) break;
     if (response.status !== 429 && response.status !== 503) throw new Error(`Wikimedia search HTTP ${response.status}`);
     const retryAfter = Number(response.headers.get("Retry-After") ?? "0") * 1000;
-    await new Promise((resolve) => setTimeout(resolve, Math.max(retryAfter, 1500 * (attempt + 1))));
+    await new Promise((resolve) => setTimeout(resolve, Math.min(Math.max(retryAfter, 1000 * (attempt + 1)), 5000)));
   }
   if (!response?.ok) throw new Error(`Wikimedia search HTTP ${response?.status ?? "unknown"} after retries`);
   const payload = await response.json();
@@ -134,6 +135,7 @@ async function discoverCommonsImage(model: { id: string; name: string; cc?: numb
 
 
 async function discoverWikidataCommonsImage(model: { id: string; name: string; cc?: number | null }) {
+  if (wikidataTemporarilyUnavailable) return null;
   const lookup = new URL("https://www.wikidata.org/w/api.php");
   lookup.searchParams.set("action", "wbsearchentities");
   lookup.searchParams.set("search", model.name);
@@ -143,9 +145,19 @@ async function discoverWikidataCommonsImage(model: { id: string; name: string; c
   lookup.searchParams.set("limit", "5");
   const lookupResponse = await fetch(lookup, {
     headers: { "User-Agent": "MotopediaBD/1.0 (https://github.com/MahmudUday/MotopediaBD; structured image attribution)" },
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(5000),
+  }).catch(() => {
+    wikidataTemporarilyUnavailable = true;
+    return null;
   });
-  if (!lookupResponse.ok) throw new Error(`Wikidata search HTTP ${lookupResponse.status}`);
+  if (!lookupResponse) return null;
+  if (!lookupResponse.ok) {
+    if (lookupResponse.status === 429 || lookupResponse.status >= 500) {
+      wikidataTemporarilyUnavailable = true;
+      return null;
+    }
+    throw new Error(`Wikidata search HTTP ${lookupResponse.status}`);
+  }
   const lookupPayload = await lookupResponse.json();
   const entity = (lookupPayload.search ?? []).find((item: Record<string, any>) =>
     matchesModel(String(item.label ?? ""), model.name, model.cc) &&
@@ -165,9 +177,19 @@ async function discoverWikidataCommonsImage(model: { id: string; name: string; c
   endpoint.searchParams.set("iiurlwidth", "1000");
   const response = await fetch(endpoint, {
     headers: { "User-Agent": "MotopediaBD/1.0 (https://github.com/MahmudUday/MotopediaBD; licensed structured depictions)" },
-    signal: AbortSignal.timeout(18000),
+    signal: AbortSignal.timeout(8000),
+  }).catch(() => {
+    wikidataTemporarilyUnavailable = true;
+    return null;
   });
-  if (!response.ok) throw new Error(`Wikimedia structured image search HTTP ${response.status}`);
+  if (!response) return null;
+  if (!response.ok) {
+    if (response.status === 429 || response.status >= 500) {
+      wikidataTemporarilyUnavailable = true;
+      return null;
+    }
+    throw new Error(`Wikimedia structured image search HTTP ${response.status}`);
+  }
   const payload = await response.json();
   const pages = Object.values(payload.query?.pages ?? {}) as Array<Record<string, any>>;
   const candidates = pages.flatMap((page) => {
