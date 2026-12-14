@@ -76,11 +76,18 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           PIPELINE_CRON_SECRET: ${{ secrets.PIPELINE_CRON_SECRET }}
           BIKE_IMAGE_UPLOAD_PIN: ${{ secrets.BIKE_IMAGE_UPLOAD_PIN }}
+          OPENVERSE_CLIENT_ID: ${{ secrets.OPENVERSE_CLIENT_ID }}
+          OPENVERSE_CLIENT_SECRET: ${{ secrets.OPENVERSE_CLIENT_SECRET }}
         run: |
           if [ -n "$PIPELINE_CRON_SECRET" ]; then
             supabase secrets set "PIPELINE_CRON_SECRET=$PIPELINE_CRON_SECRET" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --yes
           else
             echo "::warning::PIPELINE_CRON_SECRET is not configured."
+          fi
+          if [ -n "$OPENVERSE_CLIENT_ID" ] && [ -n "$OPENVERSE_CLIENT_SECRET" ]; then
+            supabase secrets set "OPENVERSE_CLIENT_ID=$OPENVERSE_CLIENT_ID" "OPENVERSE_CLIENT_SECRET=$OPENVERSE_CLIENT_SECRET" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --yes
+          else
+            echo "::warning::OPENVERSE_CLIENT_ID and OPENVERSE_CLIENT_SECRET are not configured; Openverse image search will remain limited."
           fi
           if [ -n "$BIKE_IMAGE_UPLOAD_PIN" ]; then
             if [ "${#BIKE_IMAGE_UPLOAD_PIN}" -lt 8 ]; then
