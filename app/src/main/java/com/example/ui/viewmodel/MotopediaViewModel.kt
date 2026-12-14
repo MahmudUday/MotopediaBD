@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.AppLanguage
+import com.example.data.local.AppThemeMode
 import com.example.data.local.AppNotificationEntity
 import com.example.data.local.BrandEntity
 import com.example.data.local.EncyclopediaEntity
@@ -162,6 +163,10 @@ class MotopediaViewModel(private val repository: MotopediaRepository) : ViewMode
 
   fun observePriceHistory(modelId: String): Flow<List<PriceHistoryEntity>> =
     repository.observePriceHistory(modelId)
+
+  fun setThemeMode(mode: AppThemeMode) {
+    viewModelScope.launch { repository.prefs.setThemeMode(mode) }
+  }
 
   fun setLanguage(language: AppLanguage) {
     viewModelScope.launch { repository.prefs.setLanguage(language) }
