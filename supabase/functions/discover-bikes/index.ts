@@ -1,0 +1,219 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+
+const URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const CRON_SECRET = Deno.env.get("PIPELINE_CRON_SECRET") ?? "";
+const ALLOWED = new Set([
+  "www.yamahabd.com", "www.bdhonda.com", "bdhonda.com",
+  "www.suzuki.com.bd", "www.royalenfield.com", "www.heromotocorp.com",
+  "www.tvsabl.com", "bangladesh.globalbajaj.com", "www.acimotors-bd.com",
+  "www.cfmotobd.com", "cfmotobd.com", "waltonbd.com",
+]);
+
+type Monitor = {
+  id: string; source_name: string; source_type: string;
+  feed_url: string; allowed_domain: string; last_etag: string | null;
+  consecutive_failures: number;
+};
+
+function safeUrl(raw: string, domain: string): URL {
+  const u = new URL(raw);
+  if (u.protocol !== "https:" || u.hostname !== domain || !ALLOWED.has(u.hostname)) {
+    throw new Error("Source URL rejected by HTTPS/domain allowlist");
+  }
+  return u;
+}
+
+async function boundedFetch(url: string, headers: Record<string,string> = {}): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    return await fetch(url, {
+      headers: { "User-Agent": "MotopediaBD-Discovery/1.0 (+https://github.com/MahmudUday/MotopediaBD)", ...headers },
+      signal: controller.signal,
+      redirect: "error",
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function collectProducts(value: unknown, out: Record<string, unknown>[] = []): Record<string, unknown>[] {
+  if (Array.isArray(value)) { for (const v of value) collectProducts(v, out); return out; }
+  if (!value || typeof value !== "object") return out;
+  const obj = value as Record<string, unknown>;
+  const type = obj["@type"];
+  const types = Array.isArray(type) ? type : [type];
+  if (types.some(t => ["Product", "Vehicle", "Motorcycle"].includes(String(t)))) out.push(obj);
+  if (obj["@graph"]) collectProducts(obj["@graph"], out);
+  return out;
+}
+
+function textValue(v: unknown): string | null {
+  if (typeof v === "string" && v.trim()) return v.trim().slice(0, 180);
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    if (typeof o.name === "string" && o.name.trim()) return o.name.trim().slice(0,180);
+  }
+  return null;
+}
+
+function priceValue(offers: unknown): number | null {
+  const list = Array.isArray(offers) ? offers : [offers];
+  for (const item of list) {
+    if (!item || typeof item !== "object") continue;
+    const o = item as Record<string, unknown>;
+    const currency = String(o.priceCurrency ?? "").toUpperCase();
+    const price = Number(o.price ?? o.lowPrice);
+    if ((currency === "BDT" || currency === "TK" || currency === "BDT") &&
+        Number.isFinite(price) && price >= 45000 && price <= 2500000) return Math.round(price);
+  }
+  return null;
+}
+
+function parseJsonLd(html: string): Record<string, unknown>[] {
+  const found: Record<string, unknown>[] = [];
+  const scripts = html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
+  for (const match of scripts) {
+    try { collectProducts(JSON.parse(match[1].trim()), found); } catch { /* malformed blocks are ignored */ }
+  }
+  return found;
+}
+
+function cleanItem(item: Record<string, unknown>, pageUrl: URL) {
+  const model = textValue(item.model) ?? textValue(item.name);
+  if (!model || model.length < 3 || model.length > 140) return null;
+  const brand = textValue(item.brand) ?? textValue(item.manufacturer);
+  const rawUrl = textValue(item.url) ?? textValue(item["@id"]);
+  let itemUrl = pageUrl.toString();
+  if (rawUrl) {
+    try {
+      const parsed = new URL(rawUrl, pageUrl);
+      if (parsed.protocol !== "https:" || parsed.hostname !== pageUrl.hostname) return null;
+      itemUrl = parsed.toString();
+    } catch { return null; }
+  }
+  const modelKey = model.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  if (!modelKey) return null;
+  const ccText = JSON.stringify(item).match(/(?:^|[^0-9])([1-9][0-9]{1,3})\s*cc\b/i)?.[1];
+  const cc = ccText ? Number(ccText) : null;
+  const variant = textValue(item.vehicleConfiguration) ?? textValue(item.description);
+  const category = textValue(item.category);
+  const price = priceValue(item.offers);
+  const availabilityRaw = Array.isArray(item.offers) ? item.offers[0] : item.offers;
+  const availability = availabilityRaw && typeof availabilityRaw === "object"
+    ? textValue((availabilityRaw as Record<string, unknown>).availability) : null;
+  const structured = {
+    schema_type: item["@type"] ?? null,
+    name: textValue(item.name),
+    model: textValue(item.model),
+    brand,
+    manufacturer: textValue(item.manufacturer),
+    category,
+    vehicle_configuration: textValue(item.vehicleConfiguration),
+    model_year: item.modelDate ?? item.productionDate ?? null,
+    displacement_cc: cc,
+    price_bdt: price,
+    availability,
+  };
+  let confidence = 0.55;
+  if (brand) confidence += 0.15;
+  if (cc) confidence += 0.10;
+  if (price) confidence += 0.10;
+  if (item.model) confidence += 0.10;
+  return {
+    item_url: itemUrl, item_key: modelKey, brand_name: brand,
+    model_name: model, variant_name: variant, category,
+    displacement_cc: cc && cc <= 2500 ? cc : null,
+    price_bdt: price, availability,
+    structured_data: structured, confidence_score: Math.min(1, confidence),
+  };
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405 });
+  const auth = req.headers.get("Authorization") ?? "";
+  const cron = req.headers.get("x-pipeline-secret") ?? "";
+  if (!(SERVICE_KEY && auth === `Bearer ${SERVICE_KEY}`) && !(CRON_SECRET && cron === CRON_SECRET)) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!URL || !SERVICE_KEY) return Response.json({ error: "Missing Supabase environment" }, { status: 500 });
+
+  const db = createClient(URL, SERVICE_KEY);
+  const { data: run, error: runError } = await db.from("pipeline_runs")
+    .insert({ job_name: "discover-bikes", status: "running" }).select("id").single();
+  if (runError || !run) return Response.json({ error: "Could not start pipeline", detail: runError?.message }, { status: 500 });
+
+  let sourcesChecked = 0, productsFound = 0, candidatesUpserted = 0, errors = 0;
+  const { data: sources, error: sourceError } = await db.from("source_monitors")
+    .select("id,source_name,source_type,feed_url,allowed_domain,last_etag,consecutive_failures")
+    .eq("is_enabled", true).eq("source_type", "distributor_page").limit(30);
+  if (sourceError) {
+    await db.from("pipeline_runs").update({ status: "failed", errors_count: 1, finished_at: new Date().toISOString() }).eq("id", run.id);
+    return Response.json({ error: sourceError.message }, { status: 500 });
+  }
+
+  for (const source of (sources ?? []) as Monitor[]) {
+    try {
+      const pageUrl = safeUrl(source.feed_url, source.allowed_domain);
+      const robotsUrl = new URL("/robots.txt", pageUrl.origin);
+      const robots = await boundedFetch(robotsUrl.toString());
+      if (robots.ok) {
+        const rules = await robots.text();
+        const disallow = rules.split(/\r?\n/).some(line => {
+          const [key, ...rest] = line.split(":");
+          return key.trim().toLowerCase() === "disallow" && rest.join(":").trim() === "/";
+        });
+        if (disallow) throw new Error("Robots policy disallows crawling this host");
+      } else if (robots.status !== 404) {
+        throw new Error(`Robots policy could not be verified (HTTP ${robots.status})`);
+      }
+
+      const response = await boundedFetch(pageUrl.toString(), source.last_etag ? { "If-None-Match": source.last_etag } : {});
+      sourcesChecked++;
+      if (response.status === 304) {
+        await db.from("source_monitors").update({ last_checked_at: new Date().toISOString(), consecutive_failures: 0 }).eq("id", source.id);
+        continue;
+      }
+      if (!response.ok) throw new Error(`Source returned HTTP ${response.status}`);
+      const contentType = response.headers.get("content-type") ?? "";
+      if (!contentType.includes("html") && !contentType.includes("xml")) throw new Error("Unsupported source content type");
+      const body = await response.text();
+      if (body.length > 2_000_000) throw new Error("Source page exceeded 2 MB limit");
+      const products = parseJsonLd(body);
+      for (const product of products) {
+        const item = cleanItem(product, pageUrl);
+        if (!item) continue;
+        productsFound++;
+        const { error } = await db.from("catalog_discovery_candidates").upsert({
+          source_monitor_id: source.id, source_name: source.source_name,
+          source_url: pageUrl.toString(), ...item,
+          last_seen_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+        }, { onConflict: "source_url,item_key", ignoreDuplicates: false });
+        if (error) throw error;
+        candidatesUpserted++;
+      }
+      await db.from("source_monitors").update({
+        last_etag: response.headers.get("etag") ?? source.last_etag,
+        last_checked_at: new Date().toISOString(), consecutive_failures: 0,
+      }).eq("id", source.id);
+    } catch (err) {
+      errors++;
+      await db.from("pipeline_errors").insert({
+        run_id: run.id, source_name: source.source_name,
+        error_message: err instanceof Error ? err.message : String(err), retry_count: 0,
+      });
+      await db.from("source_monitors").update({
+        last_checked_at: new Date().toISOString(),
+        consecutive_failures: source.consecutive_failures + 1,
+      }).eq("id", source.id);
+    }
+  }
+
+  const status = errors ? (candidatesUpserted ? "partial" : "failed") : "success";
+  await db.from("pipeline_runs").update({
+    status, models_checked: productsFound, models_updated: candidatesUpserted,
+    errors_count: errors, finished_at: new Date().toISOString(),
+  }).eq("id", run.id);
+  return Response.json({ run_id: run.id, status, sources_checked: sourcesChecked, products_found: productsFound, candidates_upserted: candidatesUpserted, errors });
+});
