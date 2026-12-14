@@ -164,6 +164,9 @@ function inferBrand(sourceName: string, modelName: string): string | null {
   if (s.includes("vespa") || m.includes("vespa")) return "Vespa";
   if (s.includes("aprilia") || m.includes("aprilia")) return "Aprilia";
   if (s.includes("runner") || m.includes("runner")) return "Runner";
+  if (s.includes("qjmotor")) return "QJMOTOR";
+  if (s.includes("gpx")) return "GPX";
+  if (s.includes("kawasaki") || m.includes("kawasaki")) return "Kawasaki";
   if (s.includes("speedoz") && /qjmotor|srk|xrider/i.test(modelName)) return "QJMOTOR";
   if (s.includes("speedoz")) return "GPX";
   if (s.includes("walton") || m.includes("takyon")) return "Walton";
@@ -173,13 +176,20 @@ function inferBrand(sourceName: string, modelName: string): string | null {
 function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string) {
   const found = new Map<string, Record<string, unknown>>();
   const pageText = decodeHtml(html);
-  const productDetail = /\/(product|model|motorcycle|bike)\//i.test(pageUrl.pathname);
+  const productDetail = /\/(?:product|products|model|motorcycle|motorcycles|bike|bikes)\/[^/]+\/?$/i.test(pageUrl.pathname);
+
   const add = (rawName: string, rawHref?: string) => {
-    const decoded = decodeHtml(rawName);
-    const name = decoded.replace(/(?:৳|BDT|Tk\.?)\s*[0-9,]+/ig, "").trim();
-    if (name.length < 3 || name.length > 100) return;
+    const rawText = decodeHtml(rawName);
+    const name = rawText
+      .replace(/^(?:know more about|learn more about|view details for|discover|explore)\s+/i, "")
+      .replace(/\s+(?:price|mileage|images?|colou?rs?|specifications?|details)\b.*$/i, "")
+      .replace(/(?:৳|BDT|Tk\.?)\s*[0-9,]+/ig, "")
+      .replace(/\b[0-9]{2,4}(?:\.\d+)?\s*cc\b/ig, "")
+      .trim();
+    if (name.length < 3 || name.length > 80) return;
     if (/^(home|about us|contact|view details|learn more|our products|all products|motorcycles|scooters|shop|explore|read more)$/i.test(name)) return;
-    if (!/[0-9]{2,4}|livo|shine|pulsar|apache|raider|glamour|splendor|xtreme|ranger|demon|xrider|srk|fz[- ]|takyon|k19|kp ?165|kpr|kpt|kpv|300sr|250nk/i.test(name)) return;
+    if (!/[0-9]{2,4}|livo|shine|pulsar|apache|raider|glamour|splendor|xtreme|ranger|demon|xrider|srk|fz[- ]|takyon|k19|kp ?165|kpr|kpt|kpv|300sr|250nk|ninja|versys|vulcan|z[0-9]/i.test(name)) return;
+
     let itemUrl = pageUrl.toString();
     if (rawHref) {
       try {
@@ -191,12 +201,15 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
     const brand = inferBrand(sourceName, name);
     const itemKey = (brand ?? "") + "-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     if (!itemKey || found.has(itemKey)) return;
-    const localText = decoded + (productDetail ? " " + pageText : "");
-    const ccMatch = localText.match(/\b([1-9][0-9]{1,3})(?:\.\d+)?\s*cc\b/i);
-    const priceMatch = localText.match(/(?:৳|BDT|Tk\.?)\s*([0-9][0-9,]{3,})/i);
+
+    const ccMatch = productDetail
+      ? pageText.match(/(?:engine\s+)?(?:displacement|capacity)[^0-9]{0,35}([1-9][0-9]{1,3})(?:\.\d+)?/i)
+      : rawText.match(/\b([1-9][0-9]{1,3})(?:\.\d+)?\s*cc\b/i);
+    const priceMatch = rawText.match(/(?:৳|BDT|Tk\.?)\s*([0-9][0-9,]{3,})/i);
     const price = priceMatch ? Number(priceMatch[1].replace(/,/g, "")) : null;
-    const availability = /pre[\s-]?book/i.test(localText) ? "PreOrder" :
-      /in stock|available/i.test(localText) ? "InStock" : null;
+    const availability = /pre[\s-]?book/i.test(rawText) ? "PreOrder" :
+      /in stock|available/i.test(rawText) ? "InStock" : null;
+
     found.set(itemKey, {
       item_url: itemUrl,
       item_key: itemKey,
@@ -218,19 +231,27 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
     });
   };
 
-  const anchors = html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi);
-  for (const match of anchors) {
-    try {
-      const target = new URL(match[1], pageUrl);
-      if (target.hostname !== pageUrl.hostname) continue;
-      if (!/(motor|bike|motorcycle|product|model|vehicle|scooter|catalog|range)/i.test(target.pathname + " " + target.search)) continue;
-      add(match[2], match[1]);
-    } catch { /* ignore malformed links */ }
+  if (productDetail) {
+    const h1 = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+    const ogTitle = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i);
+    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    const mainTitle = h1?.[1] ?? ogTitle?.[1] ?? title?.[1];
+    if (mainTitle) add(mainTitle);
+  } else {
+    const anchors = html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi);
+    for (const match of anchors) {
+      try {
+        const target = new URL(match[1], pageUrl);
+        if (target.hostname !== pageUrl.hostname || target.pathname === pageUrl.pathname) continue;
+        if (!/(motor|bike|motorcycle|product|model|vehicle|scooter|catalog|range)/i.test(target.pathname + " " + target.search)) continue;
+        add(match[2], match[1]);
+      } catch { /* ignore malformed links */ }
+    }
+    if (found.size === 0) {
+      const headings = html.matchAll(/<h[2-4]\b[^>]*>([\s\S]*?)<\/h[2-4]>/gi);
+      for (const match of headings) add(match[1]);
+    }
   }
-  const headings = html.matchAll(/<h[1-4]\b[^>]*>([\s\S]*?)<\/h[1-4]>/gi);
-  for (const match of headings) add(match[1]);
-  const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  if (title) add(title[1]);
   return [...found.values()];
 }
 function cleanItem(item: Record<string, unknown>, pageUrl: URL) {
@@ -246,7 +267,7 @@ function cleanItem(item: Record<string, unknown>, pageUrl: URL) {
       itemUrl = parsed.toString();
     } catch { return null; }
   }
-  const modelKey = model.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const modelKey = ((brand ?? "") + "-" + model).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   if (!modelKey) return null;
   const ccText = JSON.stringify(item).match(/(?:^|[^0-9])([1-9][0-9]{1,3})\s*cc\b/i)?.[1];
   const cc = ccText ? Number(ccText) : null;
@@ -300,7 +321,8 @@ Deno.serve(async (req: Request) => {
   let sourcesChecked = 0, productsFound = 0, candidatesUpserted = 0, errors = 0;
   const { data: sources, error: sourceError } = await db.from("source_monitors")
     .select("id,source_name,source_type,feed_url,allowed_domain,last_etag,consecutive_failures")
-    .eq("is_enabled", true).eq("source_type", "distributor_page").limit(30);
+    .eq("is_enabled", true).eq("source_type", "distributor_page")
+    .order("last_checked_at", { ascending: true, nullsFirst: true }).limit(10);
   if (sourceError) {
     await db.from("pipeline_runs").update({ status: "failed", errors_count: 1, finished_at: new Date().toISOString() }).eq("id", run.id);
     return Response.json({ error: sourceError.message }, { status: 500 });
@@ -343,31 +365,33 @@ Deno.serve(async (req: Request) => {
       const body = await response.text();
       if (body.length > 2_000_000) throw new Error("Source page exceeded 2 MB limit");
 
-      const pages = [effectivePageUrl, ...collectCatalogLinks(body, effectivePageUrl)];
+      const pages = [effectivePageUrl, ...collectCatalogLinks(body, effectivePageUrl).slice(0, 3)];
       const visited = new Set<string>();
       for (const productPage of pages) {
         if (visited.has(productPage.toString())) continue;
         visited.add(productPage.toString());
         if (!robotsAllowsPath(effectiveRobotsText, productPage.pathname)) continue;
         let pageBody = body;
-        if (productPage.toString() !== pageUrl.toString()) {
+        let parsedProductPage = productPage;
+        if (productPage.toString() !== effectivePageUrl.toString()) {
           const linkedResponse = await boundedFetch(productPage.toString());
           if (!linkedResponse.ok) continue;
           const finalProductUrl = linkedResponse.url ? new URL(linkedResponse.url) : productPage;
           if (finalProductUrl.hostname !== effectivePageUrl.hostname || !robotsAllowsPath(effectiveRobotsText, finalProductUrl.pathname)) continue;
+          parsedProductPage = finalProductUrl;
           const linkedType = linkedResponse.headers.get("content-type") ?? "";
           if (!linkedType.includes("html")) continue;
           pageBody = await linkedResponse.text();
           if (pageBody.length > 2_000_000) continue;
         }
         const structuredProducts = parseJsonLd(pageBody);
-        const normalized = structuredProducts.map(product => cleanItem(product, productPage)).filter(item => item !== null);
-        const items = normalized.length ? normalized : extractFallbackProducts(pageBody, productPage, source.source_name);
+        const normalized = structuredProducts.map(product => cleanItem(product, parsedProductPage)).filter(item => item !== null);
+        const items = normalized.length ? normalized : extractFallbackProducts(pageBody, parsedProductPage, source.source_name);
         for (const item of items) {
           productsFound++;
           const { error } = await db.from("catalog_discovery_candidates").upsert({
             source_monitor_id: source.id, source_name: source.source_name,
-            source_url: productPage.toString(), ...item,
+            source_url: String(item.item_url ?? parsedProductPage.toString()), ...item,
             last_seen_at: new Date().toISOString(), updated_at: new Date().toISOString(),
           }, { onConflict: "source_url,item_key", ignoreDuplicates: false });
           if (error) throw error;
