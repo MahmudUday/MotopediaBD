@@ -228,7 +228,8 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
     const modelNameMatch = /\b(livo|shine|pulsar|apache|raider|glamour|splendor|xtreme|ranger|demon|xrider|srk|fz[- ]|takyon|k19|kpr|kpt|kpv|ninja|versys|vulcan|hunter|classic|meteor|tuscany|legend|avenger|gixxer|burgman|himalayan|sprint|primavera|tuono|bolt)\b/i.test(name);
     if (!modelCode && !modelNameMatch) return;
 
-    const yearMatch = title.modelYear ?? Number(pageUrl.pathname.match(/\b(20\d{2})\b/)?.[1] ?? 0) || null;
+    const yearFromPath = Number(pageUrl.pathname.match(/\b(20\d{2})\b/)?.[1] ?? 0) || null;
+    const yearMatch = title.modelYear ?? yearFromPath;
     const isGlobal = /(Global Official|Manufacturer Catalog)/i.test(sourceName);
     if (isGlobal && yearMatch && yearMatch < 2024) return;
 
