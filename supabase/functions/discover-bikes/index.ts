@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
-const URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const CRON_SECRET = Deno.env.get("PIPELINE_CRON_SECRET") ?? "";
 const ALLOWED = new Set([
@@ -8,6 +8,11 @@ const ALLOWED = new Set([
   "www.suzuki.com.bd", "www.royalenfield.com", "www.heromotocorp.com",
   "www.tvsabl.com", "bangladesh.globalbajaj.com", "www.acimotors-bd.com",
   "www.cfmotobd.com", "cfmotobd.com", "waltonbd.com",
+  "runnerautomobiles.com", "www.runnerautomobiles.com",
+  "raselindustry.com", "www.raselindustry.com",
+  "speedoz.com.bd", "www.speedoz.com.bd",
+  "tarobangla.com", "www.tarobangla.com",
+  "www.karnaphuli.com", "karnaphuli.com",
 ]);
 
 type Monitor = {
@@ -36,6 +41,39 @@ async function boundedFetch(url: string, headers: Record<string,string> = {}): P
   } finally {
     clearTimeout(timer);
   }
+}
+
+
+function collectCatalogLinks(html: string, base: URL): URL[] {
+  const found = new Map<string, URL>();
+  const anchors = html.matchAll(/<a\\b[^>]*href=[\\"']([^\\"']+)[\\"'][^>]*>/gi);
+  for (const match of anchors) {
+    try {
+      const u = new URL(match[1], base);
+      if (u.protocol !== "https:" || u.hostname !== base.hostname) continue;
+      if (!/(motor|bike|motorcycle|product|model|vehicle|scooter|catalog|range)/i.test(u.pathname)) continue;
+      if (/\\.(pdf|jpg|jpeg|png|webp|svg|zip)$/i.test(u.pathname)) continue;
+      u.hash = "";
+      found.set(u.toString(), u);
+    } catch { /* ignore malformed links */ }
+  }
+  return [...found.values()].slice(0, 15);
+}
+
+function robotsAllowsPath(robotsText: string, path: string): boolean {
+  let active = false;
+  const rules: string[] = [];
+  for (const raw of robotsText.split(/\\r?\\n/)) {
+    const line = raw.split("#")[0].trim();
+    if (!line) continue;
+    const i = line.indexOf(":");
+    if (i < 0) continue;
+    const key = line.slice(0, i).trim().toLowerCase();
+    const value = line.slice(i + 1).trim();
+    if (key === "user-agent") active = value === "*" || /motopediabd/i.test(value);
+    if (active && key === "disallow" && value) rules.push(value);
+  }
+  return !rules.some(rule => path.startsWith(rule));
 }
 
 function collectProducts(value: unknown, out: Record<string, unknown>[] = []): Record<string, unknown>[] {
@@ -137,9 +175,9 @@ Deno.serve(async (req: Request) => {
   if (!(SERVICE_KEY && auth === `Bearer ${SERVICE_KEY}`) && !(CRON_SECRET && cron === CRON_SECRET)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
-  if (!URL || !SERVICE_KEY) return Response.json({ error: "Missing Supabase environment" }, { status: 500 });
+  if (!SUPABASE_URL || !SERVICE_KEY) return Response.json({ error: "Missing Supabase environment" }, { status: 500 });
 
-  const db = createClient(URL, SERVICE_KEY);
+  const db = createClient(SUPABASE_URL, SERVICE_KEY);
   const { data: run, error: runError } = await db.from("pipeline_runs")
     .insert({ job_name: "discover-bikes", status: "running" }).select("id").single();
   if (runError || !run) return Response.json({ error: "Could not start pipeline", detail: runError?.message }, { status: 500 });
@@ -180,18 +218,35 @@ Deno.serve(async (req: Request) => {
       if (!contentType.includes("html") && !contentType.includes("xml")) throw new Error("Unsupported source content type");
       const body = await response.text();
       if (body.length > 2_000_000) throw new Error("Source page exceeded 2 MB limit");
-      const products = parseJsonLd(body);
-      for (const product of products) {
-        const item = cleanItem(product, pageUrl);
-        if (!item) continue;
-        productsFound++;
-        const { error } = await db.from("catalog_discovery_candidates").upsert({
-          source_monitor_id: source.id, source_name: source.source_name,
-          source_url: pageUrl.toString(), ...item,
-          last_seen_at: new Date().toISOString(), updated_at: new Date().toISOString(),
-        }, { onConflict: "source_url,item_key", ignoreDuplicates: false });
-        if (error) throw error;
-        candidatesUpserted++;
+      const robotsText = robots.ok ? await robots.clone().text() : "";
+      const pages = [pageUrl, ...collectCatalogLinks(body, pageUrl)];
+      const visited = new Set<string>();
+      for (const productPage of pages) {
+        if (visited.has(productPage.toString())) continue;
+        visited.add(productPage.toString());
+        if (!robotsAllowsPath(robotsText, productPage.pathname)) continue;
+        let pageBody = body;
+        if (productPage.toString() !== pageUrl.toString()) {
+          const linkedResponse = await boundedFetch(productPage.toString());
+          if (!linkedResponse.ok) continue;
+          const linkedType = linkedResponse.headers.get("content-type") ?? "";
+          if (!linkedType.includes("html")) continue;
+          pageBody = await linkedResponse.text();
+          if (pageBody.length > 2_000_000) continue;
+        }
+        const products = parseJsonLd(pageBody);
+        for (const product of products) {
+          const item = cleanItem(product, productPage);
+          if (!item) continue;
+          productsFound++;
+          const { error } = await db.from("catalog_discovery_candidates").upsert({
+            source_monitor_id: source.id, source_name: source.source_name,
+            source_url: productPage.toString(), ...item,
+            last_seen_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+          }, { onConflict: "source_url,item_key", ignoreDuplicates: false });
+          if (error) throw error;
+          candidatesUpserted++;
+        }
       }
       await db.from("source_monitors").update({
         last_etag: response.headers.get("etag") ?? source.last_etag,
