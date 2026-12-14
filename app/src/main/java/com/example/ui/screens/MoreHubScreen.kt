@@ -72,13 +72,6 @@ import com.example.data.local.UserSettings
 import com.example.data.remote.SupabaseClientFactory
 import com.example.data.repository.SyncResult
 import com.example.ui.i18n.AppStrings
-import com.example.ui.theme.MaterialTheme.colorScheme.background
-import com.example.ui.theme.MaterialTheme.colorScheme.outline
-import com.example.ui.theme.MaterialTheme.colorScheme.surface
-import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
-import com.example.ui.theme.MaterialTheme.colorScheme.primary
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 import com.example.ui.theme.VerifiedEmerald
 import com.example.ui.viewmodel.SyncUiState
 import com.example.update.AppUpdateInfo
