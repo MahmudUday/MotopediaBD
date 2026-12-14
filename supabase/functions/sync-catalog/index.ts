@@ -47,28 +47,41 @@ function validateSafeSourceUrl(rawUrl: string, expectedDomain: string): URL {
   return parsed;
 }
 
-async function fetchWithRetry(url: string, etag: string | null, retries = 3): Promise<Response> {
+type SourceFetchResult = {
+  status: number;
+  ok: boolean;
+  headers: Headers;
+  body: string;
+};
+
+// Bound both response-header and response-body time. A single slow publisher must not
+// consume the Edge Function's execution window and prevent the remaining sources syncing.
+async function fetchWithRetry(url: string, etag: string | null, retries = 2): Promise<SourceFetchResult> {
   let attempt = 0;
   let lastError: unknown;
   while (attempt < retries) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 7000);
     try {
       const headers: Record<string, string> = {
         "User-Agent": "MotopediaBD-CloudSync/1.0 (+https://github.com/motopedia-bd)",
       };
       if (etag) headers["If-None-Match"] = etag;
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 12000);
       const response = await fetch(url, { headers, signal: controller.signal });
-      clearTimeout(timeout);
+      const body = response.status === 304 ? "" : await response.text();
       if (response.status === 304 || response.ok) {
-        return response;
+        return { status: response.status, ok: response.ok, headers: response.headers, body };
       }
       lastError = new Error(`HTTP ${response.status} from ${url}`);
     } catch (err) {
       lastError = err;
+    } finally {
+      clearTimeout(timeout);
     }
     attempt++;
-    await new Promise((res) => setTimeout(res, 500 * Math.pow(2, attempt)));
+    if (attempt < retries) {
+      await new Promise((res) => setTimeout(res, 400 * Math.pow(2, attempt)));
+    }
   }
   throw lastError;
 }
@@ -209,7 +222,7 @@ Deno.serve(async (req) => {
         const resp = await fetchWithRetry(safeUrl.toString(), source.last_etag);
 
         if (resp.status !== 304) {
-          const body = await resp.text();
+          const body = resp.body;
           const detectedPrices = extractBdtPricesFromHtml(body);
           modelsChecked += detectedPrices.length > 0 ? 1 : 0;
 
@@ -270,7 +283,7 @@ Deno.serve(async (req) => {
           run_id: runId,
           source_name: source.source_name,
           error_message: sourceErr instanceof Error ? sourceErr.message : String(sourceErr),
-          retry_count: 3,
+          retry_count: 2,
         });
         await supabase
           .from("source_monitors")
@@ -301,7 +314,7 @@ Deno.serve(async (req) => {
           if (!pagePath || pagePath === "/bike-price-in-bd" || pagePath === "/products") return;
           const page = await fetchWithRetry(safeUrl.toString(), null, 1);
           if (!page.ok) return;
-          const extracted = extractPublishedSpecs(await page.text());
+          const extracted = extractPublishedSpecs(page.body);
           const patch: Record<string, unknown> = {};
           for (const field of ["max_power", "max_torque", "claimed_mileage_kmpl", "top_speed_kmph", "cooling_system", "fuel_system", "transmission", "clutch_type", "abs_type", "braking_front", "braking_rear", "front_suspension", "rear_suspension", "front_tire", "rear_tire", "lighting", "instrument_cluster"]) {
             if (!variant[field] && extracted[field]) patch[field] = extracted[field];
