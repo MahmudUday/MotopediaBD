@@ -283,11 +283,11 @@ function cleanItem(item: Record<string, unknown>, pageUrl: URL) {
       itemUrl = parsed.toString();
     } catch { return null; }
   }
-  const modelKey = ((brand ?? "") + "-" + model).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const modelKey = ((brand ?? "") + "-" + model + (variant ? "-" + variant : "")).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   if (!modelKey) return null;
   const ccText = JSON.stringify(item).match(/(?:^|[^0-9])([1-9][0-9]{1,3})\s*cc\b/i)?.[1];
   const cc = ccText ? Number(ccText) : null;
-  const variant = textValue(item.vehicleConfiguration) ?? textValue(item.description);
+  const variant = textValue(item.vehicleConfiguration);
   const category = textValue(item.category);
   const price = priceValue(item.offers);
   const availabilityRaw = Array.isArray(item.offers) ? item.offers[0] : item.offers;
@@ -320,6 +320,36 @@ function cleanItem(item: Record<string, unknown>, pageUrl: URL) {
   };
 }
 
+
+function normalizeCatalogName(value: string, brandName?: string | null): string {
+  let normalized = value.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const brand = (brandName ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  if (brand && normalized.startsWith(brand)) normalized = normalized.slice(brand.length);
+  return normalized;
+}
+
+function findExistingModel(
+  brandName: string | null,
+  modelName: string,
+  models: Array<{ id: string; name: string; cc: number | null; brand_name: string | null }>,
+) {
+  if (!brandName) return null;
+  const brandKey = brandName.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const candidateKey = normalizeCatalogName(modelName, brandName);
+  if (candidateKey.length < 4) return null;
+  return models.find(existing => {
+    const existingBrand = (existing.brand_name ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+    if (existingBrand !== brandKey) return false;
+    const existingKey = normalizeCatalogName(existing.name, brandName);
+    if (existingKey === candidateKey) return true;
+    const shorter = Math.min(existingKey.length, candidateKey.length);
+    const difference = Math.abs(existingKey.length - candidateKey.length);
+    return shorter >= 4 && difference <= 10 &&
+      (existingKey.endsWith(candidateKey) || candidateKey.endsWith(existingKey) ||
+       existingKey.startsWith(candidateKey) || candidateKey.startsWith(existingKey));
+  }) ?? null;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405 });
   const auth = req.headers.get("Authorization") ?? "";
@@ -336,6 +366,26 @@ Deno.serve(async (req: Request) => {
     .gte("started_at", activeSince).limit(1).maybeSingle();
   if (activeRunError) return Response.json({ status: "failed", error: activeRunError.message }, { status: 500 });
   if (activeRun) return Response.json({ status: "skipped", reason: "A discovery run is already active", active_run_id: activeRun.id });
+
+  const [brandsResult, modelsResult, variantsResult] = await Promise.all([
+    db.from("brands").select("id,name"),
+    db.from("models").select("id,brand_id,name,cc"),
+    db.from("model_variants").select("model_id,variant_name,displacement_cc,price_bdt"),
+  ]);
+  if (brandsResult.error || modelsResult.error || variantsResult.error) {
+    return Response.json({ status: "failed", error: "Could not load existing catalog for duplicate detection" }, { status: 500 });
+  }
+  const brandNames = new Map((brandsResult.data ?? []).map((brand: any) => [brand.id, brand.name]));
+  const existingModels = (modelsResult.data ?? []).map((model: any) => ({
+    id: model.id, name: model.name, cc: model.cc,
+    brand_name: brandNames.get(model.brand_id) ?? null,
+  }));
+  const variantsByModel = new Map<string, Array<{variant_name:string|null;displacement_cc:number|null;price_bdt:number|null}>>();
+  for (const variant of (variantsResult.data ?? []) as any[]) {
+    const list = variantsByModel.get(variant.model_id) ?? [];
+    list.push({ variant_name: variant.variant_name, displacement_cc: variant.displacement_cc, price_bdt: variant.price_bdt });
+    variantsByModel.set(variant.model_id, list);
+  }
 
   const { data: run, error: runError } = await db.from("pipeline_runs")
     .insert({ job_name: "discover-bikes", status: "running" }).select("id").single();
@@ -414,9 +464,42 @@ Deno.serve(async (req: Request) => {
         const items = normalized.length ? normalized : extractFallbackProducts(pageBody, parsedProductPage, source.source_name);
         for (const item of items) {
           productsFound++;
+          const brandName = typeof item.brand_name === "string" ? item.brand_name : null;
+          const modelName = String(item.model_name ?? "");
+          const existing = findExistingModel(brandName, modelName, existingModels);
+          let candidateKind = "new_model";
+          if (existing) {
+            const knownVariants = variantsByModel.get(existing.id) ?? [];
+            const candidateVariant = typeof item.variant_name === "string" ? item.variant_name : null;
+            const variantKey = candidateVariant ? normalizeCatalogName(candidateVariant) : "";
+            const hasNewVariant = !!variantKey && !knownVariants.some(v =>
+              normalizeCatalogName(v.variant_name ?? "") === variantKey
+            );
+            const candidateCc = typeof item.displacement_cc === "number" ? item.displacement_cc : null;
+            const candidatePrice = typeof item.price_bdt === "number" ? item.price_bdt : null;
+            const ccKnown = candidateCc !== null && (
+              existing.cc === candidateCc || knownVariants.some(v => v.displacement_cc === candidateCc)
+            );
+            const priceKnown = candidatePrice !== null && knownVariants.some(v => v.price_bdt === candidatePrice);
+            const ccChanged = candidateCc !== null && !ccKnown;
+            const priceChanged = candidatePrice !== null && !priceKnown;
+            if (!hasNewVariant && !ccChanged && !priceChanged) continue;
+            candidateKind = hasNewVariant ? "new_variant" : priceChanged ? "price_update" : "spec_update";
+          }
+          const structured = item.structured_data && typeof item.structured_data === "object"
+            ? item.structured_data as Record<string, unknown> : {};
+          const candidate = {
+            ...item,
+            structured_data: {
+              ...structured,
+              candidate_kind: candidateKind,
+              existing_model_id: existing?.id ?? null,
+              existing_model_name: existing?.name ?? null,
+            },
+          };
           const { error } = await db.from("catalog_discovery_candidates").upsert({
             source_monitor_id: source.id, source_name: source.source_name,
-            source_url: String(item.item_url ?? parsedProductPage.toString()), ...item,
+            source_url: String(item.item_url ?? parsedProductPage.toString()), ...candidate,
             last_seen_at: new Date().toISOString(), updated_at: new Date().toISOString(),
           }, { onConflict: "source_url,item_key", ignoreDuplicates: false });
           if (error) throw error;
