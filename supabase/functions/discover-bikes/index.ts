@@ -173,12 +173,14 @@ function cleanProductTitle(raw: string) {
   const sourceText = decodeHtml(raw);
   const yearMatch = sourceText.match(/\b(20\d{2})\b/);
   const modelYear = yearMatch ? Number(yearMatch[1]) : null;
-  const variantPattern = /\b(?:FI|EFI|ABS|4V|2V|Carburetor|Carb|Race|Racing|Disc|CBS|Single|Twin|Dual|Standard|Deluxe|V[0-9])\b/gi;
+  const variantPattern = /\b(?:FI|EFI|ABS|4V|2V|Carburetor|Carb|Race|Racing|Disc|CBS|Single|Twin|Standard|V[0-9])\b|\bClassic\s+Matt\b|\bMonotone\b/gi;
   const variants = [...new Set(sourceText.match(variantPattern) ?? [])];
   const modelName = sourceText
     .replace(/^(?:sale|new|latest)\s*[!:-]?\s*/i, "")
     .replace(/\s+\d{4}\/\d{1,2}$/i, "")
     .replace(/\s+20\d{2}-\d{2}-\d{2}$/i, "")
+    .replace(/\s+start\s+from\b.*$/i, "")
+    .replace(/\s+(?:explore|view details|know more)\b.*$/i, "")
     .replace(/\s+\.\d{2}(?:\s*[–—-]\s*\.\d{2})?/g, "")
     .replace(/\s+(?:original|genuine)$/i, "")
     .replace(/(?:৳|BDT|Tk\.?)\s*[0-9,]+/ig, "")
@@ -214,6 +216,19 @@ function inferBrand(sourceName: string, modelName: string): string | null {
   return null;
 }
 
+function canonicalBrand(rawBrand: string | null, sourceName: string, modelName: string): string | null {
+  const combined = ((rawBrand ?? "") + " " + sourceName + " " + modelName).toLowerCase();
+  const known: Array<[string,string]> = [
+    ["royal enfield","Royal Enfield"],["cfmoto","CFMoto"],["qjmotor","QJMOTOR"],
+    ["bajaj","Bajaj"],["honda","Honda"],["yamaha","Yamaha"],["suzuki","Suzuki"],
+    ["hero","Hero"],["kawasaki","Kawasaki"],["lifan","Lifan"],["runner","Runner"],
+    ["tvs","TVS"],["walton","Walton"],["taro","Taro"],["vespa","Vespa"],
+    ["aprilia","Aprilia"],["gpx","GPX"],
+  ];
+  for (const [needle, canonical] of known) if (combined.includes(needle)) return canonical;
+  return rawBrand ?? inferBrand(sourceName, modelName);
+}
+
 function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string) {
   const found = new Map<string, Record<string, unknown>>();
   const pageText = decodeHtml(html);
@@ -247,8 +262,8 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
     if (!itemKey || found.has(itemKey)) return;
 
     const ccMatch = productDetail
-      ? pageText.match(/(?:engine\s+)?(?:displacement|capacity)[^0-9]{0,35}([1-9][0-9]{1,3})(?:\.\d+)?/i)
-      : decodeHtml(rawName).match(/\b([1-9][0-9]{1,3})(?:\.\d+)?\s*cc\b/i);
+      ? pageText.match(/(?:engine|displacement|capacity)[^0-9]{0,35}([1-9][0-9]{1,3}(?:\.\d+)?)\s*cc/i)
+      : decodeHtml(rawName).match(/\b([1-9][0-9]{1,3}(?:\.\d+)?)\s*cc\b/i);
     const priceMatch = decodeHtml(rawName).match(/(?:৳|BDT|Tk\.?)\s*([0-9][0-9,]{3,})/i);
     const price = priceMatch ? Number(priceMatch[1].replace(/,/g, "")) : null;
     const availability = /pre[\s-]?book/i.test(rawName) ? "PreOrder" :
@@ -300,13 +315,13 @@ function extractFallbackProducts(html: string, pageUrl: URL, sourceName: string)
   }
   return [...found.values()];
 }
-function cleanItem(item: Record<string, unknown>, pageUrl: URL) {
+function cleanItem(item: Record<string, unknown>, pageUrl: URL, sourceName: string) {
   const rawModel = textValue(item.model) ?? textValue(item.name);
   if (!rawModel || rawModel.length < 3 || rawModel.length > 140) return null;
   const title = cleanProductTitle(rawModel);
   const model = title.modelName;
   if (model.length < 3) return null;
-  const brand = textValue(item.brand) ?? textValue(item.manufacturer);
+  const brand = canonicalBrand(textValue(item.brand) ?? textValue(item.manufacturer), sourceName, model);
   const variant = textValue(item.vehicleConfiguration) ?? title.variantName;
   const modelYearRaw = item.modelDate ?? item.productionDate ?? title.modelYear ?? null;
   const modelYear = typeof modelYearRaw === "number" ? modelYearRaw : Number(String(modelYearRaw ?? "").match(/20\d{2}/)?.[0] ?? 0) || null;
@@ -321,8 +336,18 @@ function cleanItem(item: Record<string, unknown>, pageUrl: URL) {
   }
   const modelKey = ((brand ?? "") + "-" + model + (variant ? "-" + variant : "")).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   if (!modelKey) return null;
-  const ccText = JSON.stringify(item).match(/(?:^|[^0-9])([1-9][0-9]{1,3})\s*cc\b/i)?.[1];
-  const cc = ccText ? Number(ccText) : null;
+  const engineRaw = item.engineDisplacement;
+  let engineCc: number | null = null;
+  if (typeof engineRaw === "number" && engineRaw >= 50 && engineRaw <= 2500) engineCc = Math.round(engineRaw);
+  else if (typeof engineRaw === "string") {
+    const engineMatch = engineRaw.match(/([1-9][0-9]{1,3}(?:\.\d+)?)\s*cc/i);
+    if (engineMatch) engineCc = Math.round(Number(engineMatch[1]));
+  } else if (engineRaw && typeof engineRaw === "object") {
+    const rawValue = (engineRaw as Record<string, unknown>).value;
+    if (typeof rawValue === "number" && rawValue >= 50 && rawValue <= 2500) engineCc = Math.round(rawValue);
+  }
+  const ccText = JSON.stringify(item).match(/\b([1-9][0-9]{1,3}(?:\.\d+)?)\s*cc\b/i)?.[1];
+  const cc = engineCc ?? (ccText ? Math.round(Number(ccText)) : null);
   const category = textValue(item.category);
   const price = priceValue(item.offers);
   const availabilityRaw = Array.isArray(item.offers) ? item.offers[0] : item.offers;
@@ -356,7 +381,7 @@ function cleanItem(item: Record<string, unknown>, pageUrl: URL) {
 }
 
 function normalizeCatalogName(value: string, brandName?: string | null): string {
-  const stripped = value.replace(/\b(?:FI|EFI|ABS|4V|2V|Carburetor|Carb|Race|Racing|Disc|CBS|Single|Twin|Dual|Standard|Deluxe|V[0-9])\b/gi, " ");
+  const stripped = value.replace(/\b(?:FI|EFI|ABS|4V|2V|Carburetor|Carb|Race|Racing|Disc|CBS|Single|Twin|Standard|V[0-9])\b|\bClassic\s+Matt\b|\bMonotone\b/gi, " ");
   let normalized = stripped.toLowerCase().replace(/[^a-z0-9]+/g, "");
   const brand = (brandName ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   if (brand && normalized.startsWith(brand)) normalized = normalized.slice(brand.length);
@@ -495,7 +520,7 @@ Deno.serve(async (req: Request) => {
           if (pageBody.length > 2_000_000) continue;
         }
         const structuredProducts = parseJsonLd(pageBody);
-        const normalized = structuredProducts.map(product => cleanItem(product, parsedProductPage)).filter(item => item !== null);
+        const normalized = structuredProducts.map(product => cleanItem(product, parsedProductPage, source.source_name)).filter(item => item !== null);
         const items = normalized.length ? normalized : extractFallbackProducts(pageBody, parsedProductPage, source.source_name);
         for (const item of items) {
           productsFound++;
@@ -518,7 +543,8 @@ Deno.serve(async (req: Request) => {
             const candidateCc = typeof item.displacement_cc === "number" ? item.displacement_cc : null;
             const candidatePrice = typeof item.price_bdt === "number" ? item.price_bdt : null;
             const ccKnown = candidateCc !== null && (
-              existing.cc === candidateCc || knownVariants.some(v => v.displacement_cc === candidateCc)
+              (existing.cc !== null && Math.abs(existing.cc - candidateCc) <= 1) ||
+              knownVariants.some(v => v.displacement_cc !== null && Math.abs(v.displacement_cc - candidateCc) <= 1)
             );
             const priceKnown = candidatePrice !== null && knownVariants.some(v => v.price_bdt === candidatePrice);
             const ccChanged = candidateCc !== null && !ccKnown;
