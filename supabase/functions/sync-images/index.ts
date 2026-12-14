@@ -52,11 +52,15 @@ function modelSearchParts(name: string) {
   return { brands, core, markers: filtered.filter((token) => token.length > 1 && ["xtec", "ng04", "gear", "refresh", "comfort", "dual", "hybrid", "ubs", "ep", "matt", "monotone", "re", "dx", "v2", "v3", "v4", "2v", "4v"].includes(token)) };
 }
 
-function matchesModel(searchable: string, modelName: string): boolean {
+function matchesModel(searchable: string, modelName: string, displacementCc?: number | null): boolean {
   const normalized = compact(searchable);
   const lower = searchable.toLowerCase();
   const { brands, core, markers } = modelSearchParts(modelName);
   if (!core.length || !core.every((token) => normalized.includes(compact(token)))) return false;
+  const numericMentions = (searchable.match(/\\b\\d{2,3}\\b/g) ?? []).map(Number)
+    .filter((value) => value >= 80 && value <= 1000);
+  if (displacementCc && numericMentions.length &&
+      !numericMentions.some((value) => Math.abs(value - displacementCc) <= Math.max(5, displacementCc * 0.12))) return false;
   if (!markers.every((marker) => normalized.includes(compact(marker)))) return false;
   if (NON_BIKE_IMAGE_TERMS.some((term) => lower.includes(term))) return false;
   if ([...UNRELATED_MODEL_TERMS].some((term) =>
@@ -66,7 +70,7 @@ function matchesModel(searchable: string, modelName: string): boolean {
   return true;
 }
 
-async function discoverCommonsImage(model: { id: string; name: string }) {
+async function discoverCommonsImage(model: { id: string; name: string; cc?: number | null }) {
   const { brands, core } = modelSearchParts(model.name);
   if (!core.length) return null;
   const query = [...brands, ...core, "motorcycle"].join(" ");
@@ -102,7 +106,7 @@ async function discoverCommonsImage(model: { id: string; name: string }) {
     const title = String(page.title ?? "").replace(/^File:/i, "");
     const metadata = info.extmetadata ?? {};
     const searchable = `${title} ${plain(metadata.ImageDescription?.value)} ${plain(metadata.ObjectName?.value)}`;
-    if (!matchesModel(searchable, model.name)) return [];
+    if (!matchesModel(searchable, model.name, model.cc)) return [];
     const license = plain(metadata.LicenseShortName?.value);
     const licenseUrl = plain(metadata.LicenseUrl?.value);
     const imageUrl = String(info.thumburl ?? info.url ?? "");
@@ -176,7 +180,7 @@ async function discoverOpenverseImage(model: { id: string; name: string }) {
       seen.add(landingUrl);
       const title = String(item.title ?? "");
       const tags = Array.isArray(item.tags) ? item.tags.map((tag: any) => String(tag.name ?? "")).join(" ") : "";
-      if (!matchesModel(`${title} ${tags}`, model.name)) continue;
+      if (!matchesModel(`${title} ${tags}`, model.name, model.cc)) continue;
       const licenseCode = String(item.license ?? "").toLowerCase();
       if (!Object.hasOwn(licenseNames, licenseCode)) continue;
       const license = licenseCode === "by"
@@ -237,7 +241,7 @@ Deno.serve(async (req) => {
   if (runError || !run) return Response.json({ error: "Could not start image pipeline" }, { status: 500 });
 
   let checked = 0, discovered = 0, uploaded = 0, skipped = 0, errors = 0;
-  const { data: models, error: modelsError } = await db.from("models").select("id,name").order("name").limit(250);
+  const { data: models, error: modelsError } = await db.from("models").select("id,name,cc").order("name").limit(250);
   const { data: imageRows, error: imagesError } = await db.from("model_images")
     .select("id,model_id,image_url,original_image_url").limit(500);
   if (modelsError || imagesError) {
@@ -258,8 +262,8 @@ Deno.serve(async (req) => {
     const existing = rowsByModel.get(model.id) ?? [];
     if (existing.some((row) => !!row.image_url)) continue;
     try {
-      const candidate = await discoverCommonsImage({ id: model.id, name: model.name }) ??
-        await discoverOpenverseImage({ id: model.id, name: model.name });
+      const candidate = await discoverCommonsImage({ id: model.id, name: model.name, cc: model.cc }) ??
+        await discoverOpenverseImage({ id: model.id, name: model.name, cc: model.cc });
       if (!candidate) { skipped++; continue; }
       const payload = {
         model_id: model.id,
