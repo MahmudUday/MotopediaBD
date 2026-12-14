@@ -1,14 +1,10 @@
 name: Daily Cloud Sync & Backup
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Deploy Supabase Migrations, Functions & Seed"]
+    types: [completed]
     branches: [main]
-    paths:
-      - "supabase/functions/sync-images/index.ts"
-      - "supabase/functions/sync-catalog/index.ts"
-      - "supabase/functions/discover-bikes/index.ts"
-      - "supabase/migrations/**"
-      - ".github/workflows/daily-cloud-sync.yml"
   schedule:
     - cron: "0 2 * * *" # 08:00 AM Bangladesh Standard Time (UTC+6)
   workflow_dispatch:
@@ -19,6 +15,7 @@ concurrency:
 
 jobs:
   cloud-sync:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
