@@ -21,6 +21,13 @@ const ALLOWED_DOMAINS = new Set([
   "www.heromotocorp.com",
   "www.royalenfield.com",
   "www.bajajauto.com",
+  "runnerautomobiles.com",
+  "motorcycles.runnerautomobiles.com",
+  "vespa.runnerautomobiles.com",
+  "aprilia.runnerautomobiles.com",
+  "raselindustry.com",
+  "www.tarobangla.com",
+  "bangladesh.tvsmotor.com",
   "www.cfmotobd.com",
   "cfmotobd.com",
   "waltonbd.com",
@@ -216,7 +223,10 @@ Deno.serve(async (req) => {
       .select("*")
       .eq("is_enabled", true);
 
-    for (const source of (sources ?? []) as SourceMonitor[]) {
+    const priceSources = (sources ?? []).filter((source: SourceMonitor) =>
+      !/(Global Official|Manufacturer Catalog)/i.test(source.source_name)
+    );
+    for (const source of priceSources as SourceMonitor[]) {
       try {
         const safeUrl = validateSafeSourceUrl(source.feed_url, source.allowed_domain);
         const resp = await fetchWithRetry(safeUrl.toString(), source.last_etag);
