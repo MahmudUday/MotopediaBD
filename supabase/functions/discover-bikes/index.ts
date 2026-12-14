@@ -177,7 +177,7 @@ function cleanProductTitle(raw: string) {
   const sourceText = decodeHtml(raw);
   const yearMatch = sourceText.match(/\b(20\d{2})\b/);
   const modelYear = yearMatch ? Number(yearMatch[1]) : null;
-  const variantPattern = /\b(?:Single\s+Seat|Twin\s+Disc|Single\s+Disc|Dual\s+Channel|Single\s+Channel)\b|\b(?:FI|EFI|ABS|4V|2V|Carburetor|Carb|Race|Racing|Disc|CBS|Single|Twin|Standard|V[0-9]|SD|TD|DC|SC|Seat)\b|\bClassic\s+Matt\b|\bMonotone\b/gi;
+  const variantPattern = /\b(?:Xtec\s+2\.0|Single\s+Seat|Twin\s+Disc|Single\s+Disc|Dual\s+Channel|Single\s+Channel)\b|\b(?:FI|EFI|ABS|4V|2V|Carburetor|Carb|Race|Racing|Disc|CBS|Single|Twin|Standard|V[0-9]|SD|TD|DC|SC|Seat|Sports|SE|Xtec)\b|\bClassic\s+Matt\b|\bMonotone\b/gi;
   const variants = [...new Set(sourceText.match(variantPattern) ?? [])];
   const modelName = sourceText
     .replace(/^(?:sale|new|latest|updated)\s*[!:-]?\s*/i, "")
@@ -396,7 +396,7 @@ function cleanItem(item: Record<string, unknown>, pageUrl: URL, sourceName: stri
 }
 
 function normalizeCatalogName(value: string, brandName?: string | null): string {
-  const stripped = value.replace(/\b(?:Single\s+Seat|Twin\s+Disc|Single\s+Disc|Dual\s+Channel|Single\s+Channel)\b|\b(?:FI|EFI|ABS|4V|2V|Carburetor|Carb|Race|Racing|Disc|CBS|Single|Twin|Standard|V[0-9]|SD|TD|DC|SC|Seat)\b|\bClassic\s+Matt\b|\bMonotone\b/gi, " ");
+  const stripped = value.replace(/\b(?:Xtec\s+2\.0|Single\s+Seat|Twin\s+Disc|Single\s+Disc|Dual\s+Channel|Single\s+Channel)\b|\b(?:FI|EFI|ABS|4V|2V|Carburetor|Carb|Race|Racing|Disc|CBS|Single|Twin|Standard|V[0-9]|SD|TD|DC|SC|Seat|Sports|SE|Xtec)\b|\bClassic\s+Matt\b|\bMonotone\b/gi, " ").replace(/\bplus\b/gi, " ");
   let normalized = stripped.toLowerCase().replace(/[^a-z0-9]+/g, "");
   const brand = (brandName ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   if (brand && normalized.startsWith(brand)) normalized = normalized.slice(brand.length);
@@ -424,6 +424,7 @@ function normalizeVariantName(value: string): string {
     .replace(/\bTD\b/gi, "Twin Disc")
     .replace(/\bDC\b/gi, "Dual Channel")
     .replace(/\bSC\b/gi, "Single Channel")
+    .replace(/\bSeat\s+Single\b/gi, "Single Seat")
     .toLowerCase().replace(/[^a-z0-9]+/g, "");
 }
 
