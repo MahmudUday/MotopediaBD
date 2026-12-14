@@ -80,15 +80,15 @@ import com.example.ui.i18n.AppStrings
 import com.example.ui.i18n.formatBdt
 import com.example.ui.i18n.formatSimpleNumber
 import com.example.ui.i18n.localizedStatus
-import com.example.ui.theme.AmoledBlack
-import com.example.ui.theme.GraphiteBorder
-import com.example.ui.theme.GraphiteCard
-import com.example.ui.theme.GraphiteElevated
-import com.example.ui.theme.IceAccent
-import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SilverMuted
-import com.example.ui.theme.SilverPrimary
-import com.example.ui.theme.SilverSecondary
+import com.example.ui.theme.MaterialTheme.colorScheme.background
+import com.example.ui.theme.MaterialTheme.colorScheme.outline
+import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.primary
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 import com.example.ui.theme.UpcomingAmber
 import com.example.ui.theme.VerifiedEmerald
 import kotlinx.coroutines.launch
@@ -121,10 +121,10 @@ fun ModelDetailScreen(
 
   if (bike == null) {
     Box(
-      modifier = Modifier.fillMaxSize().background(AmoledBlack),
+      modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
       contentAlignment = Alignment.Center,
     ) {
-      CircularProgressIndicator(color = IceAccent)
+      CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
     }
     return
   }
@@ -146,14 +146,14 @@ fun ModelDetailScreen(
       .ifEmpty { priceHistory }
 
   Scaffold(
-    containerColor = AmoledBlack,
+    containerColor = MaterialTheme.colorScheme.background,
     topBar = {
       TopAppBar(
         title = {
           Text(
             text = modelName,
             style = MaterialTheme.typography.titleLarge,
-            color = PureWhite,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
           )
         },
@@ -162,7 +162,7 @@ fun ModelDetailScreen(
             Icon(
               imageVector = Icons.AutoMirrored.Filled.ArrowBack,
               contentDescription = "Back",
-              tint = PureWhite,
+              tint = MaterialTheme.colorScheme.onSurface,
             )
           }
         },
@@ -171,18 +171,18 @@ fun ModelDetailScreen(
             Icon(
               imageVector = Icons.AutoMirrored.Filled.CompareArrows,
               contentDescription = strings.addToCompare,
-              tint = if (isInCompare) IceAccent else SilverSecondary,
+              tint = if (isInCompare) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
           IconButton(onClick = onToggleFavorite, modifier = Modifier.testTag("detail_favorite_button")) {
             Icon(
               imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
               contentDescription = strings.favorites,
-              tint = if (isFavorite) androidx.compose.ui.graphics.Color(0xFFF87171) else SilverSecondary,
+              tint = if (isFavorite) androidx.compose.ui.graphics.Color(0xFFF87171) else MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = AmoledBlack),
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
       )
     },
   ) { innerPadding ->
@@ -204,7 +204,7 @@ fun ModelDetailScreen(
           Text(
             text = strings.neutralPlaceholderNote,
             style = MaterialTheme.typography.labelMedium,
-            color = SilverMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         } else {
           LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -220,20 +220,20 @@ fun ModelDetailScreen(
                   text = if (img.imageUrl.isNullOrBlank() && img.originalImageUrl.isNullOrBlank()) strings.neutralPlaceholderNote
                     else "${strings.imageSourceLabel}: ${img.creditName ?: img.sourceName}",
                   style = MaterialTheme.typography.labelMedium,
-                  color = SilverMuted,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (!img.contentLicense.isNullOrBlank()) {
                   Text(
                     text = "License: ${img.contentLicense}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = SilverMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
                 }
                 if (!img.sourceUrl.isNullOrBlank() && img.sourceUrl.startsWith("https://")) {
                   Text(
                     text = "Original source",
                     style = MaterialTheme.typography.labelSmall,
-                    color = IceAccent,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable { openSafeHttpsUrl(context, img.sourceUrl) }.padding(vertical = 2.dp),
                   )
                 }
@@ -241,7 +241,7 @@ fun ModelDetailScreen(
                   Text(
                     text = "Image reuse permission",
                     style = MaterialTheme.typography.labelSmall,
-                    color = IceAccent,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable { openSafeHttpsUrl(context, img.permissionUrl) }.padding(vertical = 2.dp),
                   )
                 }
@@ -262,7 +262,7 @@ fun ModelDetailScreen(
             Text(
               text = "$brandName • ${bike.model.category}",
               style = MaterialTheme.typography.labelLarge,
-              color = SilverSecondary,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             StatusBadge(status = selectedVariant?.availabilityStatus ?: bike.model.availabilityStatus, strings = strings)
           }
@@ -270,26 +270,26 @@ fun ModelDetailScreen(
           Text(
             text = modelName,
             style = MaterialTheme.typography.displaySmall,
-            color = PureWhite,
+            color = MaterialTheme.colorScheme.onSurface,
           )
 
           Text(
             text = formatBdt(selectedVariant?.priceBdt, language),
             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-            color = if (selectedVariant?.priceBdt != null) IceAccent else SilverMuted,
+            color = if (selectedVariant?.priceBdt != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("detail_variant_price"),
           )
 
           Text(
             text = summary,
             style = MaterialTheme.typography.bodyLarge,
-            color = SilverPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
           )
 
           if (bike.model.availabilityStatus == "grey_market") {
             Surface(
               shape = RoundedCornerShape(12.dp),
-              color = GraphiteElevated,
+              color = MaterialTheme.colorScheme.surfaceVariant,
               border = BorderStroke(1.dp, UpcomingAmber.copy(alpha = 0.4f)),
             ) {
               Row(
@@ -318,15 +318,15 @@ fun ModelDetailScreen(
         item {
           Card(
             shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-            border = BorderStroke(1.dp, GraphiteBorder),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
           
             elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
               Text(
                 text = strings.variantsTitle,
                 style = MaterialTheme.typography.titleMedium,
-                color = PureWhite,
+                color = MaterialTheme.colorScheme.onSurface,
               )
               FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -345,10 +345,10 @@ fun ModelDetailScreen(
                     modifier = Modifier.testTag("variant_chip_${variant.id}"),
                     colors =
                       FilterChipDefaults.filterChipColors(
-                        containerColor = GraphiteElevated,
-                        labelColor = SilverPrimary,
-                        selectedContainerColor = PureWhite,
-                        selectedLabelColor = AmoledBlack,
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        labelColor = MaterialTheme.colorScheme.onSurface,
+                        selectedContainerColor = MaterialTheme.colorScheme.onSurface,
+                        selectedLabelColor = MaterialTheme.colorScheme.background,
                       ),
                   )
                 }
@@ -363,15 +363,15 @@ fun ModelDetailScreen(
         item {
           Card(
             shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-            border = BorderStroke(1.dp, GraphiteBorder),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
           
             elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
             Column(modifier = Modifier.padding(16.dp)) {
               Text(
                 text = strings.specifications,
                 style = MaterialTheme.typography.titleLarge,
-                color = PureWhite,
+                color = MaterialTheme.colorScheme.onSurface,
               )
               Spacer(modifier = Modifier.height(8.dp))
 
@@ -461,22 +461,22 @@ fun ModelDetailScreen(
           val missingCount = specValues.count { it.isNullOrBlank() }
           Card(
             shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-            border = BorderStroke(1.dp, GraphiteBorder),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
           
             elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
               Text(
                 text = if (language == AppLanguage.BN) "তথ্যের উৎস ও যাচাই" else "DATA SOURCES & COVERAGE",
                 style = MaterialTheme.typography.titleMedium,
-                color = PureWhite,
+                color = MaterialTheme.colorScheme.onSurface,
               )
               Text(
                 text = if (language == AppLanguage.BN)
                   "এই ভ্যারিয়েন্টে " + missingCount.toString() + "টি স্পেসিফিকেশন এখনো নির্ভরযোগ্য উৎসে পাওয়া যায়নি। ফাঁকা তথ্য অনুমান করে দেখানো হচ্ছে না।"
                 else "$missingCount specification fields are not currently available from a reliable source. Missing values are not guessed.",
                 style = MaterialTheme.typography.bodySmall,
-                color = SilverSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
               if (!selectedVariant.sourceUrl.isNullOrBlank()) {
                 OutlinedButton(
@@ -514,15 +514,15 @@ fun ModelDetailScreen(
       item {
         Card(
           shape = RoundedCornerShape(18.dp),
-          colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-          border = BorderStroke(1.dp, GraphiteBorder),
+          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         
           elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
           Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
               text = strings.priceHistory,
               style = MaterialTheme.typography.titleLarge,
-              color = PureWhite,
+              color = MaterialTheme.colorScheme.onSurface,
             )
             if (variantPriceHistory.isEmpty()) {
               Text(
@@ -531,7 +531,7 @@ fun ModelDetailScreen(
                     "এখনো একাধিক ঐতিহাসিক মূল্য পরিবর্তন রেকর্ড হয়নি।"
                   else "No prior historical price shifts recorded yet for this variant.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = SilverSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             } else {
               PriceHistoryChart(entries = variantPriceHistory, language = language)
@@ -544,8 +544,8 @@ fun ModelDetailScreen(
       item {
         Card(
           shape = RoundedCornerShape(18.dp),
-          colors = CardDefaults.cardColors(containerColor = GraphiteCard),
-          border = BorderStroke(1.dp, GraphiteBorder),
+          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         
           elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
           Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -554,14 +554,14 @@ fun ModelDetailScreen(
               Text(
                 text = strings.verificationSource,
                 style = MaterialTheme.typography.titleMedium,
-                color = PureWhite,
+                color = MaterialTheme.colorScheme.onSurface,
               )
             }
 
             Text(
               text = "${strings.verifiedDate}: ${(selectedVariant?.verifiedAt ?: bike.model.verifiedAt).take(10)}",
               style = MaterialTheme.typography.labelSmall,
-              color = SilverSecondary,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             val sourceUrl = selectedVariant?.sourceUrl ?: bike.model.officialSourceUrl
@@ -578,20 +578,20 @@ fun ModelDetailScreen(
                 Icon(
                   imageVector = Icons.AutoMirrored.Filled.OpenInNew,
                   contentDescription = "Open official source",
-                  tint = IceAccent,
+                  tint = MaterialTheme.colorScheme.primary,
                   modifier = Modifier.size(16.dp),
                 )
                 Text(
                   text = sourceUrl,
                   style = MaterialTheme.typography.labelMedium,
-                  color = IceAccent,
+                  color = MaterialTheme.colorScheme.primary,
                 )
               }
             } else {
               Text(
                 text = strings.unavailable,
                 style = MaterialTheme.typography.labelMedium,
-                color = SilverMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
 
@@ -602,11 +602,11 @@ fun ModelDetailScreen(
                   .fillMaxWidth()
                   .height(48.dp)
                   .testTag("report_correction_button"),
-              border = BorderStroke(1.dp, GraphiteBorder),
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
-              Icon(Icons.Filled.Flag, contentDescription = null, tint = SilverPrimary, modifier = Modifier.size(18.dp))
+              Icon(Icons.Filled.Flag, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
               Spacer(modifier = Modifier.width(8.dp))
-              Text(strings.reportCorrection, color = PureWhite)
+              Text(strings.reportCorrection, color = MaterialTheme.colorScheme.onSurface)
             }
           }
         }
@@ -634,8 +634,8 @@ fun ModelDetailScreen(
 
     ModalBottomSheet(
       onDismissRequest = { showCorrectionSheet = false },
-      containerColor = GraphiteCard,
-      contentColor = PureWhite,
+      containerColor = MaterialTheme.colorScheme.surfaceVariant,
+      contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
       Column(
         modifier =
@@ -645,14 +645,14 @@ fun ModelDetailScreen(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        Text(strings.reportCorrection, style = MaterialTheme.typography.titleLarge, color = PureWhite)
+        Text(strings.reportCorrection, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
         Text(
           text =
             if (language == AppLanguage.BN)
               "সংশোধিত তথ্য অনুমোদিত উৎসের সাথে স্বয়ংক্রিয় যাচাইয়ের পর প্রকাশিত হয়।"
             else "Corrections are rate-limited and cross-checked against official sources before publishing.",
           style = MaterialTheme.typography.bodyMedium,
-          color = SilverSecondary,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         FlowRow(
@@ -696,7 +696,7 @@ fun ModelDetailScreen(
           Text(
             text = feedbackMessage!!,
             style = MaterialTheme.typography.bodyMedium,
-            color = IceAccent,
+            color = MaterialTheme.colorScheme.primary,
           )
         }
 
@@ -730,7 +730,7 @@ fun ModelDetailScreen(
           },
           enabled = !submitting,
           modifier = Modifier.fillMaxWidth().height(48.dp).testTag("correction_submit_button"),
-          colors = ButtonDefaults.buttonColors(containerColor = PureWhite, contentColor = AmoledBlack),
+          colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = MaterialTheme.colorScheme.background),
         ) {
           Text(if (submitting) "Submitting..." else strings.submit)
         }
