@@ -532,8 +532,9 @@ Deno.serve(async (req: Request) => {
       }
       const contentType = response.headers.get("content-type") ?? "";
       if (!contentType.includes("html") && !contentType.includes("xml")) throw new Error("Unsupported source content type");
+      const maxPageBytes = effectivePageUrl.hostname === "www.kawasaki.com" ? 5_000_000 : 2_000_000;
       const body = await response.text();
-      if (body.length > 2_000_000) throw new Error("Source page exceeded 2 MB limit");
+      if (body.length > maxPageBytes) throw new Error(`Source page exceeded ${Math.round(maxPageBytes / 1_000_000)} MB limit`);
 
       const pages = [effectivePageUrl, ...collectCatalogLinks(body, effectivePageUrl).slice(0, 3)];
       const visited = new Set<string>();
@@ -552,7 +553,7 @@ Deno.serve(async (req: Request) => {
           const linkedType = linkedResponse.headers.get("content-type") ?? "";
           if (!linkedType.includes("html")) continue;
           pageBody = await linkedResponse.text();
-          if (pageBody.length > 2_000_000) continue;
+          if (pageBody.length > maxPageBytes) continue;
         }
         const structuredProducts = parseJsonLd(pageBody);
         const normalized = structuredProducts.map(product => cleanItem(product, parsedProductPage, source.source_name)).filter(item => item !== null);
