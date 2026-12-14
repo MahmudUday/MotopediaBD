@@ -142,8 +142,8 @@ async function discoverOpenverseImage(model: { id: string; name: string }) {
   const licenseNames: Record<string, string> = {
     cc0: "CC0 1.0",
     pdm: "Public Domain Mark 1.0",
-    by: `CC BY ${String((item as Record<string, any>).license_version ?? "4.0")}`,
-    "by-sa": `CC BY-SA ${String((item as Record<string, any>).license_version ?? "4.0")}`,
+    by: "CC BY",
+    "by-sa": "CC BY-SA",
   };
 
   const candidates = results.flatMap((item: Record<string, any>) => {
@@ -154,6 +154,7 @@ async function discoverOpenverseImage(model: { id: string; name: string }) {
     if (!searchable.includes(key)) return [];
     const licenseCode = String(item.license ?? "").toLowerCase();
     if (!Object.hasOwn(licenseNames, licenseCode)) return [];
+    const license = licenseCode === "by" ? `CC BY ${String(item.license_version ?? "4.0")}` : licenseCode === "by-sa" ? `CC BY-SA ${String(item.license_version ?? "4.0")}` : licenseNames[licenseCode];
     const licenseUrl = String(item.license_url ?? "");
     const landingUrl = String(item.foreign_landing_url ?? "");
     const imageUrl = String(item.url ?? "");
@@ -170,7 +171,7 @@ async function discoverOpenverseImage(model: { id: string; name: string }) {
       imageUrl,
       sourceUrl: landingUrl,
       sourceName: `Openverse (${String(item.provider ?? item.source ?? "openly licensed source")})`,
-      license: licenseNames[licenseCode],
+      license,
       licenseUrl,
       credit: String(item.creator ?? "Unknown creator"),
       width,
