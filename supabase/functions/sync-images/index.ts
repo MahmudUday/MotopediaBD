@@ -290,7 +290,7 @@ Deno.serve(async (req) => {
   const db = createClient(SUPABASE_URL, SERVICE_KEY);
   const { data: rejectedRows } = await db.from("model_images")
     .select("id,storage_path")
-    .eq("source_name", "Wikimedia Commons")
+    .in("source_name", ["Wikimedia Commons", "Wikimedia Commons (Wikidata depicts)"])
     .eq("verification_status", "disputed")
     .eq("reuse_allowed", false)
     .not("storage_path", "is", null)
