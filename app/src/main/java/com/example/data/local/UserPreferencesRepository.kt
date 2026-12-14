@@ -15,6 +15,14 @@ import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "motopedia_prefs")
 
+enum class AppThemeMode(val code: String) {
+  SYSTEM("system"), LIGHT("light"), DARK("dark");
+
+  companion object {
+    fun fromCode(code: String?): AppThemeMode = entries.firstOrNull { it.code == code } ?: SYSTEM
+  }
+}
+
 enum class AppLanguage(val code: String) {
   EN("en"),
   BN("bn");
@@ -26,6 +34,7 @@ enum class AppLanguage(val code: String) {
 
 data class UserSettings(
   val language: AppLanguage = AppLanguage.EN,
+  val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
   val notificationsEnabled: Boolean = true,
   val lastSyncEpochMs: Long = 0L,
   val lastSyncStatus: String = "seed_local",
@@ -35,6 +44,7 @@ class UserPreferencesRepository(private val context: Context) {
 
   private object Keys {
     val LANGUAGE = stringPreferencesKey("app_language")
+    val THEME_MODE = stringPreferencesKey("app_theme_mode")
     val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
     val LAST_SYNC_MS = longPreferencesKey("last_sync_ms")
     val LAST_SYNC_STATUS = stringPreferencesKey("last_sync_status")
@@ -45,11 +55,16 @@ class UserPreferencesRepository(private val context: Context) {
     context.dataStore.data.map { prefs ->
       UserSettings(
         language = AppLanguage.fromCode(prefs[Keys.LANGUAGE]),
+        themeMode = AppThemeMode.fromCode(prefs[Keys.THEME_MODE]),
         notificationsEnabled = prefs[Keys.NOTIFICATIONS_ENABLED] ?: true,
         lastSyncEpochMs = prefs[Keys.LAST_SYNC_MS] ?: 0L,
         lastSyncStatus = prefs[Keys.LAST_SYNC_STATUS] ?: "seed_local",
       )
     }
+
+  suspend fun setThemeMode(mode: AppThemeMode) {
+    context.dataStore.edit { it[Keys.THEME_MODE] = mode.code }
+  }
 
   suspend fun setLanguage(language: AppLanguage) {
     context.dataStore.edit { it[Keys.LANGUAGE] = language.code }
