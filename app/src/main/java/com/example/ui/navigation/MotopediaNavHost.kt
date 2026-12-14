@@ -84,15 +84,15 @@ import com.example.ui.screens.NewsScreen
 import com.example.ui.screens.NewsArticleScreen
 import com.example.ui.screens.NotificationsScreen
 import com.example.ui.screens.ShowroomsScreen
-import com.example.ui.theme.AmoledBlack
+import com.example.ui.theme.MaterialTheme.colorScheme.background
 import com.example.ui.theme.GraphiteBase
-import com.example.ui.theme.GraphiteBorder
-import com.example.ui.theme.GraphiteCard
-import com.example.ui.theme.GraphiteElevated
-import com.example.ui.theme.IceAccent
+import com.example.ui.theme.MaterialTheme.colorScheme.outline
+import com.example.ui.theme.MaterialTheme.colorScheme.surface
+import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.primary
 import com.example.ui.theme.MotopediaTheme
-import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SilverSecondary
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 import com.example.ui.viewmodel.MotopediaViewModel
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -192,12 +192,12 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
           ) {
             Surface(
               modifier = Modifier.background(
-                Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), GraphiteCard.copy(alpha = 0.22f), IceAccent.copy(alpha = 0.07f))),
+                Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), MaterialTheme.colorScheme.surface.copy(alpha = 0.22f), MaterialTheme.colorScheme.primary.copy(alpha = 0.07f))),
                 RoundedCornerShape(28.dp),
               ),
               shape = RoundedCornerShape(28.dp),
               color = Color.White.copy(alpha = 0.055f),
-              contentColor = PureWhite,
+              contentColor = MaterialTheme.colorScheme.onSurface,
               border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
               shadowElevation = 8.dp,
               tonalElevation = 0.dp,
@@ -252,7 +252,7 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
                 BadgedBox(
                   badge = {
                     if (compareIds.isNotEmpty()) {
-                      Badge(containerColor = IceAccent, contentColor = AmoledBlack) {
+                      Badge(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.background) {
                         Text(compareIds.size.toString())
                       }
                     }
@@ -310,17 +310,17 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
           onDismissRequest = { if (!pinChecking) { showImagePinDialog = false; imageManagerPin = ""; pinError = "" } },
           shape = RoundedCornerShape(24.dp),
           containerColor = GraphiteBase,
-          titleContentColor = PureWhite,
-          textContentColor = SilverSecondary,
+          titleContentColor = MaterialTheme.colorScheme.onSurface,
+          textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
           title = {
-            Text("Secure Image Manager", style = MaterialTheme.typography.headlineSmall, color = PureWhite)
+            Text("Secure Image Manager", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
           },
           text = {
             androidx.compose.foundation.layout.Column {
               Text(
                 "Enter your private PIN to manage bike photos.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = SilverSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
               androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 10.dp))
               OutlinedTextField(
@@ -336,14 +336,14 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 colors = OutlinedTextFieldDefaults.colors(
-                  focusedBorderColor = IceAccent,
-                  unfocusedBorderColor = GraphiteBorder,
-                  focusedLabelColor = IceAccent,
-                  unfocusedLabelColor = SilverSecondary,
-                  cursorColor = IceAccent,
-                  focusedTextColor = PureWhite,
-                  unfocusedTextColor = PureWhite,
-                  disabledTextColor = SilverSecondary,
+                  focusedBorderColor = MaterialTheme.colorScheme.primary,
+                  unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                  focusedLabelColor = MaterialTheme.colorScheme.primary,
+                  unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                  cursorColor = MaterialTheme.colorScheme.primary,
+                  focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                  unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                  disabledTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ),
               )
               if (pinError.isNotBlank()) {
@@ -362,13 +362,13 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
                   androidx.compose.material3.CircularProgressIndicator(
                     modifier = Modifier.size(18.dp),
                     strokeWidth = 2.dp,
-                    color = IceAccent,
+                    color = MaterialTheme.colorScheme.primary,
                   )
                   Text(
                     "Verifying securely…",
                     modifier = Modifier.padding(start = 10.dp),
                     style = MaterialTheme.typography.labelMedium,
-                    color = IceAccent,
+                    color = MaterialTheme.colorScheme.primary,
                   )
                 }
               }
@@ -387,13 +387,13 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
                 } catch (e: Exception) { pinError = e.message ?: "Invalid PIN" }
                 finally { pinChecking = false }
               }
-            }) { Text("Unlock", style = MaterialTheme.typography.labelLarge, color = IceAccent) }
+            }) { Text("Unlock", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
           },
           dismissButton = {
             TextButton(
               onClick = { showImagePinDialog = false; imageManagerPin = ""; pinError = "" },
               enabled = !pinChecking,
-            ) { Text("Cancel", color = SilverSecondary) }
+            ) { Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant) }
           },
         )
       }
@@ -633,9 +633,9 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
 @Composable
 private fun navItemColors() =
   NavigationBarItemDefaults.colors(
-    selectedIconColor = IceAccent,
-    selectedTextColor = PureWhite,
+    selectedIconColor = MaterialTheme.colorScheme.primary,
+    selectedTextColor = MaterialTheme.colorScheme.onSurface,
     indicatorColor = Color.White.copy(alpha = 0.16f),
-    unselectedIconColor = SilverSecondary,
-    unselectedTextColor = SilverSecondary,
+    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
   )
