@@ -31,13 +31,6 @@ jobs:
             exit 1
           fi
 
-      - name: Discover and Store Permission-Approved Bike Images
-        run: |
-          curl --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/sync-images" \
-            -H "x-pipeline-secret: ${{ secrets.PIPELINE_CRON_SECRET }}" \
-            -H "Content-Type: application/json" \
-            -d '{"trigger":"github_daily_cron"}'
-
       - name: Discover New Bikes from Official Structured Catalogs
         run: |
           DISCOVERY_RESPONSE=$(curl --silent --show-error --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/discover-bikes" \
@@ -47,6 +40,12 @@ jobs:
           echo "$DISCOVERY_RESPONSE"
           echo "$DISCOVERY_RESPONSE" | jq -e '.status == "success" or .status == "partial" or .status == "skipped"'
 
+      - name: Discover and Store Permission-Approved Bike Images
+        run: |
+          curl --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/sync-images" \
+            -H "x-pipeline-secret: ${{ secrets.PIPELINE_CRON_SECRET }}" \
+            -H "Content-Type: application/json" \
+            -d '{"trigger":"github_daily_cron"}'
       - name: Trigger Automated Catalog Sync Edge Function
         run: |
           CATALOG_RESPONSE=$(curl --silent --show-error --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/sync-catalog" \
