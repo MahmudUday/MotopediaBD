@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.data.local.AppLanguage
+import com.example.data.local.AppThemeMode
 
 private val MotopediaDarkScheme = darkColorScheme(
   primary = MotopediaRed,
@@ -67,11 +68,11 @@ private val MotopediaShapes = Shapes(
 @Composable
 fun MotopediaTheme(
   language: AppLanguage = AppLanguage.EN,
-  darkTheme: Boolean = isSystemInDarkTheme(),
+  themeMode: AppThemeMode = AppThemeMode.SYSTEM,
   content: @Composable () -> Unit,
 ) {
   MaterialTheme(
-    colorScheme = if (darkTheme) MotopediaDarkScheme else MotopediaLightScheme,
+    colorScheme = if (when (themeMode) { AppThemeMode.SYSTEM -> isSystemInDarkTheme(); AppThemeMode.LIGHT -> false; AppThemeMode.DARK -> true }) MotopediaDarkScheme else MotopediaLightScheme,
     typography = buildMotopediaTypography(language),
     shapes = MotopediaShapes,
     content = content,
