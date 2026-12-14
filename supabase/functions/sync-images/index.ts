@@ -65,6 +65,7 @@ function matchModelType(searchable: string, modelName: string, displacementCc?: 
   const { brands, core, markers } = modelSearchParts(modelName);
   if (!core.length) return null;
   if (NON_BIKE_IMAGE_TERMS.some((term) => lower.includes(term))) return null;
+  if (markers.includes("xtec") && /non[\\s_-]*xtec/i.test(lower)) return null;
   const numericMentions = (searchable.match(/(?<!\d)\d{2,4}(?!\d)/g) ?? []).map(Number)
     .filter((value) => value >= 80 && value <= 1000);
   if (displacementCc && numericMentions.length &&
