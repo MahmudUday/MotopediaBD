@@ -65,7 +65,7 @@ function matchModelType(searchable: string, modelName: string, displacementCc?: 
   const { brands, core, markers } = modelSearchParts(modelName);
   if (!core.length) return null;
   if (NON_BIKE_IMAGE_TERMS.some((term) => lower.includes(term))) return null;
-  const numericMentions = (searchable.match(/(?<!\\d)\\d{2,4}(?!\\d)/g) ?? []).map(Number)
+  const numericMentions = (searchable.match(/(?<!\d)\d{2,4}(?!\d)/g) ?? []).map(Number)
     .filter((value) => value >= 80 && value <= 1000);
   if (displacementCc && numericMentions.length &&
       !numericMentions.some((value) => Math.abs(value - displacementCc) <= Math.max(5, displacementCc * 0.12))) return null;
@@ -75,14 +75,14 @@ function matchModelType(searchable: string, modelName: string, displacementCc?: 
 
   const hasExactToken = (token: string) => candidateTokens.some((candidate) =>
     candidate === token ||
-    (candidate.startsWith(token) && /^\\d+$/.test(candidate.slice(token.length))) ||
-    (/^\\d+$/.test(token) && candidate.startsWith(token) && /^[a-z]{1,3}$/.test(candidate.slice(token.length)))
+    (candidate.startsWith(token) && /^\d+$/.test(candidate.slice(token.length))) ||
+    (/^\d+$/.test(token) && candidate.startsWith(token) && /^[a-z]{1,3}$/.test(candidate.slice(token.length)))
   );
   const hasFamilyToken = (token: string) => candidateTokens.some((candidate) =>
     candidate === token ||
     (token.length >= 3 && candidate.includes(token)) ||
-    (candidate.startsWith(token) && /^\\d+$/.test(candidate.slice(token.length))) ||
-    (/^\\d+$/.test(token) && candidate.startsWith(token) && /^[a-z]{1,3}$/.test(candidate.slice(token.length)))
+    (candidate.startsWith(token) && /^\d+$/.test(candidate.slice(token.length))) ||
+    (/^\d+$/.test(token) && candidate.startsWith(token) && /^[a-z]{1,3}$/.test(candidate.slice(token.length)))
   );
 
   const exact = core.every(hasExactToken) && markers.every((marker) => normalized.includes(compact(marker)));
@@ -251,7 +251,7 @@ function isPublicImageHost(hostname: string): boolean {
       host.endsWith(".local") || host.endsWith(".internal") ||
       host === "127.0.0.1" || host === "::1" || host.startsWith("10.") ||
       host.startsWith("192.168.") || host.startsWith("169.254.") ||
-      /^172\\.(1[6-9]|2[0-9]|3[01])\\./.test(host)) return false;
+      /^172\.(1[6-9]|2[0-9]|3[01])\./.test(host)) return false;
   return true;
 }
 
