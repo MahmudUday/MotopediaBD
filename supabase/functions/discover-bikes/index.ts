@@ -62,10 +62,11 @@ async function boundedFetch(rawUrl: string, headers: Record<string,string> = {})
         current = next;
         continue;
       }
+      const maxBytes = current.hostname === "www.kawasaki.com" ? 5_000_000 : 2_000_000;
       const contentLength = Number(response.headers.get("content-length") ?? "0");
-      if (contentLength > 2_000_000) throw new Error("Source response exceeded 2 MB limit");
+      if (contentLength > maxBytes) throw new Error(`Source response exceeded ${Math.round(maxBytes / 1_000_000)} MB limit`);
       const body = response.status === 304 ? "" : await response.text();
-      if (body.length > 2_000_000) throw new Error("Source response exceeded 2 MB limit");
+      if (body.length > maxBytes) throw new Error(`Source response exceeded ${Math.round(maxBytes / 1_000_000)} MB limit`);
       return {
         status: response.status,
         ok: response.ok,
