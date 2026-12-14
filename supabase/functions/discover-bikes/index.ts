@@ -196,9 +196,10 @@ Deno.serve(async (req: Request) => {
       const pageUrl = safeUrl(source.feed_url, source.allowed_domain);
       const robotsUrl = new URL("/robots.txt", pageUrl.origin);
       const robots = await boundedFetch(robotsUrl.toString());
+      let robotsText = "";
       if (robots.ok) {
-        const rules = await robots.text();
-        const disallow = rules.split(/\r?\n/).some(line => {
+        robotsText = await robots.text();
+        const disallow = robotsText.split(/\r?\n/).some(line => {
           const [key, ...rest] = line.split(":");
           return key.trim().toLowerCase() === "disallow" && rest.join(":").trim() === "/";
         });
@@ -218,7 +219,7 @@ Deno.serve(async (req: Request) => {
       if (!contentType.includes("html") && !contentType.includes("xml")) throw new Error("Unsupported source content type");
       const body = await response.text();
       if (body.length > 2_000_000) throw new Error("Source page exceeded 2 MB limit");
-      const robotsText = robots.ok ? await robots.clone().text() : "";
+
       const pages = [pageUrl, ...collectCatalogLinks(body, pageUrl)];
       const visited = new Set<string>();
       for (const productPage of pages) {
