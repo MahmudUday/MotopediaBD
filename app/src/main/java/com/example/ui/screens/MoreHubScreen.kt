@@ -43,6 +43,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -65,6 +67,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.BuildConfig
 import com.example.data.local.AppLanguage
+import com.example.data.local.AppThemeMode
 import com.example.data.local.UserSettings
 import com.example.data.remote.SupabaseClientFactory
 import com.example.data.repository.SyncResult
@@ -102,6 +105,7 @@ fun MoreHubScreen(
   onOpenImageUpload: () -> Unit,
   onToggleLanguage: () -> Unit,
   onToggleNotifications: (Boolean) -> Unit,
+  onChangeTheme: (AppThemeMode) -> Unit,
   onSyncNow: () -> Unit,
 ) {
   val context = LocalContext.current
@@ -264,6 +268,28 @@ fun MoreHubScreen(
               style = MaterialTheme.typography.labelLarge,
               color = IceAccent,
             )
+          }
+
+          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(if (isBn) "থিম" else "Appearance", style = MaterialTheme.typography.titleMedium, color = PureWhite)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+              listOf(
+                AppThemeMode.SYSTEM to (if (isBn) "সিস্টেম" else "System"),
+                AppThemeMode.LIGHT to (if (isBn) "লাইট" else "Light"),
+                AppThemeMode.DARK to (if (isBn) "ডার্ক" else "Dark"),
+              ).forEach { (mode, label) ->
+                FilterChip(
+                  selected = settings.themeMode == mode,
+                  onClick = { onChangeTheme(mode) },
+                  label = { Text(label) },
+                  colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = IceAccent,
+                    selectedLabelColor = AmoledBlack,
+                  ),
+                  modifier = Modifier.testTag("theme_${mode.code}"),
+                )
+              }
+            }
           }
 
           Row(
