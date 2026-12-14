@@ -142,8 +142,8 @@ async function discoverOpenverseImage(model: { id: string; name: string }) {
   const licenseNames: Record<string, string> = {
     cc0: "CC0 1.0",
     pdm: "Public Domain Mark 1.0",
-    by: "CC BY",
-    "by-sa": "CC BY-SA",
+    by: `CC BY ${String((item as Record<string, any>).license_version ?? "4.0")}`,
+    "by-sa": `CC BY-SA ${String((item as Record<string, any>).license_version ?? "4.0")}`,
   };
 
   const candidates = results.flatMap((item: Record<string, any>) => {
