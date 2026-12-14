@@ -80,15 +80,6 @@ import com.example.ui.i18n.AppStrings
 import com.example.ui.i18n.formatBdt
 import com.example.ui.i18n.formatSimpleNumber
 import com.example.ui.i18n.localizedStatus
-import com.example.ui.theme.MaterialTheme.colorScheme.background
-import com.example.ui.theme.MaterialTheme.colorScheme.outline
-import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
-import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
-import com.example.ui.theme.MaterialTheme.colorScheme.primary
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
-import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 import com.example.ui.theme.UpcomingAmber
 import com.example.ui.theme.VerifiedEmerald
 import kotlinx.coroutines.launch
