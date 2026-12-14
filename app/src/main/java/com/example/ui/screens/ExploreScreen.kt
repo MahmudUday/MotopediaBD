@@ -56,14 +56,14 @@ import com.example.data.local.MotorcycleWithDetails
 import com.example.ui.components.MotorcycleCard
 import com.example.ui.i18n.AppStrings
 import com.example.ui.i18n.formatSimpleNumber
-import com.example.ui.theme.AmoledBlack
-import com.example.ui.theme.GraphiteBorder
-import com.example.ui.theme.GraphiteCard
-import com.example.ui.theme.GraphiteElevated
-import com.example.ui.theme.IceAccent
-import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SilverMuted
-import com.example.ui.theme.SilverSecondary
+import com.example.ui.theme.MaterialTheme.colorScheme.background
+import com.example.ui.theme.MaterialTheme.colorScheme.outline
+import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.surfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.primary
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurface
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
+import com.example.ui.theme.MaterialTheme.colorScheme.onSurfaceVariant
 import com.example.ui.viewmodel.CcBand
 import com.example.ui.viewmodel.ExploreFilterState
 import com.example.ui.viewmodel.PriceBand
@@ -100,7 +100,7 @@ fun ExploreScreen(
     modifier =
       Modifier
         .fillMaxSize()
-        .background(AmoledBlack)
+        .background(MaterialTheme.colorScheme.background)
   ) {
     Column(
       modifier =
@@ -117,7 +117,7 @@ fun ExploreScreen(
         Text(
           text = strings.navExplore,
           style = MaterialTheme.typography.headlineMedium,
-          color = PureWhite,
+          color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
           text =
@@ -125,7 +125,7 @@ fun ExploreScreen(
               "${formatSimpleNumber(filteredBikes.size, language)}টি বাইক"
             else "${filteredBikes.size} motorcycles",
           style = MaterialTheme.typography.labelMedium,
-          color = SilverSecondary,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
 
@@ -136,12 +136,12 @@ fun ExploreScreen(
           Modifier
             .fillMaxWidth()
             .testTag("explore_search_input"),
-        placeholder = { Text(strings.searchHint, color = SilverMuted) },
+        placeholder = { Text(strings.searchHint, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         leadingIcon = {
           Icon(
             imageVector = Icons.Filled.Search,
             contentDescription = strings.searchHint,
-            tint = SilverSecondary,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         },
         trailingIcon = {
@@ -150,7 +150,7 @@ fun ExploreScreen(
               Icon(
                 imageVector = Icons.Filled.Clear,
                 contentDescription = strings.resetFilters,
-                tint = SilverSecondary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
           }
@@ -159,12 +159,12 @@ fun ExploreScreen(
         shape = RoundedCornerShape(14.dp),
         colors =
           OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = GraphiteCard,
-            unfocusedContainerColor = GraphiteCard,
-            focusedBorderColor = IceAccent,
-            unfocusedBorderColor = GraphiteBorder,
-            focusedTextColor = PureWhite,
-            unfocusedTextColor = PureWhite,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
           ),
       )
 
@@ -185,10 +185,10 @@ fun ExploreScreen(
             modifier = Modifier.testTag("explore_filter_button"),
             colors =
               FilterChipDefaults.filterChipColors(
-                containerColor = GraphiteCard,
-                labelColor = PureWhite,
-                selectedContainerColor = GraphiteElevated,
-                selectedLabelColor = IceAccent,
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                labelColor = MaterialTheme.colorScheme.onSurface,
+                selectedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                selectedLabelColor = MaterialTheme.colorScheme.primary,
               ),
           )
         }
@@ -212,10 +212,10 @@ fun ExploreScreen(
             label = { Text(label) },
             colors =
               FilterChipDefaults.filterChipColors(
-                containerColor = GraphiteCard,
-                labelColor = SilverSecondary,
-                selectedContainerColor = GraphiteElevated,
-                selectedLabelColor = IceAccent,
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                selectedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                selectedLabelColor = MaterialTheme.colorScheme.primary,
               ),
           )
         }
@@ -232,10 +232,10 @@ fun ExploreScreen(
             label = { Text(cat) },
             colors =
               FilterChipDefaults.filterChipColors(
-                containerColor = GraphiteCard,
-                labelColor = SilverSecondary,
-                selectedContainerColor = GraphiteElevated,
-                selectedLabelColor = IceAccent,
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                selectedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                selectedLabelColor = MaterialTheme.colorScheme.primary,
               ),
           )
         }
@@ -257,18 +257,18 @@ fun ExploreScreen(
           Icon(
             imageVector = Icons.Filled.SearchOff,
             contentDescription = strings.noResultsTitle,
-            tint = SilverMuted,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(48.dp),
           )
           Text(
             text = strings.noResultsTitle,
             style = MaterialTheme.typography.titleLarge,
-            color = PureWhite,
+            color = MaterialTheme.colorScheme.onSurface,
           )
           Text(
             text = strings.noResultsHint,
             style = MaterialTheme.typography.bodyMedium,
-            color = SilverSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           OutlinedButton(onClick = onResetFilters) { Text(strings.resetFilters) }
         }
@@ -301,14 +301,14 @@ fun ExploreScreen(
                   .fillMaxWidth()
                   .padding(vertical = 8.dp)
                   .testTag("explore_load_more"),
-              border = BorderStroke(1.dp, GraphiteBorder),
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
               Text(
                 text =
                   if (language == AppLanguage.BN)
                     "আরও দেখুন (${filteredBikes.size - pagedItems.size})"
                   else "Load More (${filteredBikes.size - pagedItems.size} remaining)",
-                color = IceAccent,
+                color = MaterialTheme.colorScheme.primary,
               )
             }
           }
@@ -320,8 +320,8 @@ fun ExploreScreen(
   if (showFilterSheet) {
     ModalBottomSheet(
       onDismissRequest = { showFilterSheet = false },
-      containerColor = GraphiteCard,
-      contentColor = PureWhite,
+      containerColor = MaterialTheme.colorScheme.surfaceVariant,
+      contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
       Column(
         modifier =
@@ -336,8 +336,8 @@ fun ExploreScreen(
           horizontalArrangement = Arrangement.SpaceBetween,
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Text(strings.filters, style = MaterialTheme.typography.titleLarge, color = PureWhite)
-          TextButton(onClick = onResetFilters) { Text(strings.resetFilters, color = IceAccent) }
+          Text(strings.filters, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+          TextButton(onClick = onResetFilters) { Text(strings.resetFilters, color = MaterialTheme.colorScheme.primary) }
         }
 
         // Brand filter
@@ -430,7 +430,7 @@ fun ExploreScreen(
         Button(
           onClick = { showFilterSheet = false },
           modifier = Modifier.fillMaxWidth().height(48.dp),
-          colors = ButtonDefaults.buttonColors(containerColor = PureWhite, contentColor = AmoledBlack),
+          colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = MaterialTheme.colorScheme.background),
         ) {
           Text(if (language == AppLanguage.BN) "প্রয়োগ করুন" else "Apply Filters")
         }
@@ -443,7 +443,7 @@ fun ExploreScreen(
 
 @Composable
 private fun FilterSectionLabel(text: String) {
-  Text(text = text, style = MaterialTheme.typography.titleMedium, color = SilverSecondary)
+  Text(text = text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 private fun hasActiveFilters(f: ExploreFilterState): Boolean =
