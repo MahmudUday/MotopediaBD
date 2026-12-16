@@ -364,7 +364,7 @@ class MotopediaRepository(
     )
     val response = api.uploadBikeImage(pin, modelPart, imagePart)
     if (response.isSuccessful) {
-      "Bike image uploaded and saved to cloud. Sync is starting."
+      "Bike image uploaded for rights review. It will appear after approval and sync."
     } else {
       val detail = response.errorBody()?.string()?.take(500)
       throw IOException(detail ?: "Image upload failed (HTTP ${response.code()}).")
