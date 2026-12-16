@@ -74,7 +74,7 @@ Deno.serve(async (req: Request) => {
     source_name: "Manual user upload",
     source_url: null,
     permission_status: "pending_verification",
-    verification_status: "verified",
+    verification_status: "unverified",
     verified_at: now,
     sort_order: -100,
     original_image_url: null,

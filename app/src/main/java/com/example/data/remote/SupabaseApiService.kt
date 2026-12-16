@@ -25,8 +25,8 @@ interface SupabaseApiService {
     @Query("select") select: String = "*",
     // Include provisional models too: variants/images may reference them, and
     // existing installs need these parent rows before child records are synced.
-    @Query("verification_status") status: String = "not.is.null",
-    @Query("order") order: String = "popularity_score.desc",
+    @Query("verification_status") status: String = "neq.disputed",
+    @Query("order") order: String = "popularity_score.desc,id.asc",
     @Query("limit") limit: Int = 200,
     @Query("offset") offset: Int = 0,
   ): List<ModelDto>
@@ -34,7 +34,8 @@ interface SupabaseApiService {
   @GET("rest/v1/model_variants")
   suspend fun getVariants(
     @Query("select") select: String = "*",
-    @Query("verification_status") status: String = "not.is.null",
+    @Query("verification_status") status: String = "neq.disputed",
+    @Query("order") order: String = "id.asc",
     @Query("limit") limit: Int = 500,
     @Query("offset") offset: Int = 0,
   ): List<VariantDto>
@@ -42,30 +43,37 @@ interface SupabaseApiService {
   @GET("rest/v1/model_images")
   suspend fun getImages(
     @Query("select") select: String = "*",
-    @Query("verification_status") status: String = "not.is.null",
-    @Query("limit") limit: Int = 16,
+    @Query("verification_status") status: String = "eq.verified",
+    @Query("reuse_allowed") reuseAllowed: String = "eq.true",
+    @Query("permission_status") permissionStatus: String = "in.(manufacturer_authorized,distributor_authorized,editorial_permitted)",
+    @Query("order") order: String = "id.asc",
+    @Query("limit") limit: Int = 100,
     @Query("offset") offset: Int = 0,
   ): List<ModelImageDto>
 
   @GET("rest/v1/price_history")
   suspend fun getPriceHistory(
     @Query("select") select: String = "*",
-    @Query("order") order: String = "recorded_at.desc",
+    @Query("order") order: String = "recorded_at.desc,id.asc",
     @Query("limit") limit: Int = 300,
+    @Query("offset") offset: Int = 0,
   ): List<PriceHistoryDto>
 
   @GET("rest/v1/news_articles")
   suspend fun getNews(
     @Query("select") select: String = "*",
     @Query("verification_status") status: String = "eq.verified",
-    @Query("order") order: String = "published_at.desc",
-    @Query("limit") limit: Int = 60,
+    @Query("order") order: String = "published_at.desc,id.asc",
+    @Query("limit") limit: Int = 100,
+    @Query("offset") offset: Int = 0,
   ): List<NewsDto>
 
   @GET("rest/v1/showrooms")
   suspend fun getShowrooms(
     @Query("select") select: String = "*",
+    @Query("order") order: String = "id.asc",
     @Query("limit") limit: Int = 200,
+    @Query("offset") offset: Int = 0,
   ): List<ShowroomDto>
 
   @GET("rest/v1/guides")

@@ -243,7 +243,12 @@ data class MotorcycleWithDetails(
 
   val primaryImage: ModelImageEntity?
     get() =
-      images.sortedBy { it.sortOrder }
+      images.asSequence()
+        .filter {
+          it.verificationStatus == "verified" &&
+            it.reuseAllowed &&
+            it.permissionStatus in setOf("manufacturer_authorized", "distributor_authorized", "editorial_permitted")
+        }
+        .sortedBy { it.sortOrder }
         .firstOrNull { !it.imageUrl.isNullOrBlank() || !it.originalImageUrl.isNullOrBlank() }
-        ?: images.sortedBy { it.sortOrder }.firstOrNull()
 }
