@@ -6,7 +6,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
-const MAX_SUBMISSIONS_PER_HOUR = 5;
 const ALLOWED_FIELDS = new Set([
   "price_bdt",
   "availability_status",
@@ -59,31 +58,27 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    // Rate-limit check (sliding 1-hour window)
-    const oneHourAgo = new Date(Date.now() - 3600_000).toISOString();
-    const { data: limitRow } = await supabase
-      .from("submission_rate_limits")
-      .select("*")
-      .eq("submitter_hash", submitterHash)
-      .maybeSingle();
+    const { data: model, error: modelError } = await supabase
+      .from("models").select("id").eq("id", modelId).maybeSingle();
+    if (modelError) throw new Error("Could not validate selected motorcycle.");
+    if (!model) return new Response(JSON.stringify({ error: "Motorcycle not found." }), { status: 404 });
 
-    if (limitRow) {
-      if (limitRow.window_start > oneHourAgo && limitRow.request_count >= MAX_SUBMISSIONS_PER_HOUR) {
-        return new Response(
-          JSON.stringify({ error: "Rate limit exceeded. Maximum 5 correction submissions per hour." }),
-          { status: 429 },
-        );
-      }
-      const nextCount = limitRow.window_start > oneHourAgo ? limitRow.request_count + 1 : 1;
-      const nextWindow = limitRow.window_start > oneHourAgo ? limitRow.window_start : new Date().toISOString();
-      await supabase
-        .from("submission_rate_limits")
-        .update({ request_count: nextCount, window_start: nextWindow })
-        .eq("submitter_hash", submitterHash);
-    } else {
-      await supabase
-        .from("submission_rate_limits")
-        .insert({ submitter_hash: submitterHash, request_count: 1, window_start: new Date().toISOString() });
+    if (variantId) {
+      const { data: variant, error: variantError } = await supabase
+        .from("model_variants").select("id").eq("id", variantId).eq("model_id", modelId).maybeSingle();
+      if (variantError) throw new Error("Could not validate selected variant.");
+      if (!variant) return new Response(JSON.stringify({ error: "Variant does not belong to the selected motorcycle." }), { status: 400 });
+    }
+
+    // Atomic database-side sliding-window limit prevents concurrent requests racing past the cap.
+    const { data: allowed, error: limitError } = await supabase
+      .rpc("consume_correction_rate_limit", { p_submitter_hash: submitterHash });
+    if (limitError) throw new Error("Correction rate limiter is temporarily unavailable.");
+    if (allowed !== true) {
+      return new Response(
+        JSON.stringify({ error: "Rate limit exceeded. Maximum 5 correction submissions per hour." }),
+        { status: 429 },
+      );
     }
 
     const { error: insertErr } = await supabase.from("community_corrections").insert({
