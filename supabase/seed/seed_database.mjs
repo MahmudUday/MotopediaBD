@@ -18,7 +18,7 @@ if (!SUPABASE_URL || !SERVICE_KEY) {
 const seedPath = path.resolve(process.cwd(), "app/src/main/assets/seed/bd_motorcycles_seed.json");
 const seed = JSON.parse(fs.readFileSync(seedPath, "utf8"));
 
-async function upsertTable(table, rows, onConflict = "id", prefer = "resolution=merge-duplicates,return=minimal") {
+async function upsertTable(table, rows, onConflict = "id", prefer = "resolution=ignore-duplicates,return=minimal") {
   if (!rows || rows.length === 0) return;
   const url = `${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/${table}?on_conflict=${onConflict}`;
   const res = await fetch(url, {
@@ -35,7 +35,7 @@ async function upsertTable(table, rows, onConflict = "id", prefer = "resolution=
     const errText = await res.text();
     throw new Error(`Upsert failed for ${table}: HTTP ${res.status} — ${errText}`);
   }
-  console.log(`Synced ${rows.length} rows into ${table}`);
+  console.log(`Inserted missing rows from ${rows.length} seed records into ${table}`);
 }
 
 async function main() {
