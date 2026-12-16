@@ -26,7 +26,7 @@ interface SupabaseApiService {
     // Include provisional models too: variants/images may reference them, and
     // existing installs need these parent rows before child records are synced.
     @Query("verification_status") status: String = "neq.disputed",
-    @Query("order") order: String = "popularity_score.desc",
+    @Query("order") order: String = "popularity_score.desc,id.asc",
     @Query("limit") limit: Int = 200,
     @Query("offset") offset: Int = 0,
   ): List<ModelDto>
@@ -35,6 +35,7 @@ interface SupabaseApiService {
   suspend fun getVariants(
     @Query("select") select: String = "*",
     @Query("verification_status") status: String = "neq.disputed",
+    @Query("order") order: String = "id.asc",
     @Query("limit") limit: Int = 500,
     @Query("offset") offset: Int = 0,
   ): List<VariantDto>
@@ -45,6 +46,7 @@ interface SupabaseApiService {
     @Query("verification_status") status: String = "eq.verified",
     @Query("reuse_allowed") reuseAllowed: String = "eq.true",
     @Query("permission_status") permissionStatus: String = "in.(manufacturer_authorized,distributor_authorized,editorial_permitted)",
+    @Query("order") order: String = "id.asc",
     @Query("limit") limit: Int = 100,
     @Query("offset") offset: Int = 0,
   ): List<ModelImageDto>
@@ -52,7 +54,7 @@ interface SupabaseApiService {
   @GET("rest/v1/price_history")
   suspend fun getPriceHistory(
     @Query("select") select: String = "*",
-    @Query("order") order: String = "recorded_at.desc",
+    @Query("order") order: String = "recorded_at.desc,id.asc",
     @Query("limit") limit: Int = 300,
     @Query("offset") offset: Int = 0,
   ): List<PriceHistoryDto>
@@ -61,7 +63,7 @@ interface SupabaseApiService {
   suspend fun getNews(
     @Query("select") select: String = "*",
     @Query("verification_status") status: String = "eq.verified",
-    @Query("order") order: String = "published_at.desc",
+    @Query("order") order: String = "published_at.desc,id.asc",
     @Query("limit") limit: Int = 100,
     @Query("offset") offset: Int = 0,
   ): List<NewsDto>
@@ -69,6 +71,7 @@ interface SupabaseApiService {
   @GET("rest/v1/showrooms")
   suspend fun getShowrooms(
     @Query("select") select: String = "*",
+    @Query("order") order: String = "id.asc",
     @Query("limit") limit: Int = 200,
     @Query("offset") offset: Int = 0,
   ): List<ShowroomDto>
