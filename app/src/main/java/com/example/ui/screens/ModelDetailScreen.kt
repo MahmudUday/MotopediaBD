@@ -548,8 +548,12 @@ fun ModelDetailScreen(
         
           elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
           Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val isVerified = bike.model.verificationStatus == "verified" &&
+              (selectedVariant?.verificationStatus ?: "verified") == "verified"
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-              Icon(Icons.Filled.Verified, contentDescription = null, tint = VerifiedEmerald)
+              if (isVerified) {
+                Icon(Icons.Filled.Verified, contentDescription = null, tint = VerifiedEmerald)
+              }
               Text(
                 text = strings.verificationSource,
                 style = MaterialTheme.typography.titleMedium,
@@ -558,7 +562,10 @@ fun ModelDetailScreen(
             }
 
             Text(
-              text = "${strings.verifiedDate}: ${(selectedVariant?.verifiedAt ?: bike.model.verifiedAt).take(10)}",
+              text = if (isVerified)
+                "${strings.verifiedDate}: ${(selectedVariant?.verifiedAt ?: bike.model.verifiedAt).take(10)}"
+              else if (language == AppLanguage.BN) "এখনো যাচাই সম্পন্ন হয়নি"
+              else "Not yet verified",
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
