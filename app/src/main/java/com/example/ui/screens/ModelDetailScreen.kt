@@ -184,7 +184,15 @@ fun ModelDetailScreen(
     ) {
       // Gallery (1–3 verified official images, or neutral placeholder)
       item {
-        val images = bike.images.sortedBy { it.sortOrder }.take(3)
+        val images = bike.images
+          .filter {
+            it.verificationStatus == "verified" &&
+              it.reuseAllowed &&
+              it.permissionStatus in setOf("manufacturer_authorized", "distributor_authorized", "editorial_permitted") &&
+              (!it.imageUrl.isNullOrBlank() || !it.originalImageUrl.isNullOrBlank())
+          }
+          .sortedBy { it.sortOrder }
+          .take(3)
         if (images.isEmpty()) {
           BikeImageBox(
             imageUrl = null,
