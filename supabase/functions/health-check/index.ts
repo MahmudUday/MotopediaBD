@@ -7,26 +7,23 @@ const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 Deno.serve(async () => {
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  const [modelsRes, variantsRes, newsRes, runRes] = await Promise.all([
+  const [modelsRes, variantsRes, newsRes, imagesRes] = await Promise.all([
     supabase.from("models").select("id", { count: "exact", head: true }),
     supabase.from("model_variants").select("id", { count: "exact", head: true }),
     supabase.from("news_articles").select("id", { count: "exact", head: true }),
-    supabase
-      .from("pipeline_runs")
-      .select("job_name,status,finished_at,models_updated,prices_updated,news_added")
-      .order("started_at", { ascending: false })
-      .limit(5),
+    supabase.from("model_images").select("id", { count: "exact", head: true }),
   ]);
 
+  const healthy = !modelsRes.error && !variantsRes.error && !newsRes.error && !imagesRes.error;
   return new Response(
     JSON.stringify({
-      healthy: !modelsRes.error && !variantsRes.error,
+      healthy,
       counts: {
         models: modelsRes.count ?? 0,
         variants: variantsRes.count ?? 0,
         news: newsRes.count ?? 0,
+        images: imagesRes.count ?? 0,
       },
-      recentRuns: runRes.data ?? [],
       timestamp: new Date().toISOString(),
     }),
     { status: 200, headers: { "Content-Type": "application/json" } },
