@@ -22,58 +22,108 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validate required secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          PIPELINE_CRON_SECRET: ${{ secrets.PIPELINE_CRON_SECRET }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          if [ -z "${{ secrets.SUPABASE_URL }}" ] || [ -z "${{ secrets.PIPELINE_CRON_SECRET }}" ] || [ -z "${{ secrets.SUPABASE_ANON_KEY }}" ] || [ -z "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" ]; then
-            echo "::error::SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, and PIPELINE_CRON_SECRET must be configured in GitHub Secrets."
-            exit 1
-          fi
+          MISSING=0
+          for name in SUPABASE_URL PIPELINE_CRON_SECRET SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required GitHub Secret: $name"
+              MISSING=1
+            fi
+          done
+          [ "$MISSING" -eq 0 ]
 
       - name: Discover New Bikes from Official Structured Catalogs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          PIPELINE_CRON_SECRET: ${{ secrets.PIPELINE_CRON_SECRET }}
         run: |
-          DISCOVERY_RESPONSE=$(curl --silent --show-error --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/discover-bikes" \
-            -H "x-pipeline-secret: ${{ secrets.PIPELINE_CRON_SECRET }}" \
+          RESPONSE=$(curl --silent --show-error --fail-with-body --connect-timeout 15 --max-time 120 --retry 2 --retry-all-errors \
+            -X POST "${SUPABASE_URL%/}/functions/v1/discover-bikes" \
+            -H "x-pipeline-secret: $PIPELINE_CRON_SECRET" \
             -H "Content-Type: application/json" \
             -d '{"trigger":"github_daily_cron"}')
-          echo "$DISCOVERY_RESPONSE"
-          echo "$DISCOVERY_RESPONSE" | jq -e '.status == "success" or .status == "partial" or .status == "skipped"'
+          echo "$RESPONSE"
+          echo "$RESPONSE" | jq -e '.status == "success" or .status == "partial" or .status == "skipped"'
 
       - name: Discover and Store Permission-Approved Bike Images
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          PIPELINE_CRON_SECRET: ${{ secrets.PIPELINE_CRON_SECRET }}
         run: |
-          curl --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/sync-images" \
-            -H "x-pipeline-secret: ${{ secrets.PIPELINE_CRON_SECRET }}" \
+          curl --silent --show-error --fail-with-body --connect-timeout 15 --max-time 300 --retry 2 --retry-all-errors \
+            -X POST "${SUPABASE_URL%/}/functions/v1/sync-images" \
+            -H "x-pipeline-secret: $PIPELINE_CRON_SECRET" \
             -H "Content-Type: application/json" \
             -d '{"trigger":"github_daily_cron"}'
+
       - name: Trigger Automated Catalog Sync Edge Function
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          PIPELINE_CRON_SECRET: ${{ secrets.PIPELINE_CRON_SECRET }}
         run: |
-          CATALOG_RESPONSE=$(curl --silent --show-error --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/sync-catalog" \
-            -H "x-pipeline-secret: ${{ secrets.PIPELINE_CRON_SECRET }}" \
+          RESPONSE=$(curl --silent --show-error --fail-with-body --connect-timeout 15 --max-time 180 --retry 2 --retry-all-errors \
+            -X POST "${SUPABASE_URL%/}/functions/v1/sync-catalog" \
+            -H "x-pipeline-secret: $PIPELINE_CRON_SECRET" \
             -H "Content-Type: application/json" \
             -d '{"trigger":"github_daily_cron"}')
-          echo "$CATALOG_RESPONSE"
-          echo "$CATALOG_RESPONSE" | jq -e '.status == "success" or .status == "partial"'
+          echo "$RESPONSE"
+          echo "$RESPONSE" | jq -e '.status == "success" or .status == "partial"'
 
       - name: Trigger Automated News Sync Edge Function
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          PIPELINE_CRON_SECRET: ${{ secrets.PIPELINE_CRON_SECRET }}
         run: |
-          curl --fail-with-body -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/sync-news" \
-            -H "x-pipeline-secret: ${{ secrets.PIPELINE_CRON_SECRET }}" \
+          curl --silent --show-error --fail-with-body --connect-timeout 15 --max-time 120 --retry 2 --retry-all-errors \
+            -X POST "${SUPABASE_URL%/}/functions/v1/sync-news" \
+            -H "x-pipeline-secret: $PIPELINE_CRON_SECRET" \
             -H "Content-Type: application/json" \
             -d '{"trigger":"github_daily_cron"}'
 
       - name: Verify Cloud Health Check
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          curl --fail-with-body "${{ secrets.SUPABASE_URL }}/functions/v1/health-check" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}"
+          curl --silent --show-error --fail-with-body --connect-timeout 15 --max-time 60 --retry 2 --retry-all-errors \
+            "${SUPABASE_URL%/}/functions/v1/health-check" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY"
 
-      - name: Export Daily Automated Backup Snapshot
+      - name: Export Complete Paginated Daily Backup Snapshot
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
+          set -euo pipefail
           mkdir -p backups
           DATE=$(date -u +%Y-%m-%d)
-          for tbl in brands models model_variants model_images price_history news_articles showrooms guides encyclopedia_entries catalog_discovery_candidates; do
-            curl --fail-with-body -sS "${{ secrets.SUPABASE_URL }}/rest/v1/${tbl}?select=*" \
-              -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
-              -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
-              > "backups/${DATE}_${tbl}.json"
+          PAGE_SIZE=1000
+          for TABLE in brands models model_variants model_images price_history news_articles showrooms guides encyclopedia_entries catalog_discovery_candidates; do
+            PARTS=$(mktemp -d)
+            OFFSET=0
+            while true; do
+              FILE="$PARTS/page-$OFFSET.json"
+              curl --silent --show-error --fail-with-body --connect-timeout 15 --max-time 120 \
+                -G "${SUPABASE_URL%/}/rest/v1/$TABLE" \
+                --data-urlencode "select=*" \
+                --data-urlencode "order=id.asc" \
+                --data-urlencode "limit=$PAGE_SIZE" \
+                --data-urlencode "offset=$OFFSET" \
+                -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+                -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" > "$FILE"
+              COUNT=$(jq 'length' "$FILE")
+              OFFSET=$((OFFSET + COUNT))
+              [ "$COUNT" -lt "$PAGE_SIZE" ] && break
+            done
+            jq -s 'add' "$PARTS"/page-*.json > "backups/${DATE}_${TABLE}.json"
+            rm -rf "$PARTS"
+            echo "Backed up $TABLE: $OFFSET rows"
           done
 
       - name: Upload Backup Artifact
