@@ -93,8 +93,8 @@ fun BikeImageManagerScreen(
     }
 
     Text(
-      if (isBn) "যে বাইকের ছবি নেই সেটি বেছে গ্যালারি থেকে ছবি আপলোড করো। আপলোড হলে Cloud Database-এ সেভ হবে।"
-      else "Choose a bike without a photo and upload one from your gallery. It will be saved to the cloud database.",
+      if (isBn) "যে বাইকের ছবি নেই সেটি বেছে ছবি আপলোড করো। ছবিটি অধিকার যাচাই না হওয়া পর্যন্ত সবার জন্য দেখানো হবে না।"
+      else "Choose a bike and upload a photo. It will remain hidden from public bike pages until image rights are reviewed.",
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -166,8 +166,8 @@ fun BikeImageManagerScreen(
     }
 
     Text(
-      if (isBn) "JPG, PNG বা WebP • সর্বোচ্চ ৫ MB। তোমার আপলোড করা ছবি অন্য ব্যবহারকারীদের Sync-এও আসবে।"
-      else "JPG, PNG or WebP • Maximum 5 MB. Your uploaded image will appear on other devices after Sync.",
+      if (isBn) "JPG, PNG বা WebP • সর্বোচ্চ ৫ MB। অনুমোদন ও যাচাইয়ের পর ছবিটি Sync-এর মাধ্যমে দেখানো হবে।"
+      else "JPG, PNG or WebP • Maximum 5 MB. The image appears on other devices only after rights approval and verification.",
       style = MaterialTheme.typography.labelMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
