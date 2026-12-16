@@ -90,12 +90,14 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          curl --silent --show-error --fail-with-body --connect-timeout 15 --max-time 60 --retry 2 --retry-all-errors \
+          RESPONSE=$(curl --silent --show-error --fail-with-body --connect-timeout 15 --max-time 60 --retry 2 --retry-all-errors \
             "${SUPABASE_URL%/}/functions/v1/health-check" \
             -H "apikey: $SUPABASE_ANON_KEY" \
-            -H "Authorization: Bearer $SUPABASE_ANON_KEY"
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          echo "$RESPONSE"
+          echo "$RESPONSE" | jq -e '.healthy == true'
 
-      - name: Export Complete Paginated Daily Backup Snapshot
+      - name: Export Paginated Catalog, Attribution & Operational Backup
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -104,7 +106,7 @@ jobs:
           mkdir -p backups
           DATE=$(date -u +%Y-%m-%d)
           PAGE_SIZE=1000
-          for TABLE in brands models model_variants model_images price_history news_articles showrooms guides encyclopedia_entries catalog_discovery_candidates; do
+          for TABLE in brands models model_variants model_images price_history news_articles showrooms guides encyclopedia_entries source_monitors pipeline_runs pipeline_errors community_corrections content_attributions catalog_discovery_candidates; do
             PARTS=$(mktemp -d)
             OFFSET=0
             while true; do
