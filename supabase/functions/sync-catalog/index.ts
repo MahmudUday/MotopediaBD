@@ -70,7 +70,10 @@ async function fetchWithRetry(url: string, etag: string | null, retries = 2): Pr
   let lastError: unknown;
   while (attempt < retries) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 7000);
+    // Yamaha BD's official catalogue repeatedly exceeded the generic 7s budget.
+    // Give that single host a little more time without slowing other sources.
+    const timeoutMs = new URL(url).hostname === "www.yamahabd.com" ? 12000 : 7000;
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const headers: Record<string, string> = {
         "User-Agent": "MotopediaBD-CloudSync/1.0 (+https://github.com/motopedia-bd)",
