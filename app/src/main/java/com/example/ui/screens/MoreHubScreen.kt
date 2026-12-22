@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.Manifest
+import android.app.DownloadManager
 import android.content.pm.PackageManager
 import android.os.Build
 import android.content.Intent
@@ -77,6 +78,7 @@ import com.example.ui.viewmodel.SyncUiState
 import com.example.update.AppUpdateInfo
 import com.example.update.AppUpdateManager
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -106,6 +108,10 @@ fun MoreHubScreen(
   var permissionDeniedNote by remember { mutableStateOf(false) }
   var checkingUpdate by remember { mutableStateOf(false) }
   var updateInfo by remember { mutableStateOf<AppUpdateInfo?>(null) }
+  var activeDownloadId by remember { mutableStateOf<Long?>(null) }
+  var downloadPercent by remember { mutableStateOf(0) }
+  var downloadedApkUri by remember { mutableStateOf<Uri?>(null) }
+  var downloadingUpdate by remember { mutableStateOf(false) }
   var updateMessage by remember { mutableStateOf(if (isBn) "নতুন ভার্সন খুঁজতে Check for updates চাপো।" else "Check for updates to find the latest signed release.") }
   val scope = rememberCoroutineScope()
 
@@ -200,25 +206,86 @@ fun MoreHubScreen(
             if (updateInfo!!.releaseNotes.isNotBlank()) {
               Text(updateInfo!!.releaseNotes.take(900), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
+            if (downloadingUpdate) {
+              Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                androidx.compose.material3.LinearProgressIndicator(
+                  progress = { downloadPercent / 100f },
+                  modifier = Modifier.fillMaxWidth(),
+                  color = MaterialTheme.colorScheme.primary,
+                  trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                )
+                Text(
+                  text = if (isBn) "ডাউনলোড হচ্ছে… $downloadPercent%" else "Downloading… $downloadPercent%",
+                  color = MaterialTheme.colorScheme.primary,
+                  style = MaterialTheme.typography.labelMedium,
+                )
+              }
+            }
             Button(
               onClick = {
-                val info = updateInfo!!
-                val canInstall = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
-                if (!canInstall) {
-                  updateMessage = if (isBn) "Install unknown apps অনুমতি চালু করে আবার চাপো।" else "Allow this app to install unknown apps, then tap again."
-                  runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + context.packageName))) }
-                } else {
-                  runCatching {
-                    AppUpdateManager.enqueueDownload(context, info)
-                    updateMessage = if (isBn) "ডাউনলোড শুরু হয়েছে। শেষ হলে নোটিফিকেশন থেকে Install করো।" else "Download started. Tap the notification when it finishes to install."
-                  }.onFailure { updateMessage = it.message ?: "Download could not be started." }
+                val readyUri = downloadedApkUri
+                if (readyUri != null) {
+                  val canInstall = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
+                  if (!canInstall) {
+                    updateMessage = if (isBn) "এই অ্যাপের জন্য Install unknown apps অনুমতি চালু করো, তারপর Install চাপো।" else "Allow this app to install unknown apps, return here, then tap Install."
+                    runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + context.packageName))) }
+                  } else {
+                    runCatching { context.startActivity(AppUpdateManager.createInstallIntent(context, readyUri)) }
+                      .onFailure { updateMessage = it.message ?: "Android installer could not be opened." }
+                  }
+                } else if (!downloadingUpdate) {
+                  val info = updateInfo!!
+                  scope.launch {
+                    downloadingUpdate = true
+                    downloadPercent = 0
+                    updateMessage = if (isBn) "নিরাপদ APK ডাউনলোড শুরু হচ্ছে…" else "Starting secure APK download…"
+                    try {
+                      val id = AppUpdateManager.enqueueDownload(context, info)
+                      activeDownloadId = id
+                      var finished = false
+                      while (!finished) {
+                        val status = AppUpdateManager.getDownloadProgress(context, id)
+                        if (status == null) {
+                          updateMessage = if (isBn) "ডাউনলোড পাওয়া যায়নি। আবার চেষ্টা করো।" else "Download could not be found. Please retry."
+                          finished = true
+                        } else {
+                          downloadPercent = status.percent
+                          when (status.status) {
+                            DownloadManager.STATUS_SUCCESSFUL -> {
+                              downloadedApkUri = status.apkUri
+                              updateMessage = if (isBn) "ডাউনলোড সম্পন্ন। এখন Install চাপো।" else "Download complete. Tap Install to open Android setup."
+                              finished = true
+                            }
+                            DownloadManager.STATUS_FAILED -> {
+                              updateMessage = (if (isBn) "ডাউনলোড ব্যর্থ: " else "Download failed: ") + status.reason
+                              finished = true
+                            }
+                            else -> delay(650)
+                          }
+                        }
+                      }
+                    } catch (error: Exception) {
+                      updateMessage = error.message ?: "Download could not be started."
+                    } finally {
+                      downloadingUpdate = false
+                    }
+                  }
                 }
               },
+              enabled = !checkingUpdate && !downloadingUpdate,
               modifier = Modifier.fillMaxWidth(),
               colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.background),
-            ) { Text("Download & Install") }
+            ) {
+              Text(
+                when {
+                  downloadingUpdate -> if (isBn) "ডাউনলোড হচ্ছে…" else "Downloading…"
+                  downloadedApkUri != null -> if (isBn) "Install Update" else "Install Update"
+                  else -> if (isBn) "Download & Install" else "Download & Install"
+                }
+              )
+            }
             Text(
-              text = if (isBn) "Android ইনস্টল করার আগে তোমার অনুমতি চাইবে।" else "Android will ask you to confirm installation; silent installation is not allowed for regular apps.",
+              text = if (isBn) "ডাউনলোডের অগ্রগতি এখানেই দেখাবে। Android শেষ ধাপে তোমার Install confirmation চাইবে।" else "Download progress stays here. Android will ask you to confirm the final installation.",
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               style = MaterialTheme.typography.labelSmall,
             )
