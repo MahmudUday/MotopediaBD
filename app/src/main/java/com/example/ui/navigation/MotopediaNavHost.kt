@@ -188,13 +188,13 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
           ) {
             Surface(
               modifier = Modifier.background(
-                Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), MaterialTheme.colorScheme.surface.copy(alpha = 0.22f), MaterialTheme.colorScheme.primary.copy(alpha = 0.07f))),
+                Brush.linearGradient(listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.primary.copy(alpha = 0.045f))),
                 RoundedCornerShape(28.dp),
               ),
               shape = RoundedCornerShape(28.dp),
-              color = Color.White.copy(alpha = 0.055f),
+              color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
               contentColor = MaterialTheme.colorScheme.onSurface,
-              border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.78f)),
               shadowElevation = 8.dp,
               tonalElevation = 0.dp,
             ) {
@@ -305,7 +305,7 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
         AlertDialog(
           onDismissRequest = { if (!pinChecking) { showImagePinDialog = false; imageManagerPin = ""; pinError = "" } },
           shape = RoundedCornerShape(24.dp),
-          containerColor = GraphiteBase,
+          containerColor = MaterialTheme.colorScheme.surface,
           titleContentColor = MaterialTheme.colorScheme.onSurface,
           textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
           title = {
@@ -647,7 +647,7 @@ private fun navItemColors() =
   NavigationBarItemDefaults.colors(
     selectedIconColor = MaterialTheme.colorScheme.primary,
     selectedTextColor = MaterialTheme.colorScheme.onSurface,
-    indicatorColor = Color.White.copy(alpha = 0.16f),
+    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.13f),
     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
   )
