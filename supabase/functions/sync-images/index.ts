@@ -534,6 +534,20 @@ Deno.serve(async (req) => {
     }
   }
 
+  // Report the real catalog-wide number of models still lacking an approved display image.
+  // The batch size is not a remaining count: a model can be checked and still have no licensed match.
+  const { data: approvedImageRows, error: approvedImageCountError } = await db.from("model_images")
+    .select("model_id")
+    .not("image_url", "is", null)
+    .eq("reuse_allowed", true)
+    .eq("verification_status", "verified")
+    .in("permission_status", ["manufacturer_authorized", "distributor_authorized", "editorial_permitted"])
+    .limit(1000);
+  const approvedModelIds = new Set((approvedImageRows ?? []).map((row) => row.model_id));
+  const modelsRemaining = approvedImageCountError
+    ? null
+    : (models ?? []).filter((model) => !approvedModelIds.has(model.id)).length;
+
   const status = errors ? "partial" : "success";
   await db.from("pipeline_runs").update({
     status,
@@ -545,7 +559,8 @@ Deno.serve(async (req) => {
   return Response.json({
     status,
     modelsChecked: modelsToProcess.length,
-    modelsRemaining: Math.max(0, modelsNeedingImages.length - modelsToProcess.length),
+    modelsRemaining,
+    modelsNotCheckedThisRun: Math.max(0, modelsNeedingImages.length - modelsToProcess.length),
     discovered, checked, uploaded, skipped, errors,
   });
 });
