@@ -19,6 +19,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -94,6 +95,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun MotopediaLaunch(viewModel: MotopediaViewModel) {
+  val settings by viewModel.settings.collectAsStateWithLifecycle()
   var showSplash by remember { mutableStateOf(true) }
 
   Box(modifier = Modifier.fillMaxSize()) {
@@ -102,7 +104,7 @@ private fun MotopediaLaunch(viewModel: MotopediaViewModel) {
       visible = showSplash,
       exit = fadeOut(animationSpec = tween(durationMillis = 240)),
     ) {
-      MotopediaSplashScreen(onFinished = { showSplash = false })
+      MotopediaSplashScreen(language = settings.language, themeMode = settings.themeMode, onFinished = { showSplash = false })
     }
   }
 }
