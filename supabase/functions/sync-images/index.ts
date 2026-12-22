@@ -536,7 +536,11 @@ Deno.serve(async (req) => {
 
   const status = errors ? "partial" : "success";
   await db.from("pipeline_runs").update({
-    status, errors_count: errors, finished_at: new Date().toISOString(),
+    status,
+    models_checked: modelsToProcess.length,
+    models_updated: uploaded,
+    errors_count: errors,
+    finished_at: new Date().toISOString(),
   }).eq("id", run.id);
   return Response.json({
     status,
