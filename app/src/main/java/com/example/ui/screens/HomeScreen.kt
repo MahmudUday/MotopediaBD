@@ -4,6 +4,11 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -407,8 +412,16 @@ private fun QuickToolCard(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val interactionSource = remember { MutableInteractionSource() }
+  val pressed by interactionSource.collectIsPressedAsState()
+  val pressScale by animateFloatAsState(
+    targetValue = if (pressed) 0.97f else 1f,
+    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+    label = "quick_tool_press",
+  )
   Card(
-    modifier = modifier.clickable(onClick = onClick),
+    modifier = modifier.graphicsLayer { scaleX = pressScale; scaleY = pressScale }
+      .clickable(interactionSource = interactionSource, indication = LocalIndication.current, onClick = onClick),
     shape = RoundedCornerShape(16.dp),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
