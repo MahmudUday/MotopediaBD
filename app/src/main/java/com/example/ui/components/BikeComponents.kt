@@ -230,7 +230,7 @@ fun MotorcycleCard(
       }
 
       bike.primaryImage?.let { image ->
-        if (!image.imageUrl.isNullOrBlank()) {
+        if (image.isDisplayable) {
           Text(
             text = "Image: ${image.creditName ?: image.sourceName} · ${image.contentLicense ?: "License details"}",
             style = MaterialTheme.typography.labelSmall,
