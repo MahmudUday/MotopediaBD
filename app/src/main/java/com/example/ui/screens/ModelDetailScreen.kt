@@ -202,13 +202,13 @@ fun ModelDetailScreen(
             items(images, key = { it.id }) { img ->
               Column(modifier = Modifier.width(316.dp)) {
                 BikeImageBox(
-                  imageUrl = img.imageUrl,
+                  imageUrl = img.imageUrl.takeIf { img.isDisplayable },
                   contentDescription = "$modelName — ${img.sourceName}",
                   modifier = Modifier.fillMaxWidth().height(206.dp),
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                  text = if (img.imageUrl.isNullOrBlank()) strings.neutralPlaceholderNote
+                  text = if (!img.isDisplayable) strings.neutralPlaceholderNote
                     else "${strings.imageSourceLabel}: ${img.creditName ?: img.sourceName}",
                   style = MaterialTheme.typography.labelMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
