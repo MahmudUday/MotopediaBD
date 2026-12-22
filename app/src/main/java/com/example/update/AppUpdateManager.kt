@@ -2,6 +2,7 @@ package com.example.update
 
 import android.app.DownloadManager
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Environment
 import com.example.BuildConfig
@@ -43,6 +44,16 @@ data class AppUpdateInfo(
   val releaseUrl: String,
   val apkUrl: String,
 )
+
+data class AppDownloadProgress(
+  val status: Int,
+  val downloadedBytes: Long,
+  val totalBytes: Long,
+  val reason: Int,
+  val apkUri: Uri?,
+) {
+  val percent: Int get() = if (totalBytes > 0L) ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(0, 100) else 0
+}
 
 object AppUpdateManager {
   private val api: GitHubReleaseApi by lazy {
@@ -97,6 +108,27 @@ object AppUpdateManager {
       .apply()
     return id
   }
+
+  fun getDownloadProgress(context: Context, downloadId: Long): AppDownloadProgress? {
+    val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+    val cursor = manager.query(DownloadManager.Query().setFilterById(downloadId))
+    return cursor.use { result ->
+      if (!result.moveToFirst()) return@use null
+      AppDownloadProgress(
+        status = result.getInt(result.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)),
+        downloadedBytes = result.getLong(result.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)),
+        totalBytes = result.getLong(result.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)),
+        reason = result.getInt(result.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON)),
+        apkUri = manager.getUriForDownloadedFile(downloadId),
+      )
+    }
+  }
+
+  fun createInstallIntent(context: Context, apkUri: Uri): Intent =
+    Intent(Intent.ACTION_VIEW).apply {
+      setDataAndType(apkUri, "application/vnd.android.package-archive")
+      addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
 
   private fun compareVersions(left: String, right: String): Int {
     val a = left.split(".").map { it.toIntOrNull() ?: 0 }
