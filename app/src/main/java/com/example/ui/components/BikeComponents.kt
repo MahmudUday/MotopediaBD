@@ -39,6 +39,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -201,6 +202,7 @@ fun MotorcycleCard(
     modifier =
       modifier
         .fillMaxWidth()
+        .animateContentSize()
         .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
         .testTag("bike_card_${bike.model.slug}")
         .clickable(interactionSource = interactionSource, indication = LocalIndication.current, onClick = onClick),
