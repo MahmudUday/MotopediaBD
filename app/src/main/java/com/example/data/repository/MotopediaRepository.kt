@@ -22,6 +22,8 @@ import okhttp3.MultipartBody
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -64,6 +66,18 @@ data class BudgetRecommendation(
   val matchedVariant: VariantEntity,
   val isStretchOption: Boolean,
   val matchScore: Int,
+)
+
+private data class RemoteSyncRows(
+  val brands: List<com.example.data.remote.BrandDto>,
+  val models: List<com.example.data.remote.ModelDto>,
+  val variants: List<com.example.data.remote.VariantDto>,
+  val images: List<com.example.data.remote.ModelImageDto>,
+  val history: List<com.example.data.remote.PriceHistoryDto>,
+  val news: List<com.example.data.remote.NewsDto>,
+  val showrooms: List<com.example.data.remote.ShowroomDto>,
+  val guides: List<com.example.data.remote.GuideDto>,
+  val encyclopedia: List<com.example.data.remote.EncyclopediaDto>,
 )
 
 class MotopediaRepository(
@@ -151,23 +165,31 @@ class MotopediaRepository(
           prevModels.flatMap { it.variants }.associate { it.id to it.priceBdt }
         val prevNewsIds = dao.getNewsSnapshot().map { it.id }.toSet()
 
-        val remoteBrands = api.getBrands()
-        val remoteModels = api.getModels()
-        val remoteVariants = api.getVariants()
-        val remoteImages = buildList {
-          var imageOffset = 0
-          while (true) {
-            val page = api.getImages(limit = 16, offset = imageOffset)
-            addAll(page)
-            if (page.size < 16) break
-            imageOffset += page.size
-          }
+        val remoteRows = coroutineScope {
+          val brandsJob = async { api.getBrands() }
+          val modelsJob = async { api.getModels() }
+          val variantsJob = async { api.getVariants() }
+          val imagesJob = async { api.getImages(limit = 1000, offset = 0) }
+          val historyJob = async { api.getPriceHistory() }
+          val newsJob = async { api.getNews() }
+          val showroomsJob = async { api.getShowrooms() }
+          val guidesJob = async { api.getGuides() }
+          val encyclopediaJob = async { api.getEncyclopedia() }
+          RemoteSyncRows(
+            brands = brandsJob.await(), models = modelsJob.await(), variants = variantsJob.await(),
+            images = imagesJob.await(), history = historyJob.await(), news = newsJob.await(),
+            showrooms = showroomsJob.await(), guides = guidesJob.await(), encyclopedia = encyclopediaJob.await(),
+          )
         }
-        val remoteHistory = api.getPriceHistory()
-        val remoteNews = api.getNews()
-        val remoteShowrooms = api.getShowrooms()
-        val remoteGuides = api.getGuides()
-        val remoteEncyclopedia = api.getEncyclopedia()
+        val remoteBrands = remoteRows.brands
+        val remoteModels = remoteRows.models
+        val remoteVariants = remoteRows.variants
+        val remoteImages = remoteRows.images
+        val remoteHistory = remoteRows.history
+        val remoteNews = remoteRows.news
+        val remoteShowrooms = remoteRows.showrooms
+        val remoteGuides = remoteRows.guides
+        val remoteEncyclopedia = remoteRows.encyclopedia
 
         // Sync parent rows before children. Some cloud child rows can refer to
         // provisional/hidden models that are not present in the public models feed.
