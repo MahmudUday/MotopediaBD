@@ -3,6 +3,7 @@ package com.example
 import com.example.data.local.AppLanguage
 import com.example.data.local.BrandEntity
 import com.example.data.local.ModelEntity
+import com.example.data.local.ModelImageEntity
 import com.example.data.local.MotorcycleWithDetails
 import com.example.data.local.VariantEntity
 import com.example.ui.i18n.formatBdt
@@ -12,6 +13,7 @@ import com.example.ui.viewmodel.MotopediaViewModel
 import com.example.ui.viewmodel.PriceBand
 import com.example.ui.viewmodel.SortOption
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -91,6 +93,37 @@ class MotopediaFilterAndFormatterTest {
         ),
       images = emptyList(),
     )
+
+  @Test
+  fun `unapproved original image url is never selected for display`() {
+    val bike = sampleBike("image-check", "Test Bike", "test", "Sports", "current", 150, null, "")
+      .copy(images = listOf(
+        ModelImageEntity(
+          id = "unapproved", modelId = "image-check", variantId = null,
+          storagePath = null, imageUrl = null, sourceName = "External source",
+          sourceUrl = "https://example.com/source", permissionStatus = "pending_verification",
+          verificationStatus = "unverified", verifiedAt = "2026-12-01T00:00:00Z", sortOrder = 0,
+          originalImageUrl = "https://example.com/image.jpg", reuseAllowed = false,
+        )
+      ))
+    assertNull(bike.primaryImage)
+  }
+
+  @Test
+  fun `approved app image is selected for display`() {
+    val bike = sampleBike("image-ok", "Test Bike", "test", "Sports", "current", 150, null, "")
+      .copy(images = listOf(
+        ModelImageEntity(
+          id = "approved", modelId = "image-ok", variantId = null,
+          storagePath = "image-ok/approved.jpg", imageUrl = "https://cdn.example.com/approved.jpg",
+          sourceName = "Licensed source", sourceUrl = "https://example.com/source",
+          permissionStatus = "editorial_permitted", verificationStatus = "verified",
+          verifiedAt = "2026-12-01T00:00:00Z", sortOrder = 0,
+          originalImageUrl = "https://example.com/original.jpg", reuseAllowed = true,
+        )
+      ))
+    assertEquals("approved", bike.primaryImage?.id)
+  }
 
   @Test
   fun `bdt formatting uses south asian grouping and bangla numerals`() {
