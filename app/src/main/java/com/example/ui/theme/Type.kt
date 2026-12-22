@@ -4,14 +4,15 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.local.AppLanguage
 
 // Native Android sans-serif typography: understated, readable and consistent.
-val SpaceGroteskFontFamily = FontFamily.SansSerif
-val JetBrainsMonoFontFamily = FontFamily.Monospace
+val SpaceGroteskFontFamily = FontFamily(Font(R.font.space_grotesk))
+val JetBrainsMonoFontFamily = FontFamily(Font(R.font.jetbrains_mono))
 val HindSiliguriFontFamily = FontFamily(
   Font(R.font.hind_siliguri_regular, FontWeight.Normal),
   Font(R.font.hind_siliguri_medium, FontWeight.Medium),
@@ -20,7 +21,7 @@ val HindSiliguriFontFamily = FontFamily(
 )
 
 fun buildMotopediaTypography(language: AppLanguage): Typography {
-  val family = if (language == AppLanguage.BN) HindSiliguriFontFamily else FontFamily.SansSerif
+  val family = if (language == AppLanguage.BN) HindSiliguriFontFamily else SpaceGroteskFontFamily
   return Typography(
     displayLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 41.sp, letterSpacing = (-0.65).sp),
     displayMedium = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 37.sp, letterSpacing = (-0.4).sp),
