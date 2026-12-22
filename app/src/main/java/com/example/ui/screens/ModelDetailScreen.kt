@@ -351,15 +351,16 @@ fun ModelDetailScreen(
         }
       }
 
-      // Variant Specifications
+      // Variant Specifications: electric bikes use battery/range terminology instead of petrol fields.
       if (selectedVariant != null) {
         item {
+          val isElectric = selectedVariant.displacementCc == 0
           Card(
             shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-          
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),
+          ) {
             Column(modifier = Modifier.padding(16.dp)) {
               Text(
                 text = strings.specifications,
@@ -368,7 +369,7 @@ fun ModelDetailScreen(
               )
               Spacer(modifier = Modifier.height(8.dp))
 
-              SpecRow("Engine Type", selectedVariant.engineType, strings.unavailable)
+              SpecRow(if (isElectric) "Motor Type" else "Engine Type", selectedVariant.engineType, strings.unavailable)
               SpecRow(
                 "Displacement",
                 selectedVariant.displacementCc?.let {
@@ -376,12 +377,14 @@ fun ModelDetailScreen(
                 },
                 strings.unavailable,
               )
-              SpecRow("Max Power", selectedVariant.maxPower, strings.unavailable)
-              SpecRow("Max Torque", selectedVariant.maxTorque, strings.unavailable)
-              SpecRow("Cooling", selectedVariant.coolingSystem, strings.unavailable)
-              SpecRow("Fuel System", selectedVariant.fuelSystem, strings.unavailable)
+              SpecRow(if (isElectric) "Motor Power" else "Max Power", selectedVariant.maxPower, strings.unavailable)
+              if (!isElectric) {
+                SpecRow("Max Torque", selectedVariant.maxTorque, strings.unavailable)
+                SpecRow("Cooling", selectedVariant.coolingSystem, strings.unavailable)
+              }
+              SpecRow(if (isElectric) "Battery" else "Fuel System", selectedVariant.fuelSystem, strings.unavailable)
               SpecRow("Transmission", selectedVariant.transmission, strings.unavailable)
-              SpecRow("Clutch", selectedVariant.clutchType, strings.unavailable)
+              if (!isElectric) SpecRow("Clutch", selectedVariant.clutchType, strings.unavailable)
               SpecRow("ABS / Braking Assist", selectedVariant.absType, strings.unavailable)
               SpecRow("Front Brake", selectedVariant.brakingFront, strings.unavailable)
               SpecRow("Rear Brake", selectedVariant.brakingRear, strings.unavailable)
@@ -394,11 +397,13 @@ fun ModelDetailScreen(
                 selectedVariant.kerbWeightKg?.let { "${formatSimpleNumber(it, language)} kg" },
                 strings.unavailable,
               )
-              SpecRow(
-                "Fuel Tank",
-                selectedVariant.fuelCapacityL?.let { "${formatSimpleNumber(it, language)} L" },
-                strings.unavailable,
-              )
+              if (!isElectric) {
+                SpecRow(
+                  "Fuel Tank",
+                  selectedVariant.fuelCapacityL?.let { "${formatSimpleNumber(it, language)} L" },
+                  strings.unavailable,
+                )
+              }
               SpecRow(
                 "Seat Height",
                 selectedVariant.seatHeightMm?.let { "${formatSimpleNumber(it, language)} mm" },
@@ -409,7 +414,7 @@ fun ModelDetailScreen(
                 selectedVariant.groundClearanceMm?.let { "${formatSimpleNumber(it, language)} mm" },
                 strings.unavailable,
               )
-              SpecRow("Claimed Mileage", selectedVariant.claimedMileageKmpl, strings.unavailable)
+              SpecRow(if (isElectric) "Range per Charge" else "Claimed Mileage", selectedVariant.claimedMileageKmpl, strings.unavailable)
               SpecRow("Top Speed (Claimed)", selectedVariant.topSpeedKmph, strings.unavailable)
               SpecRow("Lighting", selectedVariant.lighting, strings.unavailable)
               SpecRow("Instrument Cluster", selectedVariant.instrumentCluster, strings.unavailable)
@@ -418,6 +423,21 @@ fun ModelDetailScreen(
                 localizedStatus(selectedVariant.availabilityStatus, strings),
                 strings.unavailable,
               )
+              if (selectedVariant.featuresList.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                  text = if (language == AppLanguage.BN) "প্রধান ফিচার" else "Highlights",
+                  style = MaterialTheme.typography.titleMedium,
+                  color = MaterialTheme.colorScheme.onSurface,
+                )
+                selectedVariant.featuresList.forEach { feature ->
+                  Text(
+                    text = "• $feature",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                }
+              }
             }
           }
         }
@@ -426,7 +446,27 @@ fun ModelDetailScreen(
       // Source transparency: missing values are not guessed or silently filled.
       if (selectedVariant != null) {
         item {
-          val specValues = listOf(
+          val specValues = if (selectedVariant.displacementCc == 0) {
+            listOf(
+              selectedVariant.engineType,
+              selectedVariant.maxPower,
+              selectedVariant.fuelSystem,
+              selectedVariant.absType,
+              selectedVariant.brakingFront,
+              selectedVariant.brakingRear,
+              selectedVariant.frontSuspension,
+              selectedVariant.rearSuspension,
+              selectedVariant.frontTire,
+              selectedVariant.rearTire,
+              selectedVariant.kerbWeightKg?.toString(),
+              selectedVariant.seatHeightMm?.toString(),
+              selectedVariant.groundClearanceMm?.toString(),
+              selectedVariant.claimedMileageKmpl,
+              selectedVariant.topSpeedKmph,
+              selectedVariant.lighting,
+              selectedVariant.instrumentCluster,
+            )
+          } else listOf(
             selectedVariant.engineType,
             selectedVariant.displacementCc?.toString(),
             selectedVariant.maxPower,
