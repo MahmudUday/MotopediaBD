@@ -2,9 +2,12 @@ package com.example.ui.navigation
 
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -394,10 +397,26 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
         navController = navController,
         startDestination = HomeRoute,
         modifier = Modifier.padding(innerPadding),
-        enterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 22 } },
-        exitTransition = { fadeOut(tween(150)) + slideOutHorizontally(tween(150)) { -it / 30 } },
-        popEnterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { -it / 22 } },
-        popExitTransition = { fadeOut(tween(150)) + slideOutHorizontally(tween(150)) { it / 30 } },
+        enterTransition = {
+          fadeIn(tween(240, easing = FastOutSlowInEasing)) +
+            slideInHorizontally(tween(240, easing = FastOutSlowInEasing)) { it / 28 } +
+            scaleIn(initialScale = 0.985f, animationSpec = tween(240, easing = FastOutSlowInEasing))
+        },
+        exitTransition = {
+          fadeOut(tween(170, easing = FastOutSlowInEasing)) +
+            slideOutHorizontally(tween(170, easing = FastOutSlowInEasing)) { -it / 36 } +
+            scaleOut(targetScale = 0.992f, animationSpec = tween(170, easing = FastOutSlowInEasing))
+        },
+        popEnterTransition = {
+          fadeIn(tween(240, easing = FastOutSlowInEasing)) +
+            slideInHorizontally(tween(240, easing = FastOutSlowInEasing)) { -it / 28 } +
+            scaleIn(initialScale = 0.985f, animationSpec = tween(240, easing = FastOutSlowInEasing))
+        },
+        popExitTransition = {
+          fadeOut(tween(170, easing = FastOutSlowInEasing)) +
+            slideOutHorizontally(tween(170, easing = FastOutSlowInEasing)) { it / 36 } +
+            scaleOut(targetScale = 0.992f, animationSpec = tween(170, easing = FastOutSlowInEasing))
+        },
       ) {
         composable<HomeRoute> {
           HomeScreen(
