@@ -241,9 +241,9 @@ data class MotorcycleWithDetails(
   val startingPriceBdt: Int?
     get() = variants.mapNotNull { it.priceBdt }.minOrNull()
 
+  // Only app-delivery images may be rendered. originalImageUrl is provenance/reference data,
+  // not a public display URL; it may point to an image whose reuse is not authorized.
   val primaryImage: ModelImageEntity?
-    get() =
-      images.sortedBy { it.sortOrder }
-        .firstOrNull { !it.imageUrl.isNullOrBlank() || !it.originalImageUrl.isNullOrBlank() }
-        ?: images.sortedBy { it.sortOrder }.firstOrNull()
+    get() = images.sortedBy { it.sortOrder }
+      .firstOrNull { !it.imageUrl.isNullOrBlank() }
 }
