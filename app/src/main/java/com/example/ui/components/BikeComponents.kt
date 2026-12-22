@@ -200,7 +200,7 @@ fun MotorcycleCard(
             .clip(RoundedCornerShape(14.dp))
       ) {
         BikeImageBox(
-          imageUrl = bike.primaryImage?.imageUrl ?: bike.primaryImage?.originalImageUrl,
+          imageUrl = bike.primaryImage?.imageUrl,
           contentDescription = displayName,
           modifier = Modifier.fillMaxSize(),
         )
@@ -230,7 +230,7 @@ fun MotorcycleCard(
       }
 
       bike.primaryImage?.let { image ->
-        if (!image.imageUrl.isNullOrBlank() || !image.originalImageUrl.isNullOrBlank()) {
+        if (!image.imageUrl.isNullOrBlank()) {
           Text(
             text = "Image: ${image.creditName ?: image.sourceName} · ${image.contentLicense ?: "License details"}",
             style = MaterialTheme.typography.labelSmall,
