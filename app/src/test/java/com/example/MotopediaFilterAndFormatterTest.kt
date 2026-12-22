@@ -100,9 +100,9 @@ class MotopediaFilterAndFormatterTest {
       .copy(images = listOf(
         ModelImageEntity(
           id = "unapproved", modelId = "image-check", variantId = null,
-          storagePath = null, imageUrl = null, sourceName = "External source",
+          storagePath = "image-check/unapproved.jpg", imageUrl = "https://cdn.example.com/unapproved.jpg", sourceName = "External source",
           sourceUrl = "https://example.com/source", permissionStatus = "pending_verification",
-          verificationStatus = "unverified", verifiedAt = "2026-12-01T00:00:00Z", sortOrder = 0,
+          verificationStatus = "verified", verifiedAt = "2026-12-01T00:00:00Z", sortOrder = 0,
           originalImageUrl = "https://example.com/image.jpg", reuseAllowed = false,
         )
       ))
