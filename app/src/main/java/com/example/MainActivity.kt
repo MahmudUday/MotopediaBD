@@ -19,6 +19,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,6 +27,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.view.WindowCompat
+import com.example.data.local.AppThemeMode
 import androidx.lifecycle.ViewModelProvider
 import com.example.ui.components.MotopediaSplashScreen
 import com.example.ui.navigation.MotopediaApp
@@ -96,6 +101,22 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun MotopediaLaunch(viewModel: MotopediaViewModel) {
   val settings by viewModel.settings.collectAsStateWithLifecycle()
+  val context = LocalContext.current
+  val systemDark = isSystemInDarkTheme()
+  val darkTheme = when (settings.themeMode) {
+    AppThemeMode.SYSTEM -> systemDark
+    AppThemeMode.DARK -> true
+    AppThemeMode.LIGHT -> false
+  }
+  SideEffect {
+    val activity = context as? ComponentActivity
+    activity?.window?.let { window ->
+      WindowCompat.getInsetsController(window, window.decorView).apply {
+        isAppearanceLightStatusBars = !darkTheme
+        isAppearanceLightNavigationBars = !darkTheme
+      }
+    }
+  }
   var showSplash by remember { mutableStateOf(true) }
 
   Box(modifier = Modifier.fillMaxSize()) {
