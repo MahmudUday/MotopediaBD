@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -156,6 +158,7 @@ fun NewsScreen(
         modifier =
           Modifier
             .fillMaxWidth()
+            .animateContentSize()
             .testTag("news_card_${article.id}")
             .clickable { onOpenArticle(article.id) },
         shape = RoundedCornerShape(16.dp),
@@ -253,7 +256,7 @@ fun NewsArticleScreen(
           AsyncImage(
             model = article.imageUrl,
             contentDescription = null,
-            modifier = Modifier.fillMaxWidth().height(210.dp),
+            modifier = Modifier.fillMaxWidth().height(230.dp).clip(RoundedCornerShape(20.dp)),
             contentScale = ContentScale.Crop,
           )
         }
@@ -281,7 +284,8 @@ fun NewsArticleScreen(
         }
         val hasFullArticle = !licensedBody.isNullOrBlank()
         Surface(
-          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier.animateContentSize(),
+          shape = RoundedCornerShape(18.dp),
           color = MaterialTheme.colorScheme.surface,
           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
