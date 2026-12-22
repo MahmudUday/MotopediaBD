@@ -47,7 +47,10 @@ async function boundedFetch(rawUrl: string, headers: Record<string,string> = {})
   let current = new URL(rawUrl);
   for (let redirects = 0; redirects <= 3; redirects++) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
+    // Yamaha BD's official catalogue has repeatedly timed out at the generic 8s limit.
+    // Keep the shorter limit for all other monitored sources.
+    const timeoutMs = current.hostname === "www.yamahabd.com" ? 12000 : 8000;
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const response = await fetch(current.toString(), {
         headers: { "User-Agent": "MotopediaBD-Discovery/1.0 (+https://github.com/MahmudUday/MotopediaBD)", ...headers },
