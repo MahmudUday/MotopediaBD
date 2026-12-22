@@ -402,24 +402,44 @@ Deno.serve(async (req) => {
   let checked = 0, discovered = 0, uploaded = 0, skipped = 0, errors = 0;
   const { data: models, error: modelsError } = await db.from("models").select("id,name,cc").order("name").limit(250);
   const { data: imageRows, error: imagesError } = await db.from("model_images")
-    .select("id,model_id,image_url,original_image_url").limit(500);
+    .select("id,model_id,image_url,original_image_url,reuse_allowed,verification_status,permission_status").limit(500);
   if (modelsError || imagesError) {
     await db.from("pipeline_runs").update({ status: "failed", errors_count: 1, finished_at: new Date().toISOString() }).eq("id", run.id);
     return Response.json({ error: modelsError?.message ?? imagesError?.message }, { status: 500 });
   }
 
-  const rowsByModel = new Map<string, Array<{ id: string; model_id: string; image_url: string | null; original_image_url: string | null }>>();
+  const rowsByModel = new Map<string, Array<{
+    id: string; model_id: string; image_url: string | null; original_image_url: string | null;
+    reuse_allowed: boolean; verification_status: string; permission_status: string;
+  }>>();
   for (const row of imageRows ?? []) {
     const list = rowsByModel.get(row.model_id) ?? [];
     list.push(row);
     rowsByModel.set(row.model_id, list);
   }
 
-  // Discover only models without a working image. Model-family tokens and engine/model numbers prevent unrelated-bike substitutions.
-  for (const model of models ?? []) {
-    await new Promise((resolve) => setTimeout(resolve, 500));
+  // Process a bounded rotating batch so the Edge Function cannot hit its ~100s execution ceiling
+  // and repeatedly restart at the same alphabetic models. Only an explicitly reusable, verified
+  // delivery image counts as complete; pending manual uploads do not block licensed discovery.
+  const modelsNeedingImages = (models ?? []).filter((model) => {
     const existing = rowsByModel.get(model.id) ?? [];
-    if (existing.some((row) => !!row.image_url)) continue;
+    return !existing.some((row) =>
+      !!row.image_url && row.reuse_allowed && row.verification_status === "verified" &&
+      ["manufacturer_authorized", "distributor_authorized", "editorial_permitted"].includes(row.permission_status)
+    );
+  });
+  const batchSize = 12;
+  const dayNumber = Math.floor(Date.now() / 86_400_000);
+  const startIndex = modelsNeedingImages.length ? (dayNumber * batchSize) % modelsNeedingImages.length : 0;
+  const rotatedModels = [
+    ...modelsNeedingImages.slice(startIndex),
+    ...modelsNeedingImages.slice(0, startIndex),
+  ];
+  const modelsToProcess = rotatedModels.slice(0, batchSize);
+
+  for (const model of modelsToProcess) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const existing = rowsByModel.get(model.id) ?? [];
     try {
       const candidate = await discoverCommonsImage({ id: model.id, name: model.name, cc: model.cc }) ??
         await discoverWikidataCommonsImage({ id: model.id, name: model.name, cc: model.cc }) ??
@@ -518,5 +538,10 @@ Deno.serve(async (req) => {
   await db.from("pipeline_runs").update({
     status, errors_count: errors, finished_at: new Date().toISOString(),
   }).eq("id", run.id);
-  return Response.json({ status, modelsChecked: models?.length ?? 0, discovered, checked, uploaded, skipped, errors });
+  return Response.json({
+    status,
+    modelsChecked: modelsToProcess.length,
+    modelsRemaining: Math.max(0, modelsNeedingImages.length - modelsToProcess.length),
+    discovered, checked, uploaded, skipped, errors,
+  });
 });
