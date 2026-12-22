@@ -511,6 +511,15 @@ fun ModelDetailScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
+              if (selectedVariant.verificationStatus != "verified") {
+                Text(
+                  text = if (language == AppLanguage.BN)
+                    "যাচাই অবস্থা: প্রাথমিক তথ্য — নির্মাতা/ডিলারের কাছ থেকে আরও নিশ্চিতকরণ প্রয়োজন।"
+                  else "Verification status: provisional — further confirmation from the manufacturer or distributor is needed.",
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.error,
+                )
+              }
               if (!selectedVariant.sourceUrl.isNullOrBlank()) {
                 OutlinedButton(
                   onClick = { openSafeHttpsUrl(context, selectedVariant.sourceUrl) },
