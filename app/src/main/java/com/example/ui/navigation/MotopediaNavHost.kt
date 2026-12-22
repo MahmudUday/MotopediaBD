@@ -398,12 +398,12 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
         startDestination = HomeRoute,
         modifier = Modifier.padding(innerPadding),
         enterTransition = {
-          fadeIn(tween(240, easing = FastOutSlowInEasing)) +
+          fadeIn(tween(260, easing = FastOutSlowInEasing)) +
             slideInHorizontally(tween(240, easing = FastOutSlowInEasing)) { it / 28 } +
             scaleIn(initialScale = 0.985f, animationSpec = tween(240, easing = FastOutSlowInEasing))
         },
         exitTransition = {
-          fadeOut(tween(170, easing = FastOutSlowInEasing)) +
+          fadeOut(tween(190, easing = FastOutSlowInEasing)) +
             slideOutHorizontally(tween(170, easing = FastOutSlowInEasing)) { -it / 36 } +
             scaleOut(targetScale = 0.992f, animationSpec = tween(170, easing = FastOutSlowInEasing))
         },
