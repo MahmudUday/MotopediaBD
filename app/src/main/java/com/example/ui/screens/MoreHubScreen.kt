@@ -108,7 +108,6 @@ fun MoreHubScreen(
   var permissionDeniedNote by remember { mutableStateOf(false) }
   var checkingUpdate by remember { mutableStateOf(false) }
   var updateInfo by remember { mutableStateOf<AppUpdateInfo?>(null) }
-  var activeDownloadId by remember { mutableStateOf<Long?>(null) }
   var downloadPercent by remember { mutableStateOf(0) }
   var downloadedApkUri by remember { mutableStateOf<Uri?>(null) }
   var downloadingUpdate by remember { mutableStateOf(false) }
@@ -241,7 +240,6 @@ fun MoreHubScreen(
                     updateMessage = if (isBn) "নিরাপদ APK ডাউনলোড শুরু হচ্ছে…" else "Starting secure APK download…"
                     try {
                       val id = AppUpdateManager.enqueueDownload(context, info)
-                      activeDownloadId = id
                       var finished = false
                       while (!finished) {
                         val status = AppUpdateManager.getDownloadProgress(context, id)
@@ -253,7 +251,18 @@ fun MoreHubScreen(
                           when (status.status) {
                             DownloadManager.STATUS_SUCCESSFUL -> {
                               downloadedApkUri = status.apkUri
-                              updateMessage = if (isBn) "ডাউনলোড সম্পন্ন। এখন Install চাপো।" else "Download complete. Tap Install to open Android setup."
+                              updateMessage = if (isBn) "ডাউনলোড সম্পন্ন। Android installer খোলা হচ্ছে…" else "Download complete. Opening Android installer…"
+                              val ready = status.apkUri
+                              if (ready != null) {
+                                val canInstall = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
+                                if (canInstall) {
+                                  runCatching { context.startActivity(AppUpdateManager.createInstallIntent(context, ready)) }
+                                    .onFailure { updateMessage = it.message ?: "Android installer could not be opened. Tap Install Update to retry." }
+                                } else {
+                                  updateMessage = if (isBn) "ডাউনলোড সম্পন্ন। Install unknown apps অনুমতি চালু করে ফিরে এসে Install চাপো।" else "Download complete. Allow this app to install unknown apps, return here, then tap Install."
+                                  runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + context.packageName))) }
+                                }
+                              }
                               finished = true
                             }
                             DownloadManager.STATUS_FAILED -> {
