@@ -132,7 +132,12 @@ data class ModelImageEntity(
   val permissionUrl: String? = null,
   @ColumnInfo(defaultValue = "0") val reuseAllowed: Boolean = false,
   val discoveredAt: String? = null,
-)
+) {
+  // Render only verified images whose reuse permission has been explicitly confirmed.
+  val isDisplayable: Boolean
+    get() = !imageUrl.isNullOrBlank() && reuseAllowed && verificationStatus == "verified" &&
+      permissionStatus in setOf("manufacturer_authorized", "distributor_authorized", "editorial_permitted")
+}
 
 @Entity(tableName = "price_history", indices = [Index("modelId"), Index("variantId")])
 data class PriceHistoryEntity(
@@ -245,5 +250,5 @@ data class MotorcycleWithDetails(
   // not a public display URL; it may point to an image whose reuse is not authorized.
   val primaryImage: ModelImageEntity?
     get() = images.sortedBy { it.sortOrder }
-      .firstOrNull { !it.imageUrl.isNullOrBlank() }
+      .firstOrNull { it.isDisplayable }
 }
