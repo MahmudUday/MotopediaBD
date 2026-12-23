@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.BuildConfig
+import coil.imageLoader
 import com.example.data.local.AppLanguage
 import com.example.data.local.AppThemeMode
 import com.example.data.local.UserSettings
@@ -106,6 +107,8 @@ fun MoreHubScreen(
   val context = LocalContext.current
   val isBn = settings.language == AppLanguage.BN
   var permissionDeniedNote by remember { mutableStateOf(false) }
+  var showChangelog by remember { mutableStateOf(false) }
+  var cacheMessage by remember { mutableStateOf("") }
   var checkingUpdate by remember { mutableStateOf(false) }
   var updateInfo by remember { mutableStateOf<AppUpdateInfo?>(null) }
   var downloadPercent by remember { mutableStateOf(0) }
@@ -412,6 +415,63 @@ fun MoreHubScreen(
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
+        }
+      }
+    }
+
+    // App maintenance, release notes and device diagnostics.
+    item {
+      Card(
+        modifier = Modifier.fillMaxWidth().testTag("more_advanced_settings"),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+      ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+          Text(if (isBn) "অ্যাপ টুলস ও তথ্য" else "App Tools & Information", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+          Button(
+            onClick = {
+              context.imageLoader.memoryCache?.clear()
+              cacheMessage = if (isBn) "অস্থায়ী image memory cache পরিষ্কার হয়েছে।" else "Temporary image memory cache cleared."
+            },
+            modifier = Modifier.fillMaxWidth().testTag("clear_image_cache"),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface),
+          ) {
+            Text(if (isBn) "ইমেজ ক্যাশ পরিষ্কার" else "Clear Image Cache")
+          }
+          if (cacheMessage.isNotBlank()) {
+            Text(cacheMessage, style = MaterialTheme.typography.labelSmall, color = VerifiedEmerald)
+          }
+          Row(
+            modifier = Modifier.fillMaxWidth().clickable { showChangelog = !showChangelog }.padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+          ) {
+            Column(Modifier.weight(1f)) {
+              Text(if (isBn) "নতুন কী এসেছে" else "What's New", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+              Text(if (isBn) "এই সংস্করণের পরিবর্তনসমূহ" else "Release notes for this version", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(if (showChangelog) "−" else "+", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleLarge)
+          }
+          AnimatedVisibility(visible = showChangelog) {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+              listOf(
+                if (isBn) "হোমের ভাসমান বাইক ছবির overlap ঠিক করা হয়েছে।" else "Fixed the misplaced floating motorcycle image on Home.",
+                if (isBn) "নতুন animated floating bottom navigation।" else "Introduced a redesigned animated floating bottom navigation.",
+                if (isBn) "Settings-এ image cache clear ও app diagnostics যোগ হয়েছে।" else "Added image-cache cleanup and app diagnostics in Settings.",
+                if (isBn) "UI spacing, responsiveness ও stability উন্নত করা হয়েছে।" else "Improved layout responsiveness and stability.",
+              ).forEach { note ->
+                Text("• $note", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+              }
+            }
+          }
+          androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
+          Text(
+            text = "MotopediaBD  v${BuildConfig.VERSION_NAME}  •  Build ${BuildConfig.VERSION_CODE}\nAndroid ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n${if (isBn) "কোনো অ্যাকাউন্ট প্রয়োজন নেই" else "No account required • Local favorites and preferences"}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
         }
       }
     }
