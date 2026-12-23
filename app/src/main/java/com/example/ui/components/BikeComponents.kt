@@ -193,9 +193,14 @@ fun MotorcycleCard(
   val interactionSource = remember { MutableInteractionSource() }
   val pressed by interactionSource.collectIsPressedAsState()
   val pressScale by animateFloatAsState(
-    targetValue = if (pressed) 0.985f else 1f,
+    targetValue = if (pressed) 0.975f else 1f,
     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
     label = "bike_card_press",
+  )
+  val pressTilt by animateFloatAsState(
+    targetValue = if (pressed) -2.2f else 0f,
+    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+    label = "bike_card_depth",
   )
 
   Card(
@@ -203,13 +208,28 @@ fun MotorcycleCard(
       modifier
         .fillMaxWidth()
         .animateContentSize()
-        .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
+        .graphicsLayer {
+          scaleX = pressScale
+          scaleY = pressScale
+          rotationX = pressTilt
+          cameraDistance = 18f * density
+          translationY = if (pressed) 3f else 0f
+        }
         .testTag("bike_card_${bike.model.slug}")
         .clickable(interactionSource = interactionSource, indication = LocalIndication.current, onClick = onClick),
     shape = RoundedCornerShape(22.dp),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.94f)),
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.72f)),
-    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp, pressedElevation = 7.dp),) {
+    border = BorderStroke(
+      1.dp,
+      Brush.linearGradient(
+        listOf(
+          MaterialTheme.colorScheme.primary.copy(alpha = 0.72f),
+          MaterialTheme.colorScheme.outline.copy(alpha = 0.42f),
+          MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+        )
+      )
+    ),
+    elevation = CardDefaults.cardElevation(defaultElevation = 7.dp, pressedElevation = 13.dp),) {
     Column(modifier = Modifier.padding(12.dp)) {
       Box(
         modifier =
