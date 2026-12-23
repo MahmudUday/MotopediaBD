@@ -108,7 +108,7 @@ fun NewsScreen(
               colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
               border = BorderStroke(1.dp, UpcomingAmber.copy(alpha = 0.4f)),
             
-              elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
+              elevation = CardDefaults.cardElevation(defaultElevation = 8.dp, pressedElevation = 14.dp),) {
               Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 StatusBadge(status = bike.model.availabilityStatus, strings = strings)
                 Text(
@@ -165,7 +165,7 @@ fun NewsScreen(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
       
-        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp, pressedElevation = 14.dp),) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Row(
             modifier = Modifier.fillMaxWidth(),
