@@ -310,7 +310,7 @@ fun ModelDetailScreen(
         item {
           Card(
             modifier = Modifier.animateContentSize(),
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
           
