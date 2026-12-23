@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
@@ -40,10 +41,27 @@ import com.example.update.AppUpdateInfo
 import com.example.update.AppUpdateManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.ui.navigation.MotopediaApp
 import com.example.ui.viewmodel.MotopediaViewModel
 
@@ -156,82 +174,200 @@ private fun MotopediaLaunch(viewModel: MotopediaViewModel) {
   }
 
   availableUpdate?.let { info ->
-    AlertDialog(
+    Dialog(
       onDismissRequest = { if (!downloadingUpdate) availableUpdate = null },
-      title = { Text(if (settings.language == com.example.data.local.AppLanguage.BN) "নতুন আপডেট পাওয়া গেছে" else "Update available") },
-      text = {
-        androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
-          Text("MotopediaBD v${info.version}")
-          Text(if (settings.language == com.example.data.local.AppLanguage.BN) "নতুন সংস্করণটি ডাউনলোড করে ইনস্টল করতে পারো।" else "A newer version is ready. Download and install it now.")
-          if (downloadingUpdate) {
-            androidx.compose.material3.LinearProgressIndicator(
-              progress = { updateProgress / 100f },
-              modifier = Modifier.fillMaxWidth(),
-            )
-            Text("${updateProgress}%")
-          }
-          updateError?.let { Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error) }
-        }
-      },
-      confirmButton = {
-        TextButton(
-          enabled = !downloadingUpdate,
-          onClick = {
-            updateScope.launch {
-              downloadingUpdate = true
-              updateError = null
-              try {
-                val id = AppUpdateManager.enqueueDownload(context, info)
-                var finished = false
-                while (!finished) {
-                  val status = AppUpdateManager.getDownloadProgress(context, id)
-                  if (status == null) {
-                    updateError = "Download could not be found. Please retry."
-                    finished = true
-                  } else {
-                    updateProgress = status.percent
-                    when (status.status) {
-                      DownloadManager.STATUS_SUCCESSFUL -> {
-                        val uri = status.apkUri
-                        if (uri == null) {
-                          updateError = "Downloaded APK could not be opened."
-                        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
-                          updateError = if (settings.language == com.example.data.local.AppLanguage.BN) "Install unknown apps অনুমতি চালু করে আবার Install চাপো।" else "Allow this app to install unknown apps, then retry."
-                          runCatching {
-                            context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + context.packageName)))
-                          }
-                        } else {
-                          runCatching { context.startActivity(AppUpdateManager.createInstallIntent(context, uri)) }
-                            .onFailure { updateError = it.message ?: "Android installer could not be opened." }
-                        }
-                        finished = true
-                      }
-                      DownloadManager.STATUS_FAILED -> {
-                        updateError = "Download failed (code ${status.reason}). Please retry."
-                        finished = true
-                      }
-                      else -> delay(650)
-                    }
-                  }
-                }
-              } catch (error: Exception) {
-                updateError = error.message ?: "Could not download the update."
-              } finally {
-                downloadingUpdate = false
+      properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+      val dark = darkTheme
+      val panel = if (dark) Color(0xFF111317) else Color(0xFFFFFFFF)
+      val panelAlt = if (dark) Color(0xFF1B1F25) else Color(0xFFF1F2F5)
+      val border = if (dark) Color(0xFF383E48) else Color(0xFFE0E2E7)
+      Surface(
+        modifier = androidx.compose.ui.Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 22.dp),
+        shape = RoundedCornerShape(30.dp),
+        color = panel,
+        border = BorderStroke(1.dp, border),
+        shadowElevation = 22.dp,
+      ) {
+        Column(
+          modifier = androidx.compose.ui.Modifier.padding(20.dp),
+          verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+          Box(
+            modifier = androidx.compose.ui.Modifier
+              .fillMaxWidth()
+              .height(142.dp)
+              .clip(RoundedCornerShape(22.dp))
+              .background(
+                Brush.linearGradient(
+                  listOf(
+                    if (dark) Color(0xFF351719) else Color(0xFFFFE8E7),
+                    if (dark) Color(0xFF171A20) else Color(0xFFF4F4F6),
+                    if (dark) Color(0xFF242A33) else Color(0xFFE9ECF1),
+                  )
+                )
+              ),
+            contentAlignment = Alignment.Center,
+          ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+              androidx.compose.material3.Icon(
+                imageVector = androidx.compose.material.icons.Icons.Filled.SystemUpdate,
+                contentDescription = null,
+                tint = if (dark) Color(0xFFFF5A57) else Color(0xFFB71C1C),
+                modifier = androidx.compose.ui.Modifier.size(48.dp),
+              )
+              Text(
+                text = "MOTOPEDIA BD",
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp),
+                color = if (dark) Color.White else Color(0xFF17191D),
+              )
+              Surface(
+                shape = RoundedCornerShape(50),
+                color = if (dark) Color(0xFF4A1719) else Color(0xFFFFDAD8),
+              ) {
+                Text(
+                  text = if (settings.language == com.example.data.local.AppLanguage.BN) "নতুন সংস্করণ" else "NEW VERSION",
+                  modifier = androidx.compose.ui.Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                  style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
+                  color = if (dark) Color(0xFFFFDAD8) else Color(0xFF8F1118),
+                )
               }
             }
-          },
-        ) {
+          }
+
+          Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(
+              text = if (settings.language == com.example.data.local.AppLanguage.BN) "নতুন আপডেট এসেছে" else "A fresh ride is ready",
+              style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+              color = if (dark) Color.White else Color(0xFF17191D),
+            )
+            Text(
+              text = if (settings.language == com.example.data.local.AppLanguage.BN)
+                "Motopedia BD-এর নতুন সংস্করণ ডাউনলোড করে আরও ভালো অভিজ্ঞতা নাও।"
+              else "Update Motopedia BD to enjoy the latest improvements and a smoother experience.",
+              style = MaterialTheme.typography.bodyMedium,
+              color = if (dark) Color(0xFFB7BEC8) else Color(0xFF59616C),
+            )
+          }
+
+          Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = panelAlt,
+            border = BorderStroke(1.dp, border),
+          ) {
+            Row(
+              modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+              Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(if (settings.language == com.example.data.local.AppLanguage.BN) "নতুন ভার্সন" else "LATEST VERSION", style = MaterialTheme.typography.labelSmall, color = if (dark) Color(0xFF9DA4AE) else Color(0xFF68717D))
+                Text("v${info.version}", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = if (dark) Color.White else Color(0xFF17191D))
+              }
+              Surface(shape = RoundedCornerShape(50), color = if (dark) Color(0xFF173B2C) else Color(0xFFE2F4EA)) {
+                Text(
+                  if (settings.language == com.example.data.local.AppLanguage.BN) "আপডেট প্রস্তুত" else "UPDATE READY",
+                  modifier = androidx.compose.ui.Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                  style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                  color = if (dark) Color(0xFF80D8A8) else Color(0xFF176B43),
+                )
+              }
+            }
+          }
+
           if (downloadingUpdate) {
-            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-          } else Text(if (settings.language == com.example.data.local.AppLanguage.BN) "আপডেট ইনস্টল" else "Update now")
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+              androidx.compose.material3.LinearProgressIndicator(
+                progress = { updateProgress / 100f },
+                modifier = androidx.compose.ui.Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50)),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = panelAlt,
+              )
+              Text(
+                if (settings.language == com.example.data.local.AppLanguage.BN) "ডাউনলোড হচ্ছে… $updateProgress%" else "Downloading update… $updateProgress%",
+                style = MaterialTheme.typography.labelMedium,
+                color = if (dark) Color(0xFFB7BEC8) else Color(0xFF59616C),
+              )
+            }
+          }
+          updateError?.let {
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+          }
+
+          Button(
+            modifier = androidx.compose.ui.Modifier.fillMaxWidth().height(54.dp),
+            enabled = !downloadingUpdate,
+            shape = RoundedCornerShape(17.dp),
+            colors = ButtonDefaults.buttonColors(
+              containerColor = if (dark) Color(0xFFE53935) else Color(0xFFB71C1C),
+              contentColor = Color.White,
+              disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+            ),
+            onClick = {
+              updateScope.launch {
+                downloadingUpdate = true
+                updateError = null
+                try {
+                  val id = AppUpdateManager.enqueueDownload(context, info)
+                  var finished = false
+                  while (!finished) {
+                    val status = AppUpdateManager.getDownloadProgress(context, id)
+                    if (status == null) {
+                      updateError = if (settings.language == com.example.data.local.AppLanguage.BN) "ডাউনলোড পাওয়া যায়নি। আবার চেষ্টা করো।" else "Download could not be found. Please retry."
+                      finished = true
+                    } else {
+                      updateProgress = status.percent
+                      when (status.status) {
+                        DownloadManager.STATUS_SUCCESSFUL -> {
+                          val uri = status.apkUri
+                          if (uri == null) {
+                            updateError = "Downloaded APK could not be opened."
+                          } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
+                            updateError = if (settings.language == com.example.data.local.AppLanguage.BN) "Install unknown apps অনুমতি চালু করে আবার Install চাপো।" else "Allow this app to install unknown apps, then retry."
+                            runCatching {
+                              context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + context.packageName)))
+                            }
+                          } else {
+                            runCatching { context.startActivity(AppUpdateManager.createInstallIntent(context, uri)) }
+                              .onFailure { updateError = it.message ?: "Android installer could not be opened." }
+                          }
+                          finished = true
+                        }
+                        DownloadManager.STATUS_FAILED -> {
+                          updateError = "Download failed (code ${status.reason}). Please retry."
+                          finished = true
+                        }
+                        else -> delay(650)
+                      }
+                    }
+                  }
+                } catch (error: Exception) {
+                  updateError = error.message ?: "Could not download the update."
+                } finally {
+                  downloadingUpdate = false
+                }
+              }
+            },
+          ) {
+            if (downloadingUpdate) {
+              CircularProgressIndicator(modifier = androidx.compose.ui.Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
+              Spacer(androidx.compose.ui.Modifier.size(9.dp))
+              Text(if (settings.language == com.example.data.local.AppLanguage.BN) "ডাউনলোড হচ্ছে" else "Downloading…")
+            } else {
+              Text(if (settings.language == com.example.data.local.AppLanguage.BN) "আপডেট ইনস্টল করো" else "Update now", style = MaterialTheme.typography.titleMedium)
+            }
+          }
+          androidx.compose.material3.TextButton(
+            modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
+            enabled = !downloadingUpdate,
+            onClick = { availableUpdate = null },
+          ) {
+            Text(if (settings.language == com.example.data.local.AppLanguage.BN) "পরে করব" else "Maybe later", color = if (dark) Color(0xFFB7BEC8) else Color(0xFF59616C))
+          }
         }
-      },
-      dismissButton = {
-        TextButton(enabled = !downloadingUpdate, onClick = { availableUpdate = null }) {
-          Text(if (settings.language == com.example.data.local.AppLanguage.BN) "পরে" else "Later")
-        }
-      },
-    )
+      }
+    }
   }
 }
