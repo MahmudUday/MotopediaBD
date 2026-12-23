@@ -103,8 +103,8 @@ fun HomeScreen(
       Modifier
         .fillMaxSize()
         .background(MaterialTheme.colorScheme.background),
-    contentPadding = PaddingValues(bottom = 24.dp),
-    verticalArrangement = Arrangement.spacedBy(20.dp),
+    contentPadding = PaddingValues(bottom = 30.dp),
+    verticalArrangement = Arrangement.spacedBy(22.dp),
   ) {
     // Top Header + AMOLED Hero Banner
     item {
@@ -466,7 +466,7 @@ private fun SectionHeader(title: String) {
     horizontalArrangement = Arrangement.spacedBy(10.dp),
   ) {
     Box(
-      modifier = Modifier.width(4.dp).height(22.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary),
+      modifier = Modifier.width(4.dp).height(24.dp).clip(RoundedCornerShape(50)).background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)))),
     )
     Text(
       text = title,
