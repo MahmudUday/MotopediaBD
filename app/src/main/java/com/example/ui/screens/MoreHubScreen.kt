@@ -528,7 +528,7 @@ private fun MoreMenuCard(
 ) {
   Card(
     modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
-    shape = RoundedCornerShape(16.dp),
+    shape = RoundedCornerShape(20.dp),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
   
