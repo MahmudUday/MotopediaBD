@@ -266,6 +266,7 @@ fun CompareScreen(
           "Price (BDT)" to selectedVariants.map { formatBdt(it.second?.priceBdt, language) },
           "Status" to selectedVariants.map { localizedStatus(it.first.model.availabilityStatus, strings) },
           "Category" to selectedVariants.map { it.first.model.category },
+          "Engine / Motor Type" to selectedVariants.map { it.second?.engineType ?: strings.unavailable },
           "Engine CC / Motor" to
             selectedVariants.map { (_, v) ->
               v?.displacementCc?.let {
@@ -285,6 +286,10 @@ fun CompareScreen(
           "Front Brake" to selectedVariants.map { it.second?.brakingFront ?: strings.unavailable },
           "Rear Brake" to selectedVariants.map { it.second?.brakingRear ?: strings.unavailable },
           "Front Susp." to selectedVariants.map { it.second?.frontSuspension ?: strings.unavailable },
+          "Rear Susp." to selectedVariants.map { it.second?.rearSuspension ?: strings.unavailable },
+          "Front Tire" to selectedVariants.map { it.second?.frontTire ?: strings.unavailable },
+          "Rear Tire" to selectedVariants.map { it.second?.rearTire ?: strings.unavailable },
+          "Top Speed" to selectedVariants.map { it.second?.topSpeedKmph ?: strings.unavailable },
           "Kerb Weight" to
             selectedVariants.map { (_, v) ->
               v?.kerbWeightKg?.let { "${formatSimpleNumber(it, language)} kg" }
