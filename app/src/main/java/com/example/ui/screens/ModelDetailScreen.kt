@@ -370,54 +370,53 @@ fun ModelDetailScreen(
               Spacer(modifier = Modifier.height(8.dp))
 
               SpecRow(if (isElectric) "Motor Type" else "Engine Type", selectedVariant.engineType, strings.unavailable)
-              SpecRow(
-                "Displacement",
-                selectedVariant.displacementCc?.let {
-                  if (it == 0) "Electric Motor" else "${formatSimpleNumber(it, language)} cc"
-                },
-                strings.unavailable,
-              )
-              SpecRow(if (isElectric) "Motor Power" else "Max Power", selectedVariant.maxPower, strings.unavailable)
               if (!isElectric) {
+                SpecRow("Displacement", selectedVariant.displacementCc?.let { "${formatSimpleNumber(it, language)} cc" }, strings.unavailable)
+                SpecRow("Max Power", selectedVariant.maxPower, strings.unavailable)
                 SpecRow("Max Torque", selectedVariant.maxTorque, strings.unavailable)
                 SpecRow("Cooling", selectedVariant.coolingSystem, strings.unavailable)
+                SpecRow("Fuel System", selectedVariant.fuelSystem, strings.unavailable)
+                SpecRow("Transmission", selectedVariant.transmission, strings.unavailable)
+                SpecRow("Clutch", selectedVariant.clutchType, strings.unavailable)
+                SpecRow("ABS / Braking Assist", selectedVariant.absType, strings.unavailable)
+                SpecRow("Front Brake", selectedVariant.brakingFront, strings.unavailable)
+                SpecRow("Rear Brake", selectedVariant.brakingRear, strings.unavailable)
+                SpecRow("Front Suspension", selectedVariant.frontSuspension, strings.unavailable)
+                SpecRow("Rear Suspension", selectedVariant.rearSuspension, strings.unavailable)
+                SpecRow("Front Tire", selectedVariant.frontTire, strings.unavailable)
+                SpecRow("Rear Tire", selectedVariant.rearTire, strings.unavailable)
+                SpecRow("Kerb Weight", selectedVariant.kerbWeightKg?.let { "${formatSimpleNumber(it, language)} kg" }, strings.unavailable)
+                SpecRow("Fuel Tank", selectedVariant.fuelCapacityL?.let { "${formatSimpleNumber(it, language)} L" }, strings.unavailable)
+                SpecRow("Seat Height", selectedVariant.seatHeightMm?.let { "${formatSimpleNumber(it, language)} mm" }, strings.unavailable)
+                SpecRow("Ground Clearance", selectedVariant.groundClearanceMm?.let { "${formatSimpleNumber(it, language)} mm" }, strings.unavailable)
+                SpecRow("Claimed Mileage", selectedVariant.claimedMileageKmpl, strings.unavailable)
+                SpecRow("Top Speed (Claimed)", selectedVariant.topSpeedKmph, strings.unavailable)
+                SpecRow("Lighting", selectedVariant.lighting, strings.unavailable)
+                SpecRow("Instrument Cluster", selectedVariant.instrumentCluster, strings.unavailable)
+              } else {
+                SpecRow("Displacement", "Electric Motor", strings.unavailable)
+                SpecRow("Motor Power", selectedVariant.maxPower, strings.unavailable)
+                SpecRow("Battery", selectedVariant.fuelSystem, strings.unavailable)
+                val chargingTime = selectedVariant.featuresList.firstOrNull {
+                  it.contains("charging", ignoreCase = true) && it.any(Char::isDigit)
+                }?.replace(Regex("(?i)\\s*charging\\s*$"), "")?.removePrefix("Charging time: ")
+                SpecRowIfAvailable("Charging Time", chargingTime, strings.unavailable)
+                SpecRowIfAvailable("Transmission", selectedVariant.transmission, strings.unavailable)
+                SpecRowIfAvailable("Braking Assist", selectedVariant.absType, strings.unavailable)
+                SpecRowIfAvailable("Front Brake", selectedVariant.brakingFront, strings.unavailable)
+                SpecRowIfAvailable("Rear Brake", selectedVariant.brakingRear, strings.unavailable)
+                SpecRowIfAvailable("Front Suspension", selectedVariant.frontSuspension, strings.unavailable)
+                SpecRowIfAvailable("Rear Suspension", selectedVariant.rearSuspension, strings.unavailable)
+                SpecRowIfAvailable("Front Tire", selectedVariant.frontTire, strings.unavailable)
+                SpecRowIfAvailable("Rear Tire", selectedVariant.rearTire, strings.unavailable)
+                SpecRowIfAvailable("Kerb Weight", selectedVariant.kerbWeightKg?.let { "${formatSimpleNumber(it, language)} kg" }, strings.unavailable)
+                SpecRowIfAvailable("Seat Height", selectedVariant.seatHeightMm?.let { "${formatSimpleNumber(it, language)} mm" }, strings.unavailable)
+                SpecRowIfAvailable("Ground Clearance", selectedVariant.groundClearanceMm?.let { "${formatSimpleNumber(it, language)} mm" }, strings.unavailable)
+                SpecRow("Range per Charge", selectedVariant.claimedMileageKmpl, strings.unavailable)
+                SpecRow("Top Speed (Claimed)", selectedVariant.topSpeedKmph, strings.unavailable)
+                SpecRowIfAvailable("Lighting", selectedVariant.lighting, strings.unavailable)
+                SpecRowIfAvailable("Instrument Cluster", selectedVariant.instrumentCluster, strings.unavailable)
               }
-              SpecRow(if (isElectric) "Battery" else "Fuel System", selectedVariant.fuelSystem, strings.unavailable)
-              SpecRow("Transmission", selectedVariant.transmission, strings.unavailable)
-              if (!isElectric) SpecRow("Clutch", selectedVariant.clutchType, strings.unavailable)
-              SpecRow("ABS / Braking Assist", selectedVariant.absType, strings.unavailable)
-              SpecRow("Front Brake", selectedVariant.brakingFront, strings.unavailable)
-              SpecRow("Rear Brake", selectedVariant.brakingRear, strings.unavailable)
-              SpecRow("Front Suspension", selectedVariant.frontSuspension, strings.unavailable)
-              SpecRow("Rear Suspension", selectedVariant.rearSuspension, strings.unavailable)
-              SpecRow("Front Tire", selectedVariant.frontTire, strings.unavailable)
-              SpecRow("Rear Tire", selectedVariant.rearTire, strings.unavailable)
-              SpecRow(
-                "Kerb Weight",
-                selectedVariant.kerbWeightKg?.let { "${formatSimpleNumber(it, language)} kg" },
-                strings.unavailable,
-              )
-              if (!isElectric) {
-                SpecRow(
-                  "Fuel Tank",
-                  selectedVariant.fuelCapacityL?.let { "${formatSimpleNumber(it, language)} L" },
-                  strings.unavailable,
-                )
-              }
-              SpecRow(
-                "Seat Height",
-                selectedVariant.seatHeightMm?.let { "${formatSimpleNumber(it, language)} mm" },
-                strings.unavailable,
-              )
-              SpecRow(
-                "Ground Clearance",
-                selectedVariant.groundClearanceMm?.let { "${formatSimpleNumber(it, language)} mm" },
-                strings.unavailable,
-              )
-              SpecRow(if (isElectric) "Range per Charge" else "Claimed Mileage", selectedVariant.claimedMileageKmpl, strings.unavailable)
-              SpecRow("Top Speed (Claimed)", selectedVariant.topSpeedKmph, strings.unavailable)
-              SpecRow("Lighting", selectedVariant.lighting, strings.unavailable)
-              SpecRow("Instrument Cluster", selectedVariant.instrumentCluster, strings.unavailable)
               SpecRow(
                 "Market Status",
                 localizedStatus(selectedVariant.availabilityStatus, strings),
@@ -447,24 +446,16 @@ fun ModelDetailScreen(
       if (selectedVariant != null) {
         item {
           val specValues = if (selectedVariant.displacementCc == 0) {
+            // Count only core EV data that manufacturers routinely publish.
+            // Optional chassis/electronics details stay hidden unless a source lists them.
             listOf(
               selectedVariant.engineType,
               selectedVariant.maxPower,
               selectedVariant.fuelSystem,
-              selectedVariant.absType,
               selectedVariant.brakingFront,
               selectedVariant.brakingRear,
-              selectedVariant.frontSuspension,
-              selectedVariant.rearSuspension,
-              selectedVariant.frontTire,
-              selectedVariant.rearTire,
-              selectedVariant.kerbWeightKg?.toString(),
-              selectedVariant.seatHeightMm?.toString(),
-              selectedVariant.groundClearanceMm?.toString(),
               selectedVariant.claimedMileageKmpl,
               selectedVariant.topSpeedKmph,
-              selectedVariant.lighting,
-              selectedVariant.instrumentCluster,
             )
           } else listOf(
             selectedVariant.engineType,
@@ -507,7 +498,7 @@ fun ModelDetailScreen(
               Text(
                 text = if (language == AppLanguage.BN)
                   "এই ভ্যারিয়েন্টে " + missingCount.toString() + "টি স্পেসিফিকেশন এখনো নির্ভরযোগ্য উৎসে পাওয়া যায়নি। ফাঁকা তথ্য অনুমান করে দেখানো হচ্ছে না।"
-                else "$missingCount specification fields are not currently available from a reliable source. Missing values are not guessed.",
+                else if (selectedVariant.displacementCc == 0) "$missingCount core EV specification fields are not available from a reliable source. Optional unpublished details are not guessed." else "$missingCount specification fields are not currently available from a reliable source. Missing values are not guessed.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -780,5 +771,13 @@ fun ModelDetailScreen(
         Spacer(modifier = Modifier.height(16.dp))
       }
     }
+  }
+}
+
+
+@Composable
+private fun SpecRowIfAvailable(label: String, value: String?, unavailableLabel: String) {
+  if (!value.isNullOrBlank()) {
+    SpecRow(label, value, unavailableLabel)
   }
 }
