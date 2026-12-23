@@ -6,6 +6,11 @@ import androidx.compose.foundation.background
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -94,6 +99,26 @@ fun HomeScreen(
 ) {
   var titlePressed by remember { mutableStateOf(false) }
   val titleScale by animateFloatAsState(if (titlePressed) 0.965f else 1f, label = "titleTapScale")
+  // A visibly animated hero layer: lightweight Compose transforms, no video or heavy 3D renderer.
+  val heroMotion = rememberInfiniteTransition(label = "motopedia_hero_motion")
+  val heroFloat by heroMotion.animateFloat(
+    initialValue = -5f,
+    targetValue = 5f,
+    animationSpec = infiniteRepeatable(
+      animation = tween(3600, easing = FastOutSlowInEasing),
+      repeatMode = RepeatMode.Reverse,
+    ),
+    label = "hero_float",
+  )
+  val heroTilt by heroMotion.animateFloat(
+    initialValue = -0.7f,
+    targetValue = 0.7f,
+    animationSpec = infiniteRepeatable(
+      animation = tween(5200, easing = FastOutSlowInEasing),
+      repeatMode = RepeatMode.Reverse,
+    ),
+    label = "hero_tilt",
+  )
   val featured = bikes.filter { it.model.isFeatured }
   val trending = bikes.filter { it.model.isTrending }
   val recentlyUpdated = bikes.sortedByDescending { it.model.verifiedAt }.take(6)
@@ -118,7 +143,14 @@ fun HomeScreen(
           painter = painterResource(id = R.drawable.img_hero_motopedia),
           contentDescription = strings.tagline,
           contentScale = ContentScale.Crop,
-          modifier = Modifier.fillMaxSize(),
+          modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+              translationY = heroFloat
+              rotationZ = heroTilt
+              scaleX = 1.045f
+              scaleY = 1.045f
+            },
         )
         Box(
           modifier =
