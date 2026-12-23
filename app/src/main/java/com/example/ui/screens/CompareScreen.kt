@@ -125,7 +125,7 @@ fun CompareScreen(
                 .height(176.dp)
                 .testTag("compare_add_slot_$slot")
                 .clickable { showPicker = true },
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
           
