@@ -192,10 +192,10 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
                 RoundedCornerShape(28.dp),
               ),
               shape = RoundedCornerShape(28.dp),
-              color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+              color = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
               contentColor = MaterialTheme.colorScheme.onSurface,
               border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.78f)),
-              shadowElevation = 8.dp,
+              shadowElevation = 12.dp,
               tonalElevation = 0.dp,
             ) {
               NavigationBar(
@@ -400,12 +400,12 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
         enterTransition = {
           fadeIn(tween(260, easing = FastOutSlowInEasing)) +
             slideInHorizontally(tween(240, easing = FastOutSlowInEasing)) { it / 28 } +
-            scaleIn(initialScale = 0.985f, animationSpec = tween(240, easing = FastOutSlowInEasing))
+            scaleIn(initialScale = 0.99f, animationSpec = tween(240, easing = FastOutSlowInEasing))
         },
         exitTransition = {
           fadeOut(tween(190, easing = FastOutSlowInEasing)) +
             slideOutHorizontally(tween(170, easing = FastOutSlowInEasing)) { -it / 36 } +
-            scaleOut(targetScale = 0.992f, animationSpec = tween(170, easing = FastOutSlowInEasing))
+            scaleOut(targetScale = 0.996f, animationSpec = tween(170, easing = FastOutSlowInEasing))
         },
         popEnterTransition = {
           fadeIn(tween(240, easing = FastOutSlowInEasing)) +
