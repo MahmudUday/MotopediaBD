@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.AppLanguage
 import com.example.data.local.MotorcycleWithDetails
+import com.example.ui.components.BikeImageBox
 import com.example.ui.components.MotorcycleCard
 import com.example.ui.components.StatusBadge
 import com.example.ui.i18n.AppStrings
@@ -120,6 +121,7 @@ fun HomeScreen(
     label = "hero_tilt",
   )
   val featured = bikes.filter { it.model.isFeatured }
+  val heroBike = featured.firstOrNull() ?: bikes.firstOrNull()
   val trending = bikes.filter { it.model.isTrending }
   val recentlyUpdated = bikes.sortedByDescending { it.model.verifiedAt }.take(6)
 
@@ -167,6 +169,45 @@ fun HomeScreen(
                 )
               )
         )
+
+        // Floating motorcycle showcase with real perspective depth.
+        heroBike?.let { bike ->
+          Box(
+            modifier = Modifier
+              .align(Alignment.CenterEnd)
+              .padding(end = 8.dp, top = 34.dp)
+              .size(width = 214.dp, height = 150.dp)
+              .graphicsLayer {
+                rotationY = -13f + heroTilt * 2f
+                rotationX = 3f
+                rotationZ = -2.5f
+                translationY = heroFloat
+                cameraDistance = 20f * density
+                shadowElevation = 22f
+              },
+            contentAlignment = Alignment.Center,
+          ) {
+            Box(
+              modifier = Modifier
+                .fillMaxSize()
+                .background(
+                  Brush.radialGradient(
+                    listOf(
+                      MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
+                      MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+                      Color.Transparent,
+                    )
+                  ),
+                  CircleShape,
+                )
+            )
+            BikeImageBox(
+              imageUrl = bike.primaryImage?.imageUrl,
+              contentDescription = if (language == AppLanguage.BN) bike.model.nameBn else bike.model.name,
+              modifier = Modifier.fillMaxSize().padding(5.dp),
+            )
+          }
+        }
 
         Column(
           modifier =
