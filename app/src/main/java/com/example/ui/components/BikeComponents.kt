@@ -208,8 +208,8 @@ fun MotorcycleCard(
         .clickable(interactionSource = interactionSource, indication = LocalIndication.current, onClick = onClick),
     shape = RoundedCornerShape(22.dp),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.94f)),
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)),
-    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp, pressedElevation = 5.dp),) {
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.72f)),
+    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp, pressedElevation = 7.dp),) {
     Column(modifier = Modifier.padding(12.dp)) {
       Box(
         modifier =
