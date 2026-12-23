@@ -195,7 +195,7 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
               color = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
               contentColor = MaterialTheme.colorScheme.onSurface,
               border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.78f)),
-              shadowElevation = 12.dp,
+              shadowElevation = 9.dp,
               tonalElevation = 0.dp,
             ) {
               NavigationBar(
@@ -646,8 +646,8 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
 private fun navItemColors() =
   NavigationBarItemDefaults.colors(
     selectedIconColor = MaterialTheme.colorScheme.primary,
-    selectedTextColor = MaterialTheme.colorScheme.onSurface,
-    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.13f),
+    selectedTextColor = MaterialTheme.colorScheme.primary,
+    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
   )
