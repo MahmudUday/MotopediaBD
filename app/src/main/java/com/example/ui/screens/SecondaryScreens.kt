@@ -143,7 +143,7 @@ fun BudgetFinderScreen(
           colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         
-          elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
+          elevation = CardDefaults.cardElevation(defaultElevation = 8.dp, pressedElevation = 14.dp),) {
           Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
               text = formatBdt(budgetInt, language),
@@ -220,7 +220,7 @@ fun BudgetFinderScreen(
           colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         
-          elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
+          elevation = CardDefaults.cardElevation(defaultElevation = 8.dp, pressedElevation = 14.dp),) {
           Row(
             modifier = Modifier.padding(14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -381,7 +381,7 @@ fun ShowroomsScreen(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
           
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp, pressedElevation = 14.dp),) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
               Text(
                 text = if (language == AppLanguage.BN) "এই জেলায় তালিকাভুক্ত শোরুম পাওয়া যায়নি" else "No showroom is currently listed for this district",
@@ -434,7 +434,7 @@ fun ShowroomsScreen(
           colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         
-          elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
+          elevation = CardDefaults.cardElevation(defaultElevation = 8.dp, pressedElevation = 14.dp),) {
           Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
               modifier = Modifier.fillMaxWidth(),
@@ -531,7 +531,7 @@ fun GuidesScreen(
           colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         
-          elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
+          elevation = CardDefaults.cardElevation(defaultElevation = 8.dp, pressedElevation = 14.dp),) {
           Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
               modifier = Modifier.fillMaxWidth(),
@@ -614,7 +614,7 @@ fun EncyclopediaScreen(
           colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         
-          elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
+          elevation = CardDefaults.cardElevation(defaultElevation = 8.dp, pressedElevation = 14.dp),) {
           Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
               modifier = Modifier.fillMaxWidth(),
@@ -749,7 +749,7 @@ fun NotificationsScreen(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
           
-            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp, pressedElevation = 14.dp),) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
               Text(
                 text = alert.type.uppercase(),
