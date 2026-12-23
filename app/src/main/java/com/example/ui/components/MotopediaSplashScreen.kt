@@ -113,34 +113,53 @@ fun MotopediaSplashScreen(
       Canvas(Modifier.size(width = 250.dp, height = 132.dp)) {
         val w = size.width
         val h = size.height
-        val left = Offset(w * .20f, h * .70f)
-        val right = Offset(w * .80f, h * .70f)
-        val radius = h * .235f
-        val stroke = 3.dp.toPx()
-        val frame = accent
-        val detail = foreground.copy(alpha = .88f)
-        drawCircle(frame.copy(alpha = .95f), radius, left, style = Stroke(width = stroke))
-        drawCircle(frame.copy(alpha = .95f), radius, right, style = Stroke(width = stroke))
-        drawCircle(muted.copy(alpha = .5f), radius * .68f, left, style = Stroke(width = 1.dp.toPx()))
-        drawCircle(muted.copy(alpha = .5f), radius * .68f, right, style = Stroke(width = 1.dp.toPx()))
-        val crank = Offset(w * .49f, h * .70f)
-        val seat = Offset(w * .34f, h * .34f)
-        val tankTop = Offset(w * .57f, h * .32f)
-        val tankBottom = Offset(w * .62f, h * .52f)
-        val head = Offset(w * .70f, h * .38f)
-        drawLine(frame, left, seat, stroke, StrokeCap.Round)
-        drawLine(frame, seat, crank, stroke, StrokeCap.Round)
-        drawLine(frame, crank, left, stroke, StrokeCap.Round)
-        drawLine(frame, crank, tankBottom, stroke, StrokeCap.Round)
-        drawLine(frame, tankBottom, head, stroke, StrokeCap.Round)
-        drawLine(frame, head, right, stroke, StrokeCap.Round)
-        drawLine(detail, seat, Offset(w * .46f, h * .34f), 4.dp.toPx(), StrokeCap.Round)
-        drawLine(frame, tankTop, tankBottom, stroke, StrokeCap.Round)
-        drawLine(frame, tankTop, Offset(w * .52f, h * .36f), stroke, StrokeCap.Round)
-        drawLine(frame, head, Offset(w * .75f, h * .20f), stroke, StrokeCap.Round)
-        drawLine(detail, Offset(w * .72f, h * .20f), Offset(w * .82f, h * .20f), stroke, StrokeCap.Round)
-        drawLine(muted, Offset(w * .25f, h * .50f), Offset(w * .35f, h * .44f), 2.dp.toPx(), StrokeCap.Round)
-        drawLine(muted, Offset(w * .35f, h * .44f), Offset(w * .44f, h * .44f), 2.dp.toPx(), StrokeCap.Round)
+        val rear = Offset(w * .20f, h * .72f)
+        val front = Offset(w * .80f, h * .72f)
+        val wheelRadius = h * .205f
+        val stroke = 3.2.dp.toPx()
+        val body = accent
+        val detail = foreground.copy(alpha = .92f)
+        val soft = muted.copy(alpha = .72f)
+
+        // Motorcycle wheels, hubs and brake discs.
+        listOf(rear, front).forEach { wheel ->
+          drawCircle(body, wheelRadius, wheel, style = Stroke(width = stroke))
+          drawCircle(soft.copy(alpha = .65f), wheelRadius * .72f, wheel, style = Stroke(width = 1.2.dp.toPx()))
+          drawCircle(detail, wheelRadius * .18f, wheel)
+          drawCircle(soft, wheelRadius * .34f, wheel, style = Stroke(width = 1.dp.toPx()))
+        }
+
+        // Rear swingarm, frame and compact engine block.
+        val engine = Offset(w * .51f, h * .62f)
+        drawLine(detail, rear, engine, stroke, StrokeCap.Round)
+        drawLine(body, engine, Offset(w * .63f, h * .51f), stroke, StrokeCap.Round)
+        drawLine(body, Offset(w * .37f, h * .40f), engine, stroke, StrokeCap.Round)
+        drawCircle(soft, h * .105f, engine, style = Stroke(width = 2.dp.toPx()))
+        drawLine(soft, Offset(w * .45f, h * .62f), Offset(w * .58f, h * .62f), 2.dp.toPx(), StrokeCap.Round)
+
+        // Sport seat, rear cowl and fuel tank silhouette.
+        drawLine(detail, Offset(w * .29f, h * .36f), Offset(w * .47f, h * .36f), 5.dp.toPx(), StrokeCap.Round)
+        drawLine(body, Offset(w * .29f, h * .36f), Offset(w * .20f, h * .46f), stroke, StrokeCap.Round)
+        drawLine(body, Offset(w * .20f, h * .46f), Offset(w * .34f, h * .49f), stroke, StrokeCap.Round)
+        drawLine(body, Offset(w * .43f, h * .35f), Offset(w * .58f, h * .31f), stroke, StrokeCap.Round)
+        drawLine(body, Offset(w * .58f, h * .31f), Offset(w * .67f, h * .43f), stroke, StrokeCap.Round)
+        drawLine(body, Offset(w * .67f, h * .43f), Offset(w * .63f, h * .53f), stroke, StrokeCap.Round)
+        drawLine(body, Offset(w * .63f, h * .53f), Offset(w * .49f, h * .53f), stroke, StrokeCap.Round)
+        drawLine(body, Offset(w * .49f, h * .53f), Offset(w * .43f, h * .35f), stroke, StrokeCap.Round)
+
+        // Front fairing, fork, fender, handlebar and headlamp.
+        drawLine(body, Offset(w * .66f, h * .42f), Offset(w * .75f, h * .43f), 5.dp.toPx(), StrokeCap.Round)
+        drawLine(body, Offset(w * .75f, h * .43f), Offset(w * .80f, h * .72f), stroke, StrokeCap.Round)
+        drawLine(soft, Offset(w * .73f, h * .43f), Offset(w * .78f, h * .70f), 1.5.dp.toPx(), StrokeCap.Round)
+        drawLine(detail, Offset(w * .70f, h * .29f), Offset(w * .82f, h * .28f), stroke, StrokeCap.Round)
+        drawLine(body, Offset(w * .74f, h * .29f), Offset(w * .71f, h * .39f), stroke, StrokeCap.Round)
+        drawLine(detail, Offset(w * .74f, h * .39f), Offset(w * .80f, h * .39f), 3.dp.toPx(), StrokeCap.Round)
+        drawLine(soft, Offset(w * .72f, h * .66f), Offset(w * .88f, h * .66f), 2.dp.toPx(), StrokeCap.Round)
+
+        // Rear shock and exhaust give it a clear motorbike profile.
+        drawLine(soft, Offset(w * .36f, h * .48f), Offset(w * .44f, h * .65f), 2.dp.toPx(), StrokeCap.Round)
+        drawLine(detail, Offset(w * .35f, h * .68f), Offset(w * .57f, h * .72f), 4.dp.toPx(), StrokeCap.Round)
+        drawLine(soft, Offset(w * .57f, h * .72f), Offset(w * .62f, h * .69f), 2.dp.toPx(), StrokeCap.Round)
       }
       Spacer(Modifier.height(26.dp))
       Text(
