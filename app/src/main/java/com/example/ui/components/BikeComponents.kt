@@ -206,23 +206,27 @@ fun MotorcycleCard(
         .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
         .testTag("bike_card_${bike.model.slug}")
         .clickable(interactionSource = interactionSource, indication = LocalIndication.current, onClick = onClick),
-    shape = RoundedCornerShape(18.dp),
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.80f)),
-    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
-  
-    elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
+    shape = RoundedCornerShape(22.dp),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.94f)),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)),
+    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp, pressedElevation = 5.dp),) {
     Column(modifier = Modifier.padding(12.dp)) {
       Box(
         modifier =
           Modifier
             .fillMaxWidth()
-            .height(184.dp)
+            .height(196.dp)
             .clip(RoundedCornerShape(14.dp))
       ) {
         BikeImageBox(
           imageUrl = bike.primaryImage?.imageUrl,
           contentDescription = displayName,
           modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+          modifier = Modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.10f), Color.Transparent, Color.Black.copy(alpha = 0.22f)))
+          ),
         )
         StatusBadge(
           status = bike.model.availabilityStatus,
