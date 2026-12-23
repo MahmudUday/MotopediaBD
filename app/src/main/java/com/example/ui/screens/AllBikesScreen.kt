@@ -94,7 +94,7 @@ fun AllBikesScreen(
         modifier = Modifier.fillMaxWidth(),
         placeholder = { Text(if (language == AppLanguage.BN) "বাইক বা ব্র্যান্ড খুঁজুন" else "Search bike or brand", color = SilverMuted) },
         singleLine = true,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = OutlinedTextFieldDefaults.colors(
           focusedContainerColor = MaterialTheme.colorScheme.surface,
           unfocusedContainerColor = MaterialTheme.colorScheme.surface,
