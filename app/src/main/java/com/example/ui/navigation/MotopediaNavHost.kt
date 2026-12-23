@@ -9,6 +9,15 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -34,9 +43,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
@@ -198,103 +204,23 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
               shadowElevation = 9.dp,
               tonalElevation = 0.dp,
             ) {
-              NavigationBar(
-                containerColor = Color.Transparent,
-                tonalElevation = 0.dp,
-                windowInsets = WindowInsets(0, 0, 0, 0),
+              Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 7.dp),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
               ) {
-            val navigateTab: (Any) -> Unit = { route ->
-              navController.navigate(route) {
-                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                launchSingleTop = true
-                restoreState = true
-              }
-            }
-
-            NavigationBarItem(
-              selected = topLevelDest.hasRoute<HomeRoute>(),
-              onClick = { navigateTab(HomeRoute) },
-              icon = {
-                Icon(
-                  if (topLevelDest.hasRoute<HomeRoute>()) Icons.Filled.Home
-                  else Icons.Outlined.Home,
-                  contentDescription = strings.navHome,
-                )
-              },
-              label = { Text(strings.navHome, maxLines = 1) },
-              modifier = Modifier.testTag("nav_home"),
-              colors = navItemColors(),
-            )
-
-            NavigationBarItem(
-              selected = topLevelDest.hasRoute<AllBikesRoute>(),
-              onClick = { navigateTab(AllBikesRoute) },
-              icon = {
-                Icon(
-                  if (topLevelDest.hasRoute<AllBikesRoute>()) Icons.Filled.DirectionsBike
-                  else Icons.Outlined.DirectionsBike,
-                  contentDescription = if (settings.language == AppLanguage.BN) "সব বাইক" else "All Bikes",
-                )
-              },
-              label = { Text(if (settings.language == AppLanguage.BN) "বাইক" else "All Bikes", maxLines = 1) },
-              modifier = Modifier.testTag("nav_all_bikes"),
-              colors = navItemColors(),
-            )
-
-            NavigationBarItem(
-              selected = topLevelDest.hasRoute<CompareRoute>(),
-              onClick = { navigateTab(CompareRoute) },
-              icon = {
-                BadgedBox(
-                  badge = {
-                    if (compareIds.isNotEmpty()) {
-                      Badge(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.background) {
-                        Text(compareIds.size.toString())
-                      }
-                    }
+                val navigateTab: (Any) -> Unit = { route ->
+                  navController.navigate(route) {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
                   }
-                ) {
-                  Icon(
-                    if (topLevelDest.hasRoute<CompareRoute>()) Icons.AutoMirrored.Filled.CompareArrows
-                    else Icons.AutoMirrored.Outlined.CompareArrows,
-                    contentDescription = strings.navCompare,
-                  )
                 }
-              },
-              label = { Text(strings.navCompare, maxLines = 1) },
-              modifier = Modifier.testTag("nav_compare"),
-              colors = navItemColors(),
-            )
-
-            NavigationBarItem(
-              selected = topLevelDest.hasRoute<NewsRoute>(),
-              onClick = { navigateTab(NewsRoute) },
-              icon = {
-                Icon(
-                  if (topLevelDest.hasRoute<NewsRoute>()) Icons.Filled.Newspaper
-                  else Icons.Outlined.Newspaper,
-                  contentDescription = strings.navNews,
-                )
-              },
-              label = { Text(strings.navNews, maxLines = 1) },
-              modifier = Modifier.testTag("nav_news"),
-              colors = navItemColors(),
-            )
-
-            NavigationBarItem(
-              selected = topLevelDest.hasRoute<MoreRoute>(),
-              onClick = { navigateTab(MoreRoute) },
-              icon = {
-                Icon(
-                  if (topLevelDest.hasRoute<MoreRoute>()) Icons.Filled.MoreHoriz
-                  else Icons.Outlined.MoreHoriz,
-                  contentDescription = strings.navMore,
-                )
-              },
-              label = { Text(strings.navMore, maxLines = 1) },
-              modifier = Modifier.testTag("nav_more"),
-              colors = navItemColors(),
-            )
+                FloatingNavItem(topLevelDest.hasRoute<HomeRoute>(), strings.navHome, Icons.Outlined.Home, Icons.Filled.Home, { navigateTab(HomeRoute) }, "nav_home")
+                FloatingNavItem(topLevelDest.hasRoute<AllBikesRoute>(), if (settings.language == AppLanguage.BN) "বাইক" else "All Bikes", Icons.Outlined.DirectionsBike, Icons.Filled.DirectionsBike, { navigateTab(AllBikesRoute) }, "nav_all_bikes")
+                FloatingNavItem(topLevelDest.hasRoute<CompareRoute>(), strings.navCompare, Icons.AutoMirrored.Outlined.CompareArrows, Icons.AutoMirrored.Filled.CompareArrows, { navigateTab(CompareRoute) }, "nav_compare", compareIds.size.takeIf { it > 0 })
+                FloatingNavItem(topLevelDest.hasRoute<NewsRoute>(), strings.navNews, Icons.Outlined.Newspaper, Icons.Filled.Newspaper, { navigateTab(NewsRoute) }, "nav_news")
+                FloatingNavItem(topLevelDest.hasRoute<MoreRoute>(), strings.navMore, Icons.Outlined.MoreHoriz, Icons.Filled.MoreHoriz, { navigateTab(MoreRoute) }, "nav_more")
               }
             }
           }
@@ -643,11 +569,53 @@ fun MotopediaApp(viewModel: MotopediaViewModel) {
 }
 
 @Composable
-private fun navItemColors() =
-  NavigationBarItemDefaults.colors(
-    selectedIconColor = MaterialTheme.colorScheme.primary,
-    selectedTextColor = MaterialTheme.colorScheme.primary,
-    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+private fun FloatingNavItem(
+  selected: Boolean,
+  label: String,
+  icon: ImageVector,
+  selectedIcon: ImageVector,
+  onClick: () -> Unit,
+  testTag: String,
+  badgeCount: Int? = null,
+) {
+  val scale by animateFloatAsState(
+    targetValue = if (selected) 1.06f else 1f,
+    animationSpec = spring(stiffness = 520f, dampingRatio = 0.72f),
+    label = "bottom_nav_scale",
   )
+  val tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+  Column(
+    modifier = Modifier
+      .width(66.dp)
+      .clip(RoundedCornerShape(18.dp))
+      .clickable(onClick = onClick)
+      .padding(vertical = 4.dp)
+      .testTag(testTag),
+    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(3.dp),
+  ) {
+    Box(
+      modifier = Modifier
+        .size(width = 52.dp, height = 30.dp)
+        .graphicsLayer { scaleX = scale; scaleY = scale }
+        .clip(RoundedCornerShape(15.dp))
+        .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else Color.Transparent),
+      contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+      if (badgeCount != null) {
+        BadgedBox(badge = { Badge(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.background) { Text(badgeCount.toString()) } }) {
+          Icon(if (selected) selectedIcon else icon, contentDescription = label, tint = tint, modifier = Modifier.size(21.dp))
+        }
+      } else {
+        Icon(if (selected) selectedIcon else icon, contentDescription = label, tint = tint, modifier = Modifier.size(21.dp))
+      }
+    }
+    Text(
+      text = label,
+      maxLines = 1,
+      fontSize = 10.sp,
+      fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+      color = tint,
+    )
+  }
+}
