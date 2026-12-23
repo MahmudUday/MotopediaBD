@@ -497,7 +497,7 @@ fun ModelDetailScreen(
               )
               Text(
                 text = if (language == AppLanguage.BN)
-                  "এই ভ্যারিয়েন্টে " + missingCount.toString() + "টি স্পেসিফিকেশন এখনো নির্ভরযোগ্য উৎসে পাওয়া যায়নি। ফাঁকা তথ্য অনুমান করে দেখানো হচ্ছে না।"
+                  "এই ভ্যারিয়েন্টে " + missingCount.toString() + "টি গুরুত্বপূর্ণ EV তথ্য নির্ভরযোগ্য উৎসে পাওয়া যায়নি। নির্মাতার অপ্রকাশিত ঐচ্ছিক তথ্য অনুমান করে দেখানো হচ্ছে না।"
                 else if (selectedVariant.displacementCc == 0) "$missingCount core EV specification fields are not available from a reliable source. Optional unpublished details are not guessed." else "$missingCount specification fields are not currently available from a reliable source. Missing values are not guessed.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
