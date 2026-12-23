@@ -163,8 +163,13 @@ jobs:
           tag_name: v${{ steps.app_version.outputs.version_name }}
           name: MotopediaBD v${{ steps.app_version.outputs.version_name }}
           body: |
-            Signed Android release for MotopediaBD.
-            Download the APK asset and install it to update the app.
+            ## What's New in v1.0.35
+            - Fixed the misplaced Home hero motorcycle image and removed overlap with statistics/search.
+            - Redesigned the bottom navigation with animated floating tabs and compare count.
+            - Added image cache cleanup, in-app What's New, and app/device diagnostics in Settings.
+            - Improved responsive layout and navigation touch targets.
+
+            See CHANGELOG.md for the complete version history.
           files: app/build/outputs/apk/release/MOTOPEDIA-BD-v${{ steps.app_version.outputs.version_name }}-release.apk
           make_latest: true
           overwrite_files: true
