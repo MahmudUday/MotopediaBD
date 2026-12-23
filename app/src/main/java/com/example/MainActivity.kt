@@ -214,7 +214,7 @@ private fun MotopediaLaunch(viewModel: MotopediaViewModel) {
           ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
               androidx.compose.material3.Icon(
-                imageVector = androidx.compose.material.icons.Icons.Filled.SystemUpdate,
+                imageVector = androidx.compose.material.icons.Icons.Filled.Update,
                 contentDescription = null,
                 tint = if (dark) Color(0xFFFF5A57) else Color(0xFFB71C1C),
                 modifier = androidx.compose.ui.Modifier.size(48.dp),
