@@ -63,7 +63,11 @@ class MotopediaRobolectricTest {
     runBlocking {
       repository.ensureSeeded()
       val bikes = repository.allMotorcycles.first()
-      assertTrue("Expected >= 20 seeded BD motorcycles", bikes.size >= 20)
+      assertTrue("Expected all 127 bundled Bangladesh motorcycles", bikes.size >= 127)
+      assertTrue("Every seeded motorcycle must have at least one variant", bikes.all { it.variants.isNotEmpty() })
+      assertTrue("Expected electric motorcycles in the bundled seed", bikes.any { bike ->
+        bike.model.category.equals("EV", ignoreCase = true) || bike.variants.any { it.displacementCc == 0 }
+      })
       assertTrue(bikes.any { it.model.availabilityStatus == "current" })
       assertTrue(bikes.any { it.model.availabilityStatus == "upcoming" })
       assertTrue(bikes.any { it.model.availabilityStatus == "discontinued" })
