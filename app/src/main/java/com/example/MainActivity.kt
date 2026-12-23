@@ -19,6 +19,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -135,6 +136,7 @@ private fun MotopediaLaunch(viewModel: MotopediaViewModel) {
 
   // Check the latest stable GitHub release on every fresh app launch.
   LaunchedEffect(Unit) {
+    delay(2200)
     try {
       availableUpdate = AppUpdateManager.checkForUpdate()
     } catch (_: Exception) {
