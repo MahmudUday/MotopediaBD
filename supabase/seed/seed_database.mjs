@@ -41,7 +41,36 @@ async function upsertTable(table, rows, onConflict = "id", prefer = "resolution=
 async function main() {
   await upsertTable("brands", seed.brands);
   await upsertTable("models", seed.models);
-  await upsertTable("model_variants", seed.variants);
+  // PostgREST requires every object in a bulk upsert array to have the same keys.
+  // Normalize optional variant fields so older seed rows and newly enriched EV rows
+  // can be uploaded together without PGRST102 ("All object keys must match").
+  const now = new Date().toISOString();
+  const variantColumns = [
+    "id", "model_id", "variant_name", "variant_name_bn", "is_default", "price_bdt",
+    "availability_status", "engine_type", "displacement_cc", "max_power", "max_torque",
+    "cooling_system", "fuel_system", "transmission", "clutch_type", "abs_type",
+    "braking_front", "braking_rear", "front_suspension", "rear_suspension",
+    "front_tire", "rear_tire", "kerb_weight_kg", "fuel_capacity_l", "seat_height_mm",
+    "ground_clearance_mm", "claimed_mileage_kmpl", "top_speed_kmph", "lighting",
+    "instrument_cluster", "features", "source_url", "verification_status",
+    "verified_at", "created_at", "updated_at",
+  ];
+  const variants = seed.variants.map((row) => Object.fromEntries(
+    variantColumns.map((key) => [
+      key,
+      row[key] ?? ({
+        variant_name_bn: row.variant_name ?? "",
+        is_default: false,
+        availability_status: "current",
+        features: [],
+        verification_status: "verified",
+        verified_at: now,
+        created_at: now,
+        updated_at: now,
+      }[key] ?? null),
+    ]),
+  ));
+  await upsertTable("model_variants", variants);
   // Image rows are populated by the permission-checked image pipeline. Never overwrite existing\n  // approved URLs, license metadata, or attribution with seed placeholders during redeploys.\n  await upsertTable("model_images", seed.images, "id", "resolution=ignore-duplicates,return=minimal");
   await upsertTable("price_history", seed.priceHistory, "id");
   await upsertTable("news_articles", seed.news);
