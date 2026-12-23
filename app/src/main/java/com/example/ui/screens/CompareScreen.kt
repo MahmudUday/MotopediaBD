@@ -266,16 +266,20 @@ fun CompareScreen(
           "Price (BDT)" to selectedVariants.map { formatBdt(it.second?.priceBdt, language) },
           "Status" to selectedVariants.map { localizedStatus(it.first.model.availabilityStatus, strings) },
           "Category" to selectedVariants.map { it.first.model.category },
-          "Engine CC" to
+          "Engine CC / Motor" to
             selectedVariants.map { (_, v) ->
               v?.displacementCc?.let {
-                if (it == 0) "EV" else "${formatSimpleNumber(it, language)} cc"
+                if (it == 0) "Electric" else "${formatSimpleNumber(it, language)} cc"
               } ?: strings.unavailable
             },
-          "Max Power" to selectedVariants.map { it.second?.maxPower ?: strings.unavailable },
-          "Max Torque" to selectedVariants.map { it.second?.maxTorque ?: strings.unavailable },
-          "Cooling" to selectedVariants.map { it.second?.coolingSystem ?: strings.unavailable },
-          "Fuel System" to selectedVariants.map { it.second?.fuelSystem ?: strings.unavailable },
+          "Max / Motor Power" to selectedVariants.map { it.second?.maxPower ?: strings.unavailable },
+          "Max Torque" to selectedVariants.map { (_, v) ->
+            if (v?.displacementCc == 0) strings.unavailable else v?.maxTorque ?: strings.unavailable
+          },
+          "Cooling" to selectedVariants.map { (_, v) ->
+            if (v?.displacementCc == 0) strings.unavailable else v?.coolingSystem ?: strings.unavailable
+          },
+          "Battery / Fuel" to selectedVariants.map { it.second?.fuelSystem ?: strings.unavailable },
           "Transmission" to selectedVariants.map { it.second?.transmission ?: strings.unavailable },
           "ABS" to selectedVariants.map { it.second?.absType ?: strings.unavailable },
           "Front Brake" to selectedVariants.map { it.second?.brakingFront ?: strings.unavailable },
@@ -288,10 +292,10 @@ fun CompareScreen(
             },
           "Fuel Tank" to
             selectedVariants.map { (_, v) ->
-              v?.fuelCapacityL?.let { "${formatSimpleNumber(it, language)} L" }
-                ?: strings.unavailable
+              if (v?.displacementCc == 0) strings.unavailable
+              else v?.fuelCapacityL?.let { "${formatSimpleNumber(it, language)} L" } ?: strings.unavailable
             },
-          "Mileage" to selectedVariants.map { it.second?.claimedMileageKmpl ?: strings.unavailable },
+          "Range / Mileage" to selectedVariants.map { it.second?.claimedMileageKmpl ?: strings.unavailable },
           "Verified" to selectedVariants.map { it.first.model.verifiedAt.take(10) },
         )
 
