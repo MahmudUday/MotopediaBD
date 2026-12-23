@@ -68,6 +68,17 @@ class MotopediaRobolectricTest {
       assertTrue("Expected electric motorcycles in the bundled seed", bikes.any { bike ->
         bike.model.category.equals("EV", ignoreCase = true) || bike.variants.any { it.displacementCc == 0 }
       })
+      val electricVariants = bikes.filter { it.model.category.equals("EV", ignoreCase = true) }.flatMap { it.variants }
+      assertTrue("Expected the complete Bangladesh EV catalogue", electricVariants.size >= 18)
+      assertTrue("Every EV must have sourced core motor, battery, braking, range and speed data", electricVariants.all { v ->
+        !v.engineType.isNullOrBlank() &&
+          !v.maxPower.isNullOrBlank() &&
+          !v.fuelSystem.isNullOrBlank() &&
+          !v.brakingFront.isNullOrBlank() &&
+          !v.brakingRear.isNullOrBlank() &&
+          !v.claimedMileageKmpl.isNullOrBlank() &&
+          !v.topSpeedKmph.isNullOrBlank()
+      })
       assertTrue(bikes.any { it.model.availabilityStatus == "current" })
       assertTrue(bikes.any { it.model.availabilityStatus == "upcoming" })
       assertTrue(bikes.any { it.model.availabilityStatus == "discontinued" })
