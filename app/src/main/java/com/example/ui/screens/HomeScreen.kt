@@ -448,17 +448,37 @@ private fun QuickToolCard(
   val interactionSource = remember { MutableInteractionSource() }
   val pressed by interactionSource.collectIsPressedAsState()
   val pressScale by animateFloatAsState(
-    targetValue = if (pressed) 0.97f else 1f,
+    targetValue = if (pressed) 0.94f else 1f,
     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
     label = "quick_tool_press",
   )
+  val pressTilt by animateFloatAsState(
+    targetValue = if (pressed) -4f else 0f,
+    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+    label = "quick_tool_3d_tilt",
+  )
   Card(
-    modifier = modifier.animateContentSize().graphicsLayer { scaleX = pressScale; scaleY = pressScale }
+    modifier = modifier.animateContentSize().graphicsLayer {
+      scaleX = pressScale
+      scaleY = pressScale
+      rotationX = pressTilt
+      cameraDistance = 20f * density
+      translationY = if (pressed) 3f else 0f
+    }
       .clickable(interactionSource = interactionSource, indication = LocalIndication.current, onClick = onClick),
     shape = RoundedCornerShape(20.dp),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)),
-    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp, pressedElevation = 5.dp),) {
+    border = BorderStroke(
+      1.dp,
+      Brush.linearGradient(
+        listOf(
+          MaterialTheme.colorScheme.primary.copy(alpha = 0.72f),
+          MaterialTheme.colorScheme.outline.copy(alpha = 0.30f),
+          MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+        )
+      )
+    ),
+    elevation = CardDefaults.cardElevation(defaultElevation = 6.dp, pressedElevation = 12.dp),) {
     Row(
       modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
       verticalAlignment = Alignment.CenterVertically,
@@ -468,7 +488,15 @@ private fun QuickToolCard(
           Modifier
             .size(36.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(
+              Brush.linearGradient(
+                listOf(
+                  MaterialTheme.colorScheme.primary.copy(alpha = 0.34f),
+                  MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+                  MaterialTheme.colorScheme.surfaceVariant,
+                )
+              )
+            ),
         contentAlignment = Alignment.Center,
       ) {
         Icon(
