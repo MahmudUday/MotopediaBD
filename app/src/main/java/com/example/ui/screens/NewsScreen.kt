@@ -104,7 +104,7 @@ fun NewsScreen(
                 Modifier
                   .fillParentMaxWidth(0.75f)
                   .clickable { onOpenModel(bike.model.id) },
-              shape = RoundedCornerShape(16.dp),
+              shape = RoundedCornerShape(20.dp),
               colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
               border = BorderStroke(1.dp, UpcomingAmber.copy(alpha = 0.4f)),
             
