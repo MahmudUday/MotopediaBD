@@ -23,13 +23,13 @@ private val MotopediaDarkScheme = darkColorScheme(
   onSecondaryContainer = SilverPrimary,
   tertiary = VerifiedEmerald,
   onTertiary = AmoledBlack,
-  background = AmoledBlack,
+  background = Color(0xFF07080A),
   onBackground = PureWhite,
-  surface = GraphiteBase,
+  surface = Color(0xFF101216),
   onSurface = PureWhite,
-  surfaceVariant = GraphiteCard,
+  surfaceVariant = Color(0xFF191D23),
   onSurfaceVariant = SilverSecondary,
-  outline = GraphiteBorder,
+  outline = Color(0xFF303640),
   outlineVariant = GraphiteBorder,
   error = AlertRose,
   onError = PureWhite,
@@ -46,11 +46,11 @@ private val MotopediaLightScheme = lightColorScheme(
   onSecondaryContainer = Color(0xFF20262D),
   tertiary = Color(0xFF18794E),
   onTertiary = PureWhite,
-  background = Color(0xFFF5F6F8),
+  background = Color(0xFFF3F4F6),
   onBackground = Color(0xFF17191D),
   surface = PureWhite,
   onSurface = Color(0xFF17191D),
-  surfaceVariant = Color(0xFFEAECF0),
+  surfaceVariant = Color(0xFFE8EBEF),
   onSurfaceVariant = Color(0xFF59616C),
   outline = Color(0xFFD5D9E0),
   outlineVariant = Color(0xFFE2E5EA),
@@ -59,10 +59,10 @@ private val MotopediaLightScheme = lightColorScheme(
 )
 
 private val MotopediaShapes = Shapes(
-  small = RoundedCornerShape(14.dp),
-  medium = RoundedCornerShape(20.dp),
-  large = RoundedCornerShape(26.dp),
-  extraLarge = RoundedCornerShape(32.dp),
+  small = RoundedCornerShape(12.dp),
+  medium = RoundedCornerShape(18.dp),
+  large = RoundedCornerShape(24.dp),
+  extraLarge = RoundedCornerShape(30.dp),
 )
 
 @Composable
