@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -111,7 +112,7 @@ fun HomeScreen(
         modifier =
           Modifier
             .fillMaxWidth()
-            .height(248.dp)
+            .height(264.dp)
       ) {
         Image(
           painter = painterResource(id = R.drawable.img_hero_motopedia),
@@ -237,12 +238,12 @@ fun HomeScreen(
               modifier =
                 Modifier
                   .fillMaxWidth()
-                  .height(50.dp)
+                  .height(54.dp)
                   .testTag("home_search_bar")
                   .clickable(onClick = onOpenSearch),
-              shape = RoundedCornerShape(14.dp),
-              color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
-              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+              shape = RoundedCornerShape(18.dp),
+              color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.96f),
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
             ) {
               Row(
                 modifier = Modifier.padding(horizontal = 14.dp),
@@ -420,13 +421,12 @@ private fun QuickToolCard(
     label = "quick_tool_press",
   )
   Card(
-    modifier = modifier.graphicsLayer { scaleX = pressScale; scaleY = pressScale }
+    modifier = modifier.animateContentSize().graphicsLayer { scaleX = pressScale; scaleY = pressScale }
       .clickable(interactionSource = interactionSource, indication = LocalIndication.current, onClick = onClick),
-    shape = RoundedCornerShape(16.dp),
+    shape = RoundedCornerShape(20.dp),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-  
-    elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 9.dp),) {
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)),
+    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp, pressedElevation = 5.dp),) {
     Row(
       modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
       verticalAlignment = Alignment.CenterVertically,
@@ -460,12 +460,20 @@ private fun QuickToolCard(
 
 @Composable
 private fun SectionHeader(title: String) {
-  Text(
-    text = title,
-    style = MaterialTheme.typography.titleLarge,
-    color = MaterialTheme.colorScheme.onSurface,
-    modifier = Modifier.padding(horizontal = 16.dp),
-  )
+  Row(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    Box(
+      modifier = Modifier.width(4.dp).height(22.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary),
+    )
+    Text(
+      text = title,
+      style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+      color = MaterialTheme.colorScheme.onSurface,
+    )
+  }
 }
 
 @Composable
